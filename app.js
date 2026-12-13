@@ -940,3 +940,127 @@ function confirmDelete() {
 }
 
 // ---- backup: export / import (saara data browser mein hai, isliye file se safekeep) ----
+function buildBackup() {
+  return {
+    app: "StudySprint",
+    version: 1,
+    exported: new Date().toISOString(),
+    name: state.name || "",
+    goalHours: goalIsSet() ? state.goalHours : null,
+    exam: state.exam || null,
+    sessions: state.sessions
+  };
+}
+
+// imported file pehle check hoti hai; galat row skip hoti hai aur error bataya jaata hai
+function validateBackup(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { ok: false, errors: ["That file is not a StudySprint backup."], rows: [] };
+  }
+  if (!Array.isArray(data.sessions)) {
+    return { ok: false, errors: ["The backup has no sessions list."], rows: [] };
+  }
+  var errors = [];
+  var rows = [];
+  var today = todayStr();
+  data.sessions.forEach(function (r, i) {
+    var checked = validateEntry({
+      date: r ? r.date : "",
+      subject: r ? r.subject : "",
+      topic: r ? r.topic : "",
+      minutes: r ? r.minutes : "",
+      confidence: r ? r.confidence : ""
+    }, today);
+    if (!checked.ok) {
+      var keys = Object.keys(checked.errors);
+      errors.push("Row " + (i + 1) + ": " + checked.errors[keys[0]]);
+      return;
+    }
+    rows.push({
+      id: "b" + (i + 1) + "-" + Date.now() + Math.floor(Math.random() * 1000),
+      date: cleanText(r.date),
+      subject: cleanText(r.subject),
+      topic: cleanText(r.topic || ""),
+      minutes: Number(r.minutes),
+      confidence: Number(r.confidence),
+      created: Number(r.created) || Date.now() + i
+    });
+  });
+  if (rows.length === 0) {
+    return { ok: false, errors: errors.length ? errors : ["That backup has no sessions in it."], rows: [] };
+  }
+  var goal = null;
+  var g = Number(data.goalHours);
+  if (g >= 1 && g <= 100 && Math.floor(g) === g) goal = g;
+  var name = cleanText(data.name || "").slice(0, 20);
+  var exam = null;
+  if (data.exam && typeof data.exam === "object" && cleanText(data.exam.name) && /^\d{4}-\d{2}-\d{2}$/.test(data.exam.date || "")) {
+    exam = { name: cleanText(data.exam.name).slice(0, 40), date: data.exam.date };
+  }
+  return { ok: true, errors: errors, rows: rows, goalHours: goal, name: name, exam: exam };
+}
+
+function applyBackup(result) {
+  state.sessions = result.rows;
+  saveSessions(state.sessions);
+  if (result.goalHours) {
+    state.goalHours = result.goalHours;
+    localStorage.setItem(GOAL_KEY, String(result.goalHours));
+  }
+  if (result.name) {
+    state.name = result.name;
+    localStorage.setItem(NAME_KEY, result.name);
+  }
+  if (result.exam) {
+    state.exam = result.exam;
+    localStorage.setItem(EXAM_KEY, JSON.stringify(result.exam));
+  }
+  renderAll();
+  renderSettings();
+  $("dataNote").textContent = "Loaded " + result.rows.length + " session" + (result.rows.length === 1 ? "" : "s") + " from a backup on " + prettyDate(todayStr()) + ".";
+}
+
+function exportBackup() {
+  var blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: "application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "studysprint-backup-" + todayStr() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  $("dataNote").textContent = "Backup downloaded with " + state.sessions.length + " session" + (state.sessions.length === 1 ? "" : "s") + ".";
+  toast("Backup downloaded");
+}
+
+function handleImportFile(file) {
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var data;
+    try {
+      data = JSON.parse(String(reader.result));
+    } catch (e) {
+      $("dataNote").textContent = "That file is not valid JSON.";
+      $("importFile").value = "";
+      return;
+    }
+    var result = validateBackup(data);
+    if (!result.ok) {
+      $("dataNote").textContent = result.errors[0] || "That backup could not be read.";
+      $("importFile").value = "";
+      return;
+    }
+    var ask = "Replace everything here with " + result.rows.length + " session" + (result.rows.length === 1 ? "" : "s") + " from this backup?";
+    if (!window.confirm(ask)) {
+      $("importFile").value = "";
+      return;
+    }
+    applyBackup(result);
+    toast("Backup imported");
+    $("importFile").value = "";
+  };
+  reader.readAsText(file);
+}
+
