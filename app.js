@@ -537,3 +537,133 @@ function playWin() {
   anims.win.goToAndPlay(0);
 }
 
+function renderDashboard() {
+  var weekMins = weekMinutes(state.sessions);
+  var hasGoal = goalIsSet();
+  var goalMins = state.goalHours * 60;
+  var pct = hasGoal && goalMins > 0 ? Math.min(100, Math.round((weekMins / goalMins) * 100)) : 0;
+
+  $("weekHours").textContent = fmtHours(weekMins);
+  $("goalHoursLabel").textContent = hasGoal ? state.goalHours : "?";
+  $("goalProgress").style.width = pct + "%";
+  $("goalProgress").classList.toggle("done", hasGoal && pct >= 100);
+  $("goalSubText").textContent = hasGoal ? pct + "% of weekly target" : "set your weekly target below";
+  $("goalRow").classList.toggle("needs-set", !hasGoal);
+
+  var weak = weakestSubject(state.sessions);
+  if (weak) {
+    $("weakestSubject").textContent = weak.subject;
+    $("weakestSubText").textContent = "avg confidence " + (Math.round(weak.avg * 10) / 10) + "/5";
+  } else {
+    $("weakestSubject").textContent = "-";
+    $("weakestSubText").textContent = "log a session to see";
+  }
+
+  var todayM = todayMinutes(state.sessions);
+  $("todayMinutes").innerHTML = todayM + "<small> min</small>";
+  $("todaySubText").textContent = todayM > 0 ? "logged today, nice" : "nothing logged yet";
+
+  var left = examDaysLeft(state.exam);
+  if (left === null) {
+    $("examDays").textContent = "-";
+    $("examSubText").textContent = "set an exam below";
+  } else if (left < 0) {
+    $("examDays").textContent = "done";
+    $("examSubText").textContent = state.exam.name + " was " + Math.abs(left) + " days ago";
+  } else if (left === 0) {
+    $("examDays").textContent = "today!";
+    $("examSubText").textContent = state.exam.name + " - all the best";
+  } else {
+    $("examDays").textContent = left + " day" + (left === 1 ? "" : "s");
+    $("examSubText").textContent = "left for " + state.exam.name;
+  }
+
+  $("streakCount").textContent = streakDays(state.sessions);
+
+  renderHero(todayM, pct);
+
+  renderDayChart();
+  renderChart();
+  renderAlerts();
+  renderRecap();
+  renderRevise();
+  renderCoach();
+  renderSettings();
+  renderSubjects();
+  $("sampleCard").classList.toggle("hidden", state.sessions.length > 0);
+}
+
+// hero card ka text, haal ke hisaab se badalta hai (drawing ab img/hero.webp hai)
+function renderHero(todayM, pct) {
+  var title = "Ready to <mark>study</mark> today?";
+  var sub = "Log a session and watch your week fill up.";
+  if (pct >= 100) {
+    title = "Goal <mark>smashed</mark>!";
+    sub = "You hit this week's target. Take a bow.";
+  } else if (todayM > 0) {
+    title = "Nice, keep <mark>going</mark>!";
+    sub = "You studied " + fmtMinutes(todayM) + " today.";
+  }
+  $("helloText").textContent = greeting() + (state.name ? ", " + state.name : "");
+  $("heroTitle").innerHTML = title;
+  $("helloSub").textContent = sub;
+}
+
+// last 7 din ke minutes, ek din = ek capsule
+function dayMinutes(sessions) {
+  var names = ["S", "M", "T", "W", "T", "F", "S"];
+  return last7Days().map(function (day) {
+    var mins = sessions.reduce(function (sum, s) {
+      return s.date === day ? sum + s.minutes : sum;
+    }, 0);
+    return { date: day, label: names[parseDay(day).getDay()], minutes: mins };
+  });
+}
+
+function renderDayChart() {
+  var days = dayMinutes(state.sessions);
+  var max = Math.max.apply(null, days.map(function (d) { return d.minutes; }).concat([60]));
+  var box = $("dayChart");
+  box.innerHTML = "";
+  days.forEach(function (d, i) {
+    var col = document.createElement("div");
+    col.className = "day-col" + (i === days.length - 1 ? " today" : "") + (d.minutes === 0 ? " empty" : "");
+    var height = d.minutes === 0 ? 8 : Math.max(14, Math.round((d.minutes / max) * 100));
+    col.innerHTML =
+      '<span class="day-val">' + (d.minutes ? fmtMinutes(d.minutes) : "") + "</span>" +
+      '<span class="day-track"><span class="day-bar" style="height:' + height + '%"></span></span>' +
+      '<span class="day-label">' + d.label + "</span>";
+    box.appendChild(col);
+  });
+  $("weekTotalPill").textContent = fmtHours(weekMinutes(state.sessions)) + " h total";
+}
+
+function renderChart() {
+  var perSubject = subjectMinutes(state.sessions);
+  var names = Object.keys(perSubject).sort(function (a, b) {
+    return perSubject[b] - perSubject[a];
+  });
+  var box = $("subjectChart");
+  box.innerHTML = "";
+  $("chartEmpty").classList.toggle("hidden", names.length > 0);
+  if (names.length === 0) return;
+
+  var max = perSubject[names[0]];
+  names.forEach(function (name) {
+    var row = document.createElement("div");
+    row.className = "bar-row";
+    var width = Math.max(4, Math.round((perSubject[name] / max) * 100));
+    row.innerHTML =
+      '<span class="bar-name" title="' + esc(name) + '">' + esc(name) + "</span>" +
+      '<span class="bar-track"><span class="bar-fill" data-w="' + width + '" style="background:' + subjectColor(name) + '"></span></span>' +
+      '<span class="bar-value">' + fmtMinutes(perSubject[name]) + "</span>";
+    box.appendChild(row);
+  });
+  requestAnimationFrame(function () {
+    box.querySelectorAll(".bar-fill").forEach(function (bar) {
+      bar.style.width = bar.getAttribute("data-w") + "%";
+    });
+  });
+}
+
+// alert ke naam se sticker image ka naam
