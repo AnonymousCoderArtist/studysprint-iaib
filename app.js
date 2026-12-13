@@ -186,3 +186,61 @@ function allSubjects(sessions) {
 }
 
 // alerts data se bante hain, isliye session log karte hi gayab ho jaate hain
+function buildAlerts(sessions, goalHours) {
+  var alerts = [];
+  var subjects = allSubjects(sessions);
+
+  subjects.forEach(function (subject) {
+    var gap = daysSinceSubject(sessions, subject);
+    if (gap !== null && gap >= 3) {
+      alerts.push({
+        type: "warn",
+        icon: "clock",
+        text: "You haven't studied " + subject + " for " + gap + " day" + (gap === 1 ? "" : "s") + ". Time to revise it!"
+      });
+    }
+  });
+
+  // weakest subject alert: kam confidence wala subject, par sirf tab jab wo 3 din se purana na ho
+  // (warna neglect alert already wahi baat bol raha hota hai)
+  var weak = weakestSubject(sessions);
+  if (weak && weak.avg < 3) {
+    var weakGap = daysSinceSubject(sessions, weak.subject);
+    if (weakGap !== null && weakGap < 3) {
+      alerts.push({
+        type: "warn",
+        icon: "book",
+        text: weak.subject + " is your weakest subject right now (average confidence " + (Math.round(weak.avg * 10) / 10) + "/5). Give it 30 minutes today."
+      });
+    }
+  }
+
+  var goalMins = goalHours * 60;
+  var done = weekMinutes(sessions);
+  if (done < goalMins) {
+    var left = goalMins - done;
+    alerts.push({
+      type: "info",
+      icon: "target",
+      text: "You're " + fmtHours(left) + " hour" + (left === 60 ? "" : "s") + " short of this week's target."
+    });
+  } else if (goalMins > 0) {
+    alerts.push({
+      type: "good",
+      icon: "star",
+      text: "Weekly target reached! You studied " + fmtHours(done) + " hours in the last 7 days."
+    });
+  }
+
+  if (sessions.length > 0 && todayMinutes(sessions) === 0) {
+    alerts.push({
+      type: "info",
+      icon: "book",
+      text: "No study logged today yet. Even 20 minutes keeps the streak alive."
+    });
+  }
+
+  return alerts;
+}
+
+// pichle hafte (7 din se pehle ke 7 din) ke minutes, recap mein compare karne ke liye
