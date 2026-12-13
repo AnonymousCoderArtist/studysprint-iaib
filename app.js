@@ -667,3 +667,149 @@ function renderChart() {
 }
 
 // alert ke naam se sticker image ka naam
+function alertImg(name) {
+  var map = { clock: "clock", target: "target", star: "trophy", book: "books" };
+  return map[name] || "bulb";
+}
+
+function renderAlerts() {
+  var alerts = buildAlerts(state.sessions, goalIsSet() ? state.goalHours : 0);
+  var box = $("alerts");
+  box.innerHTML = "";
+  alerts.forEach(function (a) {
+    var el = document.createElement("div");
+    el.className = "alert " + a.type;
+    el.innerHTML = '<img class="alert-ico" src="img/' + alertImg(a.icon) + '.webp" alt=""><span>' + esc(a.text) + "</span>";
+    box.appendChild(el);
+  });
+}
+
+function renderRecap() {
+  var recap = weeklyRecap(state.sessions);
+  var box = $("recapBody");
+  $("recapCard").classList.toggle("hidden", !recap);
+  if (!recap) return;
+  var diff = recap.change;
+  var diffText = diff === 0 ? "same as last week" : fmtMinutes(Math.abs(diff)) + (diff > 0 ? " more than last week" : " less than last week");
+  box.innerHTML =
+    '<div class="recap-grid">' +
+      '<div><p class="recap-num">' + fmtHours(recap.total) + ' h</p><p class="stat-sub">' + recap.sessions + " sessions, " + recap.activeDays + " active days</p></div>" +
+      '<div><p class="recap-num">' + esc(recap.topSubject) + '</p><p class="stat-sub">most studied</p></div>' +
+      '<div><p class="recap-num">' + prettyDate(recap.bestDay) + '</p><p class="stat-sub">best day, ' + fmtMinutes(recap.bestDayMinutes) + "</p></div>" +
+      '<div><p class="recap-num">' + esc(recap.weakSubject || "-") + '</p><p class="stat-sub">needs attention</p></div>' +
+    "</div>" +
+    '<p class="recap-change ' + (diff >= 0 ? "up" : "down") + '">' + (diff >= 0 ? "▲ " : "▼ ") + diffText + "</p>";
+}
+
+function renderRevise() {
+  var list = reviseToday(state.sessions);
+  var box = $("reviseList");
+  box.innerHTML = "";
+  $("reviseEmpty").classList.toggle("hidden", list.length > 0);
+  list.forEach(function (item) {
+    var li = document.createElement("li");
+    li.innerHTML =
+      '<span class="revise-name">' + esc(item.label) + "</span>" +
+      '<span class="revise-meta">' + "★".repeat(item.confidence) + "☆".repeat(5 - item.confidence) + " · " + item.days + " days ago</span>";
+    box.appendChild(li);
+  });
+}
+
+function renderCoach() {
+  var tips = coachTips(state.sessions, state.goalHours);
+  var list = $("coachTips");
+  list.innerHTML = "";
+  tips.forEach(function (tip) {
+    var li = document.createElement("li");
+    li.textContent = tip;
+    list.appendChild(li);
+  });
+}
+
+function renderSettings() {
+  $("nameInput").value = state.name;
+  $("goalInput").value = goalIsSet() ? state.goalHours : "";
+  if (state.exam) {
+    $("examNameInput").value = state.exam.name;
+    $("examDateInput").value = state.exam.date;
+    $("clearExamBtn").classList.remove("hidden");
+  } else {
+    $("examNameInput").value = "";
+    $("examDateInput").value = "";
+    $("clearExamBtn").classList.add("hidden");
+  }
+}
+
+function renderSubjects() {
+  var subjects = allSubjects(state.sessions);
+  var dl = $("subjectList");
+  dl.innerHTML = "";
+  subjects.forEach(function (s) {
+    var opt = document.createElement("option");
+    opt.value = s;
+    dl.appendChild(opt);
+  });
+  var sel = $("filterSubject");
+  var current = sel.value;
+  sel.innerHTML = '<option value="">All subjects</option>';
+  subjects.forEach(function (s) {
+    var opt = document.createElement("option");
+    opt.value = s;
+    opt.textContent = s;
+    sel.appendChild(opt);
+  });
+  sel.value = current;
+}
+
+function renderHistory() {
+  var list = filterSessions(state.sessions, state.filters);
+  var box = $("historyList");
+  box.innerHTML = "";
+  $("historyEmpty").classList.toggle("hidden", list.length > 0);
+
+  var total = list.reduce(function (sum, s) {
+    return sum + s.minutes;
+  }, 0);
+  var badRange = state.filters.from && state.filters.to && state.filters.from > state.filters.to;
+  $("historySummary").textContent = badRange
+    ? "The From date is after the To date, so nothing can match."
+    : list.length + " session" + (list.length === 1 ? "" : "s") + " · " + fmtMinutes(total) + " total";
+  $("histTotalBig").textContent = fmtHours(total) + " h studied";
+
+  list.forEach(function (s) {
+    var item = document.createElement("div");
+    item.className = "history-item";
+    var title = s.subject + (s.topic ? " · " + s.topic : "");
+    item.innerHTML =
+      '<div class="history-main">' +
+        '<p class="history-title"><i class="dot" style="background:' + subjectColor(s.subject) + '"></i>' + esc(title) + "</p>" +
+        '<p class="history-meta">' + prettyDate(s.date) + "</p>" +
+      "</div>" +
+      '<div class="history-side">' +
+        '<p class="history-mins">' + fmtMinutes(s.minutes) + "</p>" +
+        '<p class="history-stars">' + "★".repeat(s.confidence) + "☆".repeat(5 - s.confidence) + "</p>" +
+        '<div class="history-actions">' +
+          '<button class="icon-btn" data-edit="' + s.id + '">Edit</button>' +
+          '<button class="icon-btn danger" data-del="' + s.id + '">Delete</button>' +
+        "</div>" +
+      "</div>";
+    box.appendChild(item);
+  });
+}
+
+function renderAll() {
+  renderDashboard();
+  renderHistory();
+}
+
+function showView(name) {
+  state.view = name;
+  document.querySelectorAll(".view").forEach(function (v) {
+    v.classList.toggle("active", v.id === "view-" + name);
+  });
+  document.querySelectorAll(".nav-btn").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-view") === name);
+  });
+  window.scrollTo(0, 0);
+}
+
