@@ -109,3 +109,80 @@ function validateEntry(entry, today) {
   return { ok: Object.keys(errors).length === 0, errors: errors };
 }
 
+function weekSessions(sessions) {
+  var days = last7Days();
+  return sessions.filter(function (s) {
+    return days.indexOf(s.date) !== -1;
+  });
+}
+
+function weekMinutes(sessions) {
+  return weekSessions(sessions).reduce(function (sum, s) {
+    return sum + s.minutes;
+  }, 0);
+}
+
+function todayMinutes(sessions) {
+  var t = todayStr();
+  return sessions.filter(function (s) {
+    return s.date === t;
+  }).reduce(function (sum, s) {
+    return sum + s.minutes;
+  }, 0);
+}
+
+function subjectMinutes(sessions) {
+  var map = {};
+  weekSessions(sessions).forEach(function (s) {
+    map[s.subject] = (map[s.subject] || 0) + s.minutes;
+  });
+  return map;
+}
+
+// sabse kam average confidence wala subject = weakest
+function weakestSubject(sessions) {
+  var stats = {};
+  sessions.forEach(function (s) {
+    if (!stats[s.subject]) stats[s.subject] = { total: 0, count: 0, minutes: 0 };
+    stats[s.subject].total += s.confidence;
+    stats[s.subject].count += 1;
+    stats[s.subject].minutes += s.minutes;
+  });
+  var weakest = null;
+  Object.keys(stats).forEach(function (name) {
+    var avg = stats[name].total / stats[name].count;
+    if (!weakest || avg < weakest.avg || (avg === weakest.avg && stats[name].minutes < weakest.minutes)) {
+      weakest = { subject: name, avg: avg, minutes: stats[name].minutes };
+    }
+  });
+  return weakest;
+}
+
+function daysSinceSubject(sessions, subject) {
+  var best = null;
+  sessions.forEach(function (s) {
+    if (s.subject.toLowerCase() === subject.toLowerCase()) {
+      if (!best || s.date > best) best = s.date;
+    }
+  });
+  if (!best) return null;
+  var diff = parseDay(todayStr()) - parseDay(best);
+  return Math.round(diff / 86400000);
+}
+
+function allSubjects(sessions) {
+  var seen = {};
+  var list = [];
+  sessions.forEach(function (s) {
+    var key = s.subject.toLowerCase();
+    if (!seen[key]) {
+      seen[key] = true;
+      list.push(s.subject);
+    }
+  });
+  return list.sort(function (a, b) {
+    return a.toLowerCase() < b.toLowerCase() ? -1 : 1;
+  });
+}
+
+// alerts data se bante hain, isliye session log karte hi gayab ho jaate hain
