@@ -1064,3 +1064,284 @@ function handleImportFile(file) {
   reader.readAsText(file);
 }
 
+function fmtClock(secs) {
+  var m = Math.floor(secs / 60);
+  var s = secs % 60;
+  return pad2(m) + ":" + pad2(s);
+}
+
+function drawTimer() {
+  $("timerDisplay").textContent = fmtClock(state.timer.left);
+  $("timerDisplay").classList.toggle("running", state.timer.running);
+  $("timerStartBtn").textContent = state.timer.running ? "Pause" : "Start";
+  var tm = $("timerMascot");
+  if (tm) {
+    tm.classList.toggle("is-jogging", state.timer.running);
+    tm.classList.toggle("is-napping", !state.timer.running && state.timer.left > 0 && state.timer.left < state.timer.total);
+  }
+}
+
+// custom minutes sirf 1 se 240 ke poore number chalte hain, warna error
+function readCustomMinutes() {
+  var raw = cleanText($("customMinutes").value);
+  var n = Number(raw);
+  if (raw === "" || isNaN(n) || !isFinite(n)) return null;
+  if (Math.floor(n) !== n || n < 1 || n > 240) return null;
+  return n;
+}
+
+function pickTimerMinutes() {
+  if (state.timer.choice === "custom") {
+    return readCustomMinutes();
+  }
+  return state.timer.choice;
+}
+
+function resetTimer() {
+  var mins = pickTimerMinutes();
+  if (mins === null) {
+    $("err-customMinutes").textContent = "Use a whole number from 1 to 240 minutes.";
+    return;
+  }
+  $("err-customMinutes").textContent = "";
+  clearInterval(state.timer.tick);
+  state.timer.running = false;
+  state.timer.total = mins * 60;
+  state.timer.left = state.timer.total;
+  drawTimer();
+}
+
+function timerDone() {
+  clearInterval(state.timer.tick);
+  state.timer.running = false;
+  state.timer.left = 0;
+  drawTimer();
+  var subject = cleanText($("timerSubject").value);
+  resetForm();
+  $("dateInput").value = todayStr();
+  if (subject) $("subjectInput").value = subject;
+  $("minutesInput").value = Math.round(state.timer.total / 60);
+  toast("Time up! Save your session.");
+  playWin();
+  showView("add");
+}
+
+function toggleTimer() {
+  if (state.timer.choice === "custom" && pickTimerMinutes() === null) {
+    $("err-customMinutes").textContent = "Use a whole number from 1 to 240 minutes.";
+    $("customMinutes").focus();
+    return;
+  }
+  if (state.timer.running) {
+    clearInterval(state.timer.tick);
+    state.timer.running = false;
+    drawTimer();
+    return;
+  }
+  if (state.timer.left <= 0) resetTimer();
+  state.timer.running = true;
+  drawTimer();
+  state.timer.tick = setInterval(function () {
+    state.timer.left -= 1;
+    if (state.timer.left <= 0) {
+      timerDone();
+    } else {
+      drawTimer();
+    }
+  }, 1000);
+}
+
+function init() {
+  state.sessions = loadSessions();
+  state.goalHours = loadGoal();
+  state.exam = loadExam();
+  state.name = loadName();
+
+  $("dateInput").max = todayStr();
+  $("dateInput").value = todayStr();
+  drawStars();
+
+  document.querySelectorAll(".nav-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      showView(b.getAttribute("data-view"));
+    });
+  });
+
+  $("sessionForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    submitForm();
+  });
+
+  $("confidenceStars").addEventListener("click", function (e) {
+    var val = e.target.getAttribute("data-val");
+    if (!val) return;
+    state.confidence = Number(val);
+    drawStars();
+    $("err-confidence").textContent = "";
+  });
+
+  $("quickAddBtn").addEventListener("click", function () {
+    showView("add");
+  });
+
+  $("modalNo").addEventListener("click", closeModal);
+  $("modalYes").addEventListener("click", confirmDelete);
+  $("modal").addEventListener("click", function (e) {
+    if (e.target === $("modal")) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeModal();
+  });
+
+  $("cancelEditBtn").addEventListener("click", function () {
+    resetForm();
+    showView("history");
+  });
+
+  $("historyList").addEventListener("click", function (e) {
+    var editId = e.target.getAttribute("data-edit");
+    var delId = e.target.getAttribute("data-del");
+    if (editId) startEdit(editId);
+    if (delId) deleteSession(delId);
+  });
+
+  ["filterSubject", "filterFrom", "filterTo", "filterSearch"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      state.filters.subject = $("filterSubject").value;
+      state.filters.from = $("filterFrom").value;
+      state.filters.to = $("filterTo").value;
+      state.filters.search = $("filterSearch").value;
+      renderHistory();
+    });
+  });
+
+  $("clearFiltersBtn").addEventListener("click", function () {
+    state.filters = { subject: "", from: "", to: "", search: "" };
+    $("filterSubject").value = "";
+    $("filterFrom").value = "";
+    $("filterTo").value = "";
+    $("filterSearch").value = "";
+    renderHistory();
+  });
+
+  $("saveNameBtn").addEventListener("click", function () {
+    var name = cleanText($("nameInput").value);
+    if (!name) {
+      toast("Write your name first.");
+      return;
+    }
+    state.name = name;
+    localStorage.setItem(NAME_KEY, name);
+    renderDashboard();
+    toast("Name saved. Hi, " + name + "!");
+  });
+
+  $("saveGoalBtn").addEventListener("click", function () {
+    var g = Number($("goalInput").value);
+    if (!g || g < 1 || g > 100 || Math.floor(g) !== g) {
+      $("err-goal").textContent = "Goal must be a whole number from 1 to 100 hours.";
+      return;
+    }
+    $("err-goal").textContent = "";
+    state.goalHours = g;
+    localStorage.setItem(GOAL_KEY, String(g));
+    renderDashboard();
+    toast("Weekly goal saved");
+  });
+
+  $("saveExamBtn").addEventListener("click", function () {
+    var name = cleanText($("examNameInput").value);
+    var date = $("examDateInput").value;
+    if (!name || !date) {
+      toast("Write the exam name and pick its date.");
+      return;
+    }
+    if (date < "2000-01-01" || date > "2100-12-31") {
+      toast("That exam date does not look right.");
+      return;
+    }
+    state.exam = { name: name, date: date };
+    localStorage.setItem(EXAM_KEY, JSON.stringify(state.exam));
+    renderDashboard();
+    toast("Exam countdown saved");
+  });
+
+  $("clearExamBtn").addEventListener("click", function () {
+    state.exam = null;
+    localStorage.removeItem(EXAM_KEY);
+    renderDashboard();
+    toast("Exam removed");
+  });
+
+  $("sampleBtn").addEventListener("click", function () {
+    state.sessions = sampleSessions();
+    saveSessions(state.sessions);
+    renderAll();
+    toast("Sample data loaded. Delete it anytime from History.");
+  });
+
+  $("exportBtn").addEventListener("click", exportBackup);
+  $("importBtn").addEventListener("click", function () {
+    $("importFile").click();
+  });
+  $("importFile").addEventListener("change", function (e) {
+    handleImportFile(e.target.files && e.target.files[0]);
+  });
+
+  $("timerChips").addEventListener("click", function (e) {
+    var min = e.target.getAttribute("data-min");
+    if (!min) return;
+    document.querySelectorAll("#timerChips .chip").forEach(function (c) {
+      c.classList.toggle("active", c === e.target);
+    });
+    if (min === "custom") {
+      state.timer.choice = "custom";
+      $("customMinutesField").classList.remove("hidden");
+    } else {
+      state.timer.choice = Number(min);
+      $("customMinutesField").classList.add("hidden");
+    }
+    resetTimer();
+  });
+
+  $("customMinutes").addEventListener("input", function () {
+    if (state.timer.choice === "custom") resetTimer();
+  });
+
+  $("timerStartBtn").addEventListener("click", toggleTimer);
+  $("timerResetBtn").addEventListener("click", resetTimer);
+
+  initAnims();
+  resetTimer();
+  renderAll();
+}
+
+if (typeof document !== "undefined") {
+  init();
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    validateEntry: validateEntry,
+    weekMinutes: weekMinutes,
+    todayMinutes: todayMinutes,
+    subjectMinutes: subjectMinutes,
+    weakestSubject: weakestSubject,
+    daysSinceSubject: daysSinceSubject,
+    buildAlerts: buildAlerts,
+    validateBackup: validateBackup,
+    streakDays: streakDays,
+    coachTips: coachTips,
+    filterSessions: filterSessions,
+    sortNewest: sortNewest,
+    examDaysLeft: examDaysLeft,
+    fmtMinutes: fmtMinutes,
+    fmtHours: fmtHours,
+    addDays: addDays,
+    todayStr: todayStr,
+    sampleSessions: sampleSessions,
+    dayMinutes: dayMinutes,
+    weeklyRecap: weeklyRecap,
+    reviseToday: reviseToday
+  };
+}
