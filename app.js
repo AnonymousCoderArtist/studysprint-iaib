@@ -461,3 +461,79 @@ function sampleSessions() {
   ];
 }
 
+var state = {
+  sessions: [],
+  goalHours: DEFAULT_GOAL,
+  exam: null,
+  view: "dashboard",
+  editId: null,
+  pendingDelete: null,
+  confidence: 0,
+  name: "",
+  filters: { subject: "", from: "", to: "", search: "" },
+  timer: { total: 25 * 60, left: 25 * 60, running: false, tick: null, choice: 25 }
+};
+
+// har subject ko apna colour milta hai (naam se banta hai, to hamesha same rehta hai)
+var SUBJECT_COLORS = ["#e5283a", "#ff8a3d", "#1fb58a", "#2a2a35", "#f2b300", "#7c5cff", "#e85d9a", "#2f8fe0"];
+
+function subjectColor(name) {
+  var hash = 0;
+  for (var i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) % 997;
+  }
+  return SUBJECT_COLORS[hash % SUBJECT_COLORS.length];
+}
+
+function greeting() {
+  var hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+// user ka text innerHTML mein jaane se pehle safe banate hain
+function esc(s) {
+  var div = document.createElement("div");
+  div.textContent = s == null ? "" : String(s);
+  return div.innerHTML;
+}
+
+function toast(msg) {
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(function () {
+    el.classList.add("hidden");
+  }, 2600);
+}
+
+// Lottie celebration + in-house SVG mascot, sab local bundled, offline chalega.
+var anims = {};
+
+function initAnims() {
+  if (typeof lottie === "undefined" || typeof SS_ANIMS === "undefined") return;
+  anims.win = lottie.loadAnimation({
+    container: $("winAnim"),
+    renderer: "svg",
+    loop: false,
+    autoplay: false,
+    animationData: SS_ANIMS.success
+  });
+  anims.win.addEventListener("complete", function () {
+    $("winOverlay").classList.add("hidden");
+  });
+}
+
+// celebration burst jab koi session add ho ya timer khatam ho
+function playWin() {
+  if (!anims.win) return;
+  $("winOverlay").classList.remove("hidden");
+  anims.win.goToAndPlay(0);
+}
+
