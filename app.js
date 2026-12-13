@@ -376,3 +376,88 @@ function coachTips(sessions, goalHours) {
   return tips;
 }
 
+function examDaysLeft(exam) {
+  if (!exam || !exam.date) return null;
+  var diff = parseDay(exam.date) - parseDay(todayStr());
+  return Math.round(diff / 86400000);
+}
+
+function sortNewest(sessions) {
+  return sessions.slice().sort(function (a, b) {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return b.created - a.created;
+  });
+}
+
+function filterSessions(sessions, filters) {
+  var q = cleanText(filters.search).toLowerCase();
+  return sortNewest(sessions).filter(function (s) {
+    if (filters.subject && s.subject !== filters.subject) return false;
+    if (filters.from && s.date < filters.from) return false;
+    if (filters.to && s.date > filters.to) return false;
+    if (q) {
+      var hay = (s.subject + " " + (s.topic || "")).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+
+function loadSessions() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return [];
+    var data = JSON.parse(raw);
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveSessions(sessions) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(sessions));
+}
+
+function loadGoal() {
+  var g = Number(localStorage.getItem(GOAL_KEY));
+  return g > 0 ? g : DEFAULT_GOAL;
+}
+
+// goal user ne khud set kiya hai ya nahi (DEFAULT_GOAL sirf tab tak jab tak wo set na kare)
+function goalIsSet() {
+  var g = Number(localStorage.getItem(GOAL_KEY));
+  return g > 0 && Math.floor(g) === g && g <= 100;
+}
+
+function loadExam() {
+  try {
+    return JSON.parse(localStorage.getItem(EXAM_KEY)) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function loadName() {
+  try {
+    return localStorage.getItem(NAME_KEY) || "";
+  } catch (e) {
+    return "";
+  }
+}
+
+function sampleSessions() {
+  var t = todayStr();
+  return [
+    { id: "s1", date: addDays(t, -6), subject: "Maths", topic: "Algebra", minutes: 45, confidence: 3, created: 1 },
+    { id: "s2", date: addDays(t, -6), subject: "Science", topic: "Chemical reactions", minutes: 30, confidence: 4, created: 2 },
+    { id: "s3", date: addDays(t, -5), subject: "Maths", topic: "Geometry", minutes: 60, confidence: 2, created: 3 },
+    { id: "s4", date: addDays(t, -4), subject: "English", topic: "Essay writing", minutes: 40, confidence: 4, created: 4 },
+    { id: "s5", date: addDays(t, -3), subject: "Maths", topic: "Trigonometry", minutes: 50, confidence: 3, created: 5 },
+    { id: "s6", date: addDays(t, -2), subject: "Science", topic: "Light - reflection", minutes: 35, confidence: 2, created: 6 },
+    { id: "s7", date: addDays(t, -2), subject: "Hindi", topic: "Vyakaran", minutes: 25, confidence: 5, created: 7 },
+    { id: "s8", date: addDays(t, -1), subject: "Science", topic: "Acids and bases", minutes: 55, confidence: 3, created: 8 },
+    { id: "s9", date: addDays(t, -1), subject: "Maths", topic: "Statistics", minutes: 40, confidence: 2, created: 9 },
+    { id: "s10", date: t, subject: "English", topic: "Reading comprehension", minutes: 30, confidence: 4, created: 10 }
+  ];
+}
+
