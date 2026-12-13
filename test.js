@@ -136,3 +136,38 @@ var allValid = sample.every(function (s) {
 check("sample data passes validation", allValid && sample.length >= 5);
 check("sample data is all fictional-placeholder subjects", sample.every(function (s) { return !!s.subject; }));
 
+// ---- smart alert: weakest subject ----
+var weakRecent = [
+  { id: "w1", date: today, subject: "Maths", topic: "Algebra", minutes: 40, confidence: 2, created: 1 },
+  { id: "w2", date: today, subject: "Science", topic: "Light", minutes: 40, confidence: 5, created: 2 }
+];
+var weakAlerts = app.buildAlerts(weakRecent, 10);
+check("weakest-subject alert fires for low confidence", weakAlerts.some(function (a) { return a.text.indexOf("weakest subject") !== -1 && a.text.indexOf("Maths") !== -1; }));
+var weakStale = [
+  { id: "w3", date: daysAgo(6), subject: "Maths", topic: "Algebra", minutes: 40, confidence: 2, created: 1 },
+  { id: "w4", date: today, subject: "Science", topic: "Light", minutes: 40, confidence: 5, created: 2 }
+];
+check("weakest-subject alert stays quiet when that subject is already neglected", app.buildAlerts(weakStale, 10).every(function (a) { return a.text.indexOf("weakest subject") === -1; }));
+check("no goal set means no goal alerts", app.buildAlerts(weakRecent, 0).every(function (a) { return a.text.indexOf("short of") === -1 && a.type !== "good"; }));
+
+// ---- backup import ----
+var goodBackup = { app: "StudySprint", version: 1, name: "Aarav", goalHours: 8, sessions: [
+  { date: today, subject: "Maths", topic: "Algebra", minutes: 45, confidence: 3, created: 1 },
+  { date: daysAgo(2), subject: "Science", topic: "Light", minutes: 30, confidence: 4, created: 2 }
+]};
+var b1 = app.validateBackup(goodBackup);
+check("backup import accepts a good file", b1.ok && b1.rows.length === 2 && b1.goalHours === 8 && b1.name === "Aarav");
+var mixed = { sessions: [
+  { date: today, subject: "Maths", minutes: 45, confidence: 3 },
+  { date: today, subject: "", minutes: 45, confidence: 3 },
+  { date: app.addDays(today, 3), subject: "Science", minutes: 30, confidence: 4 },
+  { date: today, subject: "English", minutes: 0, confidence: 2 }
+]};
+var b2 = app.validateBackup(mixed);
+check("backup import skips bad rows and keeps good ones", b2.ok && b2.rows.length === 1 && b2.errors.length === 3);
+check("backup import rejects a file that is not a backup", app.validateBackup({ hello: "world" }).ok === false);
+check("backup import rejects an empty session list", app.validateBackup({ sessions: [] }).ok === false);
+check("backup import rejects a non-object", app.validateBackup("nope").ok === false);
+
+console.log("\n" + passed + " passed, " + failed + " failed");
+process.exit(failed > 0 ? 1 : 0);
