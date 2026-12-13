@@ -244,3 +244,135 @@ function buildAlerts(sessions, goalHours) {
 }
 
 // pichle hafte (7 din se pehle ke 7 din) ke minutes, recap mein compare karne ke liye
+function previousWeekMinutes(sessions) {
+  var days = [];
+  for (var i = 7; i <= 13; i++) {
+    days.push(addDays(todayStr(), -i));
+  }
+  return sessions.reduce(function (sum, s) {
+    return days.indexOf(s.date) !== -1 ? sum + s.minutes : sum;
+  }, 0);
+}
+
+// weekly recap: is hafte ka summary aur pichle hafte se difference
+function weeklyRecap(sessions) {
+  var week = weekSessions(sessions);
+  if (week.length === 0) return null;
+
+  var perDay = {};
+  week.forEach(function (s) {
+    perDay[s.date] = (perDay[s.date] || 0) + s.minutes;
+  });
+  var bestDay = Object.keys(perDay).sort(function (a, b) {
+    return perDay[b] - perDay[a] || (a < b ? 1 : -1);
+  })[0];
+
+  var perSubject = subjectMinutes(sessions);
+  var topSubject = Object.keys(perSubject).sort(function (a, b) {
+    return perSubject[b] - perSubject[a];
+  })[0];
+
+  var weak = weakestSubject(week);
+  var total = weekMinutes(sessions);
+  return {
+    total: total,
+    sessions: week.length,
+    activeDays: Object.keys(perDay).length,
+    bestDay: bestDay,
+    bestDayMinutes: perDay[bestDay],
+    topSubject: topSubject,
+    weakSubject: weak ? weak.subject : null,
+    change: total - previousWeekMinutes(sessions)
+  };
+}
+
+// revise today list: jis topic ka latest confidence 1-2 hai aur 3+ din se chhua nahi
+function reviseToday(sessions) {
+  var latest = {};
+  sessions.forEach(function (s) {
+    var label = s.topic ? s.subject + " · " + s.topic : s.subject;
+    var key = label.toLowerCase();
+    if (!latest[key] || s.date > latest[key].date || (s.date === latest[key].date && s.created > latest[key].created)) {
+      latest[key] = { label: label, date: s.date, confidence: s.confidence, created: s.created };
+    }
+  });
+  var list = [];
+  Object.keys(latest).forEach(function (key) {
+    var item = latest[key];
+    var gap = Math.round((parseDay(todayStr()) - parseDay(item.date)) / 86400000);
+    if (item.confidence <= 2 && gap >= 3) {
+      list.push({ label: item.label, confidence: item.confidence, days: gap });
+    }
+  });
+  list.sort(function (a, b) {
+    return a.confidence - b.confidence || b.days - a.days;
+  });
+  return list.slice(0, 5);
+}
+
+function streakDays(sessions) {
+  var daysWithStudy = {};
+  sessions.forEach(function (s) {
+    daysWithStudy[s.date] = true;
+  });
+  var cursor = todayStr();
+  if (!daysWithStudy[cursor]) cursor = addDays(cursor, -1);
+  var streak = 0;
+  while (daysWithStudy[cursor]) {
+    streak += 1;
+    cursor = addDays(cursor, -1);
+  }
+  return streak;
+}
+
+function coachTips(sessions, goalHours) {
+  var tips = [];
+  if (sessions.length === 0) {
+    tips.push("Add your first study session and the coach will start giving tips from your own data.");
+    return tips;
+  }
+
+  var weak = weakestSubject(sessions);
+  if (weak && weak.avg <= 3) {
+    tips.push(weak.subject + " has your lowest confidence (" + (Math.round(weak.avg * 10) / 10) + "/5). Revise its basics before new topics.");
+  }
+
+  var perSubject = subjectMinutes(sessions);
+  var names = Object.keys(perSubject);
+  if (names.length >= 2) {
+    var top = names[0];
+    names.forEach(function (n) {
+      if (perSubject[n] > perSubject[top]) top = n;
+    });
+    var share = Math.round((perSubject[top] / weekMinutes(sessions)) * 100);
+    if (share >= 60) {
+      tips.push(share + "% of this week's time went to " + top + ". Spread some time to other subjects too.");
+    }
+  }
+
+  var goalMins = goalHours * 60;
+  var done = weekMinutes(sessions);
+  if (done < goalMins) {
+    var daysLeft = 0;
+    var t = todayStr();
+    last7Days().forEach(function (d) {
+      if (d >= t) daysLeft += 1;
+    });
+    var perDay = Math.ceil((goalMins - done) / daysLeft);
+    tips.push("To hit this week's target, study about " + fmtMinutes(perDay) + " per day for the rest of the week.");
+  }
+
+  var best = null;
+  sessions.forEach(function (s) {
+    if (!best || s.minutes > best.minutes) best = s;
+  });
+  if (best && best.minutes >= 90) {
+    tips.push("Your longest session was " + fmtMinutes(best.minutes) + " of " + best.subject + ". Long blocks work for you, keep one daily.");
+  }
+
+  if (tips.length === 0) {
+    tips.push("Good balance this week. Keep the streak going and raise your goal when it feels easy.");
+  }
+  return tips;
+}
+
