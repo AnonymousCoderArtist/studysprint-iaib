@@ -813,3 +813,130 @@ function showView(name) {
   window.scrollTo(0, 0);
 }
 
+function drawStars() {
+  var box = $("confidenceStars");
+  box.innerHTML = "";
+  for (var i = 1; i <= 5; i++) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "star" + (i <= state.confidence ? " on" : "");
+    b.textContent = "★";
+    b.setAttribute("data-val", i);
+    box.appendChild(b);
+  }
+}
+
+function showErrors(errors) {
+  ["date", "subject", "topic", "minutes", "confidence"].forEach(function (k) {
+    $("err-" + k).textContent = errors[k] || "";
+  });
+}
+
+function resetForm() {
+  state.editId = null;
+  state.confidence = 0;
+  $("formTitle").textContent = "Add study session";
+  $("submitBtn").textContent = "Add session";
+  $("cancelEditBtn").classList.add("hidden");
+  $("dateInput").value = todayStr();
+  $("subjectInput").value = "";
+  $("topicInput").value = "";
+  $("minutesInput").value = "";
+  drawStars();
+  showErrors({});
+}
+
+function startEdit(id) {
+  var s = state.sessions.find(function (x) {
+    return x.id === id;
+  });
+  if (!s) return;
+  state.editId = id;
+  $("formTitle").textContent = "Edit study session";
+  $("submitBtn").textContent = "Save changes";
+  $("cancelEditBtn").classList.remove("hidden");
+  $("dateInput").value = s.date;
+  $("subjectInput").value = s.subject;
+  $("topicInput").value = s.topic || "";
+  $("minutesInput").value = s.minutes;
+  state.confidence = s.confidence;
+  drawStars();
+  showErrors({});
+  showView("add");
+}
+
+function submitForm() {
+  var entry = {
+    date: $("dateInput").value,
+    subject: cleanText($("subjectInput").value),
+    topic: cleanText($("topicInput").value),
+    minutes: $("minutesInput").value,
+    confidence: state.confidence
+  };
+  var result = validateEntry(entry, todayStr());
+  if (!result.ok) {
+    showErrors(result.errors);
+    return;
+  }
+  entry.minutes = Number(entry.minutes);
+
+  if (state.editId) {
+    var old = state.sessions.find(function (x) {
+      return x.id === state.editId;
+    });
+    if (old) {
+      old.date = entry.date;
+      old.subject = entry.subject;
+      old.topic = entry.topic;
+      old.minutes = entry.minutes;
+      old.confidence = entry.confidence;
+    }
+    toast("Session updated");
+  } else {
+    state.sessions.push({
+      id: "s" + Date.now() + Math.floor(Math.random() * 1000),
+      date: entry.date,
+      subject: entry.subject,
+      topic: entry.topic,
+      minutes: entry.minutes,
+      confidence: entry.confidence,
+      created: Date.now()
+    });
+    toast("Session added, keep going!");
+    playWin();
+  }
+  saveSessions(state.sessions);
+  renderAll();
+  resetForm();
+  showView("history");
+}
+
+function deleteSession(id) {
+  var s = state.sessions.find(function (x) {
+    return x.id === id;
+  });
+  if (!s) return;
+  state.pendingDelete = id;
+  $("modalText").textContent = s.subject + " · " + fmtMinutes(s.minutes) + " on " + prettyDate(s.date);
+  $("modal").classList.remove("hidden");
+  $("modalNo").focus();
+}
+
+function closeModal() {
+  state.pendingDelete = null;
+  $("modal").classList.add("hidden");
+}
+
+function confirmDelete() {
+  var id = state.pendingDelete;
+  closeModal();
+  if (!id) return;
+  state.sessions = state.sessions.filter(function (x) {
+    return x.id !== id;
+  });
+  saveSessions(state.sessions);
+  renderAll();
+  toast("Session deleted");
+}
+
+// ---- backup: export / import (saara data browser mein hai, isliye file se safekeep) ----
