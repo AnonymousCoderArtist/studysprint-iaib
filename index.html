@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudySprint - Smart Study Planner</title>
+<meta name="description" content="Log study sessions, spot weak subjects and reach your weekly study goal.">
+<link rel="icon" href="img/pencil.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img class="brand-logo" src="img/pencil.webp" alt="" width="44" height="44">
+      <div>
+        <h1>StudySprint</h1>
+        <p class="tagline">Smart Study Planner</p>
+      </div>
+    </div>
+    <div class="streak-pill" id="streakPill" title="Study streak"><img class="streak-ico" src="img/flame.webp" alt="" width="20" height="20"><span id="streakCount">0</span></div>
+  </div>
+  <nav class="topnav">
+    <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button class="nav-btn" data-view="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
+    <button class="nav-btn" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>History</span></button>
+    <button class="nav-btn" data-view="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Timer</span></button>
+  </nav>
+</header>
+
+<main>
+
+  <section id="view-dashboard" class="view active">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="hero-hi" id="helloText">Hello</p>
+        <h2 id="heroTitle">Ready to study today?</h2>
+        <p class="hero-sub" id="helloSub"></p>
+        <button class="btn dark" id="quickAddBtn">Log a session <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <div id="alerts"></div>
+
+    <div class="cards">
+      <div class="card stat-card tile-lav">
+        <img class="tile-pal" src="img/books.webp" alt="">
+        <p class="stat-label">This week</p>
+        <p class="stat-big"><span id="weekHours">0</span><small> / <span id="goalHoursLabel">10</span> h</small></p>
+        <div class="progress"><div class="progress-fill" id="goalProgress"></div></div>
+        <p class="stat-sub" id="goalSubText">0% of weekly target</p>
+      </div>
+
+      <div class="card stat-card tile-peach">
+        <img class="tile-pal" src="img/target.webp" alt="">
+        <p class="stat-label">Weakest subject</p>
+        <p class="stat-big" id="weakestSubject">-</p>
+        <p class="stat-sub" id="weakestSubText">log a session to see</p>
+      </div>
+
+      <div class="card stat-card tile-mint">
+        <img class="tile-pal" src="img/sun.webp" alt="">
+        <p class="stat-label">Today</p>
+        <p class="stat-big" id="todayMinutes">0<small> min</small></p>
+        <p class="stat-sub" id="todaySubText">nothing logged yet</p>
+      </div>
+
+      <div class="card stat-card tile-yellow" id="examCard">
+        <img class="tile-pal" src="img/clock.webp" alt="">
+        <p class="stat-label">Exam countdown</p>
+        <p class="stat-big" id="examDays">-</p>
+        <p class="stat-sub" id="examSubText">set an exam below</p>
+      </div>
+    </div>
+
+    <div class="card tile-cream day-card">
+      <div class="card-head"><h2>Your week</h2><span class="pill" id="weekTotalPill"></span></div>
+      <div class="day-chart" id="dayChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Time per subject <small>(last 7 days)</small></h2>
+      </div>
+      <div id="subjectChart" class="chart"></div>
+      <p class="empty-note" id="chartEmpty">No sessions in the last 7 days. Add one from the Add tab.</p>
+    </div>
+
+    <div class="card hidden" id="recapCard">
+      <div class="card-head"><h2><img class="head-ico" src="img/trophy.webp" alt="">Weekly recap <small>(last 7 days)</small></h2></div>
+      <div id="recapBody"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><img class="head-ico" src="img/books.webp" alt="">Revise today</h2></div>
+      <ul id="reviseList" class="tips revise"></ul>
+      <p class="empty-note" id="reviseEmpty">Nothing to revise right now. Topics you rate 1-2 and skip for 3 days show up here.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><img class="head-ico" src="img/bulb.webp" alt="">Smart coach</h2></div>
+      <ul id="coachTips" class="tips"></ul>
+    </div>
+
+    <div class="card settings-card">
+      <div class="card-head"><h2>My goals</h2></div>
+      <div class="settings-row">
+        <label>Your name</label>
+        <div class="inline-field">
+          <input type="text" id="nameInput" placeholder="e.g. Aarav" maxlength="20">
+          <button class="btn small" id="saveNameBtn">Save</button>
+        </div>
+      </div>
+      <div class="settings-row" id="goalRow">
+        <label for="goalInput">Weekly target (hours)</label>
+        <div class="inline-field">
+          <input type="number" id="goalInput" min="1" max="100" step="1" placeholder="e.g. 10">
+          <button class="btn small" id="saveGoalBtn">Save</button>
+        </div>
+      </div>
+      <p class="error" id="err-goal"></p>
+      <div class="settings-row">
+        <label>Next exam</label>
+        <div class="inline-field">
+          <input type="text" id="examNameInput" placeholder="e.g. Physics pre-board" maxlength="40">
+          <input type="date" id="examDateInput">
+          <button class="btn small" id="saveExamBtn">Save</button>
+        </div>
+      </div>
+      <button class="btn ghost small hidden" id="clearExamBtn">Remove exam</button>
+    </div>
+
+    <div class="card" id="dataCard">
+      <div class="card-head"><h2>Your data</h2></div>
+      <p class="stat-sub">Everything you enter lives in this browser only. Export a backup file to keep it safe, or load one back in.</p>
+      <div class="data-actions">
+        <button class="btn ghost small" id="exportBtn">Export backup</button>
+        <button class="btn ghost small" id="importBtn">Import backup</button>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+      </div>
+      <p class="stat-sub" id="dataNote"></p>
+    </div>
+
+    <div class="card center" id="sampleCard">
+      <p>Want to try the app quickly?</p>
+      <button class="btn ghost" id="sampleBtn">Load sample data</button>
+    </div>
+  </section>
+
+  <section id="view-add" class="view doodle">
+    <div class="mini-hero mh-doodle">
+      <div class="mh-text">
+        <span class="tag-pill">proof of grind</span>
+        <h2>Log your win!</h2>
+        <p>Future you says thanks. Note it down before you forget.</p>
+      </div>
+      <div class="mascot-wrap mh-mascot is-done" aria-hidden="true">
+        <svg class="mascot" viewBox="0 0 120 150" fill="none">
+          <g class="m-lines"><path d="M2 66h12M4 80h10M2 94h12"/></g>
+          <path class="m-leg m-leg-l" d="M50 110q-4 16-12 22"/>
+          <path class="m-leg m-leg-r" d="M70 110q4 16 12 22"/>
+          <path class="m-arm m-arm-l" d="M28 80q-14 2-18 12"/>
+          <path class="m-arm m-arm-r" d="M92 80q14 2 18 12"/>
+          <path class="m-arm m-arm-sign" d="M92 78q14-6 18-22"/>
+          <path class="m-body" d="M60 28c28 0 36 28 36 50s-16 38-36 38-36-14-36-38 8-50 36-50z"/>
+          <g class="m-eyes"><circle cx="50" cy="66" r="3.4"/><circle cx="70" cy="66" r="3.4"/></g>
+          <g class="m-eyes-closed"><path d="M44 66q6 5 12 0"/><path d="M64 66q6 5 12 0"/></g>
+          <path class="m-mouth" d="M50 78q10 9 20 0"/>
+          <circle class="m-blush" cx="42" cy="74" r="4.5"/>
+          <circle class="m-blush" cx="78" cy="74" r="4.5"/>
+          <g class="m-sign"><path class="m-sign-pole" d="M99 34l-3 24"/><rect x="76" y="6" width="46" height="27" rx="9" transform="rotate(-6 99 19)"/><text x="99" y="24" transform="rotate(-6 99 19)">Done!</text></g>
+          <g class="m-zzz"><text x="96" y="46">z</text><text x="106" y="32">Z</text><text x="114" y="16">Z</text></g>
+        </svg>
+      </div>
+    </div>
+    <div class="card form-card">
+      <div class="card-head"><h2 id="formTitle">Add study session</h2></div>
+      <form id="sessionForm" novalidate>
+        <div class="field">
+          <label for="dateInput">Date</label>
+          <input type="date" id="dateInput" required>
+          <p class="error" id="err-date"></p>
+        </div>
+        <div class="field">
+          <label for="subjectInput">Subject</label>
+          <input type="text" id="subjectInput" list="subjectList" placeholder="e.g. Science" maxlength="40" required>
+          <datalist id="subjectList"></datalist>
+          <p class="error" id="err-subject"></p>
+        </div>
+        <div class="field">
+          <label for="topicInput">Topic <small>(optional)</small></label>
+          <input type="text" id="topicInput" placeholder="e.g. Light - reflection" maxlength="60">
+          <p class="error" id="err-topic"></p>
+        </div>
+        <div class="field">
+          <label for="minutesInput">Minutes studied</label>
+          <input type="number" id="minutesInput" min="1" max="1440" step="1" placeholder="e.g. 45" required>
+          <p class="error" id="err-minutes"></p>
+        </div>
+        <div class="field">
+          <label>Confidence (1 = low, 5 = high)</label>
+          <div class="stars" id="confidenceStars"></div>
+          <p class="error" id="err-confidence"></p>
+        </div>
+        <button type="submit" class="btn full" id="submitBtn">Add session</button>
+        <button type="button" class="btn ghost full hidden" id="cancelEditBtn">Cancel edit</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="view-history" class="view doodle">
+    <div class="mini-hero mh-doodle">
+      <div class="mh-text">
+        <span class="tag-pill">the receipts</span>
+        <h2>Your study story</h2>
+        <p class="mh-big" id="histTotalBig">-</p>
+        <p>Every session, saved right here.</p>
+      </div>
+    </div>
+    <div class="card filters-card">
+      <div class="filters">
+        <select id="filterSubject">
+          <option value="">All subjects</option>
+        </select>
+        <input type="date" id="filterFrom" title="From date">
+        <input type="date" id="filterTo" title="To date">
+        <input type="search" id="filterSearch" placeholder="Search subject or topic...">
+        <button class="btn ghost small" id="clearFiltersBtn">Clear</button>
+      </div>
+      <p class="stat-sub" id="historySummary"></p>
+    </div>
+    <div id="historyList"></div>
+    <p class="empty-note" id="historyEmpty"><span class="mascot-wrap is-peeking" aria-hidden="true"><svg class="mascot" viewBox="0 0 120 150" fill="none"><path class="m-body" d="M60 28c28 0 36 28 36 50s-16 38-36 38-36-14-36-38 8-50 36-50z"/><g class="m-eyes"><circle cx="50" cy="66" r="3.4"/><circle cx="70" cy="66" r="3.4"/></g><circle class="m-blush" cx="42" cy="74" r="4.5"/><circle class="m-blush" cx="78" cy="74" r="4.5"/></svg></span><br>Nothing matches. Suspicious. Add one from the Add tab.</p>
+  </section>
+
+  <section id="view-timer" class="view doodle">
+    <div class="mini-hero mh-doodle">
+      <div class="mh-text">
+        <span class="tag-pill">distractions cancelled</span>
+        <h2>Focus mode</h2>
+        <p>Phone face-down. Brain on.</p>
+      </div>
+    </div>
+    <div class="card timer-card">
+      <div class="card-head"><h2>Focus timer</h2></div>
+      <div class="field">
+        <label for="timerSubject">Subject</label>
+        <input type="text" id="timerSubject" list="subjectList" placeholder="e.g. Maths" maxlength="40">
+      </div>
+      <div class="chip-row" id="timerChips">
+        <button class="chip" data-min="15">15 min</button>
+        <button class="chip active" data-min="25">25 min</button>
+        <button class="chip" data-min="50">50 min</button>
+        <button class="chip" data-min="custom">Custom</button>
+      </div>
+      <div class="field hidden" id="customMinutesField">
+        <label for="customMinutes">Custom minutes</label>
+        <input type="number" id="customMinutes" min="1" max="240" step="1" value="40">
+        <p class="error" id="err-customMinutes"></p>
+      </div>
+      <div class="mascot-wrap timer-mascot" id="timerMascot" aria-hidden="true">
+        <svg class="mascot" viewBox="0 0 120 150" fill="none">
+          <g class="m-lines"><path d="M2 66h12M4 80h10M2 94h12"/></g>
+          <path class="m-leg m-leg-l" d="M50 110q-4 16-12 22"/>
+          <path class="m-leg m-leg-r" d="M70 110q4 16 12 22"/>
+          <path class="m-arm m-arm-l" d="M28 80q-14 2-18 12"/>
+          <path class="m-arm m-arm-r" d="M92 80q14 2 18 12"/>
+          <path class="m-arm m-arm-sign" d="M92 78q14-6 18-22"/>
+          <path class="m-body" d="M60 28c28 0 36 28 36 50s-16 38-36 38-36-14-36-38 8-50 36-50z"/>
+          <g class="m-eyes"><circle cx="50" cy="66" r="3.4"/><circle cx="70" cy="66" r="3.4"/></g>
+          <g class="m-eyes-closed"><path d="M44 66q6 5 12 0"/><path d="M64 66q6 5 12 0"/></g>
+          <path class="m-mouth" d="M50 78q10 9 20 0"/>
+          <circle class="m-blush" cx="42" cy="74" r="4.5"/>
+          <circle class="m-blush" cx="78" cy="74" r="4.5"/>
+          <g class="m-sign"><path class="m-sign-pole" d="M99 34l-3 24"/><rect x="76" y="6" width="46" height="27" rx="9" transform="rotate(-6 99 19)"/><text x="99" y="24" transform="rotate(-6 99 19)">Done!</text></g>
+          <g class="m-zzz"><text x="96" y="46">z</text><text x="106" y="32">Z</text><text x="114" y="16">Z</text></g>
+        </svg>
+      </div>
+      <div class="timer-display" id="timerDisplay">25:00</div>
+      <div class="timer-btns">
+        <button class="btn" id="timerStartBtn">Start</button>
+        <button class="btn ghost" id="timerResetBtn">Reset</button>
+      </div>
+      <p class="stat-sub center">Time up = session ready to save. Smooth.</p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottomnav">
+  <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+  <button class="nav-btn" data-view="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
+  <button class="nav-btn" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>History</span></button>
+  <button class="nav-btn" data-view="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Timer</span></button>
+</nav>
+
+<div class="modal-back hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <h3 id="modalTitle">Delete this session?</h3>
+    <p id="modalText"></p>
+    <div class="modal-btns">
+      <button class="btn ghost" id="modalNo">Keep it</button>
+      <button class="btn danger" id="modalYes">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+<div class="win-overlay hidden" id="winOverlay" aria-hidden="true"><div class="win-anim" id="winAnim"></div></div>
+
+<script src="js/lottie-light.min.js"></script>
+<script src="js/animations.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
