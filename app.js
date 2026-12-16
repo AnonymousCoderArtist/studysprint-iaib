@@ -416,9 +416,12 @@
       : data.reviseList.map((s) => `<li><strong>${esc(s.name)}</strong> • ${s.daysSince >= 3 ? `${s.daysSince}d ago` : `${s.avgConfidence.toFixed(1)}/5 conf`}</li>`).join('');
 
     // Clock Footer Recap Pills
-    document.getElementById('recap-active-pill').innerHTML = `<i class="dot" style="background:#F76A56"></i> ${data.weekActiveDaysCount}/7 days`;
-    document.getElementById('recap-conf-pill').innerHTML = `<i class="dot" style="background:#8C9A92"></i> Avg: ${data.weekAvgConf !== null ? data.weekAvgConf.toFixed(1) + '/5' : '—'}`;
+    document.getElementById('recap-active-pill').innerHTML = `<i class="dot"></i> ${data.weekActiveDaysCount}/7 days`;
+    document.getElementById('recap-conf-pill').innerHTML = `<i class="dot"></i> Avg: ${data.weekAvgConf !== null ? data.weekAvgConf.toFixed(1) + '/5' : '—'}`;
     document.getElementById('recap-top-pill').textContent = `Top: ${data.topWeekSubject ? data.topWeekSubject.name : '—'}`;
+    dialBaseMins = data.weekMinutes;
+    dialGoalMins = data.goalMinutes;
+    renderDial();
 
     // Daily Pace Page (with Keep up / Slowing down status!)
     const paceEl = document.getElementById('pace-status-badge');
@@ -848,22 +851,80 @@
     }
   });
 
+  // =========================================================
+  // DASHBOARD DIAL (FOCUS TIMING CARD)
+  // =========================================================
+  const DIAL = { c: 72, tickInner: 24, tickOuter: 56, gapDeg: 55, coralR: 21, paleR: 27.5, needleR: 28, handR: 44 };
+  const DIAL_SWEEP = 360 - DIAL.gapDeg;
+  let dialBaseMins = 0;
+  let dialGoalMins = 0;
+
+  function dialPt(r, deg) {
+    const a = ((deg - 90) * Math.PI) / 180;
+    return [DIAL.c + r * Math.cos(a), DIAL.c + r * Math.sin(a)];
+  }
+
+  function dialArc(r, fromDeg, toDeg) {
+    const [x1, y1] = dialPt(r, fromDeg);
+    const [x2, y2] = dialPt(r, toDeg);
+    const delta = toDeg - fromDeg;
+    return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${Math.abs(delta) > 180 ? 1 : 0} ${delta >= 0 ? 1 : 0} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  }
+
+  (function buildDialTicks() {
+    const layer = document.getElementById('dial-ticks');
+    if (!layer) return;
+    let out = '';
+    for (let i = 0; i < 80; i++) {
+      const [x1, y1] = dialPt(DIAL.tickInner, i * 4.5);
+      const [x2, y2] = dialPt(DIAL.tickOuter, i * 4.5);
+      out += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>`;
+    }
+    layer.innerHTML = out;
+  })();
+
+  function renderDial() {
+    const coral = document.getElementById('dial-coral-arc');
+    const pale = document.getElementById('dial-pale-arc');
+    const needle = document.getElementById('dial-needle');
+    if (!coral || !pale || !needle) return;
+    const runningMins = timerRunning ? Math.max(0, (timerTotalMs - timerRemainingMs) / 60000) : 0;
+    const frac = dialGoalMins > 0 ? Math.max(0, Math.min(1, (dialBaseMins + runningMins) / dialGoalMins)) : 0;
+    const elapsedDeg = frac * DIAL_SWEEP;
+    const leftDeg = DIAL_SWEEP - elapsedDeg;
+
+    coral.style.display = elapsedDeg < 1 ? 'none' : '';
+    if (elapsedDeg >= 1) coral.setAttribute('d', dialArc(DIAL.coralR, -elapsedDeg, 0));
+    pale.style.display = leftDeg < 1 ? 'none' : '';
+    if (leftDeg >= 1) pale.setAttribute('d', dialArc(DIAL.paleR, 0, leftDeg));
+
+    const [nx, ny] = dialPt(DIAL.needleR, -elapsedDeg);
+    needle.setAttribute('x2', nx.toFixed(2));
+    needle.setAttribute('y2', ny.toFixed(2));
+  }
+
   function updateRealClock() {
     const now = new Date();
     const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
     const pad = (n) => String(n).padStart(2, '0');
     document.querySelectorAll('#view-dashboard .live-clock').forEach((el) => (el.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`));
     const secA = ((s * 6 - 90) * Math.PI) / 180;
-    const minA = (((m + s / 60) * 6 - 90) * Math.PI) / 180;
-    const hrA = ((((h % 12) + m / 60) * 30 - 90) * Math.PI) / 180;
     document.querySelectorAll('.clock-sec-hand').forEach((el) => {
       el.setAttribute('x2', (110 + 62 * Math.cos(secA)).toFixed(1));
       el.setAttribute('y2', (110 + 62 * Math.sin(secA)).toFixed(1));
     });
-    const dMin = document.getElementById('dash-clock-min');
-    const dHr = document.getElementById('dash-clock-hour');
-    if (dMin) { dMin.setAttribute('x2', (110 + 58 * Math.cos(minA)).toFixed(1)); dMin.setAttribute('y2', (110 + 58 * Math.sin(minA)).toFixed(1)); }
-    if (dHr) { dHr.setAttribute('x2', (110 + 42 * Math.cos(hrA)).toFixed(1)); dHr.setAttribute('y2', (110 + 42 * Math.sin(hrA)).toFixed(1)); }
+    const dialMin = document.getElementById('dial-min-hand');
+    const dialSec = document.getElementById('dial-sec-hand');
+    if (dialMin) {
+      const [mx, my] = dialPt(DIAL.handR, (m + s / 60) * 6);
+      dialMin.setAttribute('x2', mx.toFixed(2));
+      dialMin.setAttribute('y2', my.toFixed(2));
+    }
+    if (dialSec) {
+      const [sx, sy] = dialPt(DIAL.handR, s * 6);
+      dialSec.setAttribute('x2', sx.toFixed(2));
+      dialSec.setAttribute('y2', sy.toFixed(2));
+    }
   }
   setInterval(updateRealClock, 1000);
   updateRealClock();
@@ -886,6 +947,7 @@
     const hand = document.getElementById('timer-sec-hand');
     hand.setAttribute('x2', (110 + 62 * Math.cos(handAngle)).toFixed(1));
     hand.setAttribute('y2', (110 + 62 * Math.sin(handAngle)).toFixed(1));
+    renderDial();
   }
 
   function handOffTimer(mins) {

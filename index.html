@@ -302,34 +302,61 @@
               </div>
 
               <div class="clock-stage" data-nav="timer" title="Open Focus Timer">
-                <svg class="clock-svg" viewBox="0 0 220 220">
-                  <text x="110" y="21" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">12</text>
-                  <text x="201" y="113.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">3</text>
-                  <text x="110" y="205" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">6</text>
-                  <text x="19" y="113.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">9</text>
+                <svg class="dial-svg" viewBox="-5 -5 154 154" role="img" aria-label="Focus timing dial">
+                  <defs>
+                    <radialGradient id="dialTickFade" gradientUnits="userSpaceOnUse" cx="72" cy="72" r="56">
+                      <stop offset="0" stop-color="#E7E7E1"/>
+                      <stop offset="0.43" stop-color="#E9E9E3"/>
+                      <stop offset="0.62" stop-color="#EEEEE9"/>
+                      <stop offset="0.86" stop-color="#F6F6F2"/>
+                      <stop offset="1" stop-color="#FBFBF9" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
 
-                  <circle cx="110" cy="110" r="76" fill="#FFFFFF"/>
-                  <path d="M 114 34 A 76 76 0 0 1 186 106" fill="none" stroke="#B2BEB7" stroke-width="3.2" stroke-linecap="round"/>
-                  <rect x="159" y="47" width="12" height="6" rx="3" fill="#FFFFFF" transform="rotate(42 165 50)"/>
-                  <rect x="178" y="131" width="12" height="6" rx="3" fill="#FFFFFF" transform="rotate(115 184 134)"/>
+                  <circle cx="72" cy="72" r="63" fill="#FBFBF9"/>
+                  <g id="dial-ticks" stroke="url(#dialTickFade)" stroke-width="0.62"></g>
 
-                  <g class="clock-ticks-layer"></g>
+                  <!-- pale quarter ticks on the four diagonals -->
+                  <g stroke="#DEE5E0" stroke-width="1.2" stroke-linecap="round">
+                    <line x1="108.76" y1="52.24" x2="115.83" y2="45.17"/>
+                    <line x1="108.76" y1="91.76" x2="115.83" y2="98.83"/>
+                    <line x1="35.24" y1="91.76" x2="28.17" y2="98.83"/>
+                    <line x1="35.24" y1="52.24" x2="28.17" y2="45.17"/>
+                  </g>
 
-                  <!-- Exact Stepped Dual-Radius Coral Peak Arcs -->
-                  <path d="M 110 90 A 20 20 0 1 0 110 130" fill="none" stroke="#E95A47" stroke-width="11"/>
-                  <path d="M 124.5 85 A 29 29 0 1 1 99 137" fill="none" stroke="#F06451" stroke-width="10"/>
+                  <!-- pale chips sitting on the rim -->
+                  <g fill="#F7FAF5">
+                    <rect x="92.55" y="11.85" width="3.8" height="7.6" rx="1.9" transform="rotate(20 94.45 15.65)"/>
+                    <rect x="107.14" y="19.44" width="3.8" height="7.6" rx="1.9" transform="rotate(35 109.04 23.24)"/>
+                  </g>
 
-                  <line class="clock-sec-hand" x1="110" y1="110" x2="94" y2="167" stroke="#E95A47" stroke-width="1.3" stroke-linecap="round"/>
-                  <line id="dash-clock-hour" x1="110" y1="110" x2="67" y2="100" stroke="#141415" stroke-width="3" stroke-linecap="round"/>
-                  <line id="dash-clock-min" x1="110" y1="110" x2="110" y2="52" stroke="#141415" stroke-width="2.2" stroke-linecap="round"/>
-                  <circle cx="110" cy="110" r="3.4" fill="#141415"/>
+                  <!-- four cardinal ticks -->
+                  <g stroke="#2B2D29" stroke-width="1.6">
+                    <line x1="72" y1="18" x2="72" y2="9.5"/>
+                    <line x1="126" y1="72" x2="134.5" y2="72"/>
+                    <line x1="72" y1="126" x2="72" y2="134.5"/>
+                    <line x1="18" y1="72" x2="9.5" y2="72"/>
+                  </g>
+
+                  <text class="dial-num" x="72" y="1" text-anchor="middle" dominant-baseline="central">12</text>
+                  <text class="dial-num" x="143" y="72" text-anchor="middle" dominant-baseline="central">3</text>
+                  <text class="dial-num" x="72" y="143" text-anchor="middle" dominant-baseline="central">6</text>
+                  <text class="dial-num" x="1" y="72" text-anchor="middle" dominant-baseline="central">9</text>
+
+                  <path id="dial-pale-arc" fill="none" stroke="#C8D1CC" stroke-width="6.6" stroke-linecap="round"/>
+                  <path id="dial-coral-arc" fill="none" stroke="#F45F4C" stroke-width="9.6" stroke-linecap="round"/>
+
+                  <line id="dial-needle" x1="72" y1="72" x2="72" y2="44" stroke="#141511" stroke-width="2.3" stroke-linecap="round"/>
+                  <line id="dial-min-hand" x1="72" y1="72" x2="72" y2="28" stroke="#141511" stroke-width="1.5" stroke-linecap="round"/>
+                  <line id="dial-sec-hand" x1="72" y1="72" x2="72" y2="28" stroke="#141511" stroke-width="0.9" stroke-linecap="round"/>
+                  <circle cx="72" cy="72" r="1.8" fill="#141511"/>
                 </svg>
               </div>
 
               <div class="timing-footer">
                 <div class="timing-tags">
-                  <span class="timing-pill" id="recap-active-pill"><i class="dot" style="background:#F76A56"></i> 0/7 days</span>
-                  <span class="timing-pill" id="recap-conf-pill"><i class="dot" style="background:#8C9A92"></i> Avg: —</span>
+                  <span class="timing-pill peak-pill" id="recap-active-pill"><i class="dot"></i> 0/7 days</span>
+                  <span class="timing-pill completion-pill" id="recap-conf-pill"><i class="dot"></i> Avg: —</span>
                 </div>
                 <div class="timing-clocks">
                   <span class="utc-pill" id="recap-top-pill">Top: —</span>

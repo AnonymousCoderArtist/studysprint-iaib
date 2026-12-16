@@ -268,18 +268,25 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .revise-mini-ul li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Exact Clock Card */
-.card-timing { grid-column: span 6; background: linear-gradient(155deg, #CDD9D1 0%, #B8C7BE 100%); justify-content: space-between; }
-.timing-header { display: flex; align-items: flex-start; justify-content: space-between; }
+.card-timing { grid-column: span 6; background: linear-gradient(155deg, #CDD9D1 0%, #B8C7BE 100%); justify-content: space-between; padding: 22px; border-radius: 28px; }
+.timing-header { display: flex; align-items: flex-start; justify-content: space-between; position: relative; z-index: 2; }
+.card-timing .display-title { font-size: 27px; line-height: 1.12; }
 .clock-stage { display: grid; place-items: center; cursor: pointer; flex: 1; min-height: 0; }
+.card-timing .clock-stage { position: absolute; left: 0; right: 0; top: 22%; height: 63.6%; }
+.dial-svg { width: 70%; height: auto; aspect-ratio: 1 / 1; max-height: 100%; max-width: 100%; overflow: visible; display: block; }
+.dial-num { font-family: var(--font-sans); font-size: 7.4px; font-weight: 600; letter-spacing: 0.02em; fill: #33423A; }
 .clock-svg { width: 168px; height: 168px; max-height: 100%; }
 .big-timer-clock { width: 265px; height: 265px; }
 .big-readout { font-size: 16px !important; padding: 6px 14px !important; }
-.timing-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-.timing-tags { display: flex; flex-direction: column; gap: 4px; }
-.timing-pill { background: rgba(255, 255, 255, 0.36); color: var(--ink); font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; width: fit-content; }
-.timing-clocks { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.utc-pill { background: rgba(255, 255, 255, 0.36); font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
-.live-clock { font-family: var(--font-mono); font-size: 11px; font-weight: 600; background: rgba(255, 255, 255, 0.45); padding: 4px 9px; border-radius: 999px; }
+.card-timing .timing-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; position: relative; z-index: 2; }
+.card-timing .timing-tags { display: flex; flex-direction: column; gap: 12px; }
+.card-timing .timing-pill { background: rgba(255, 255, 255, 0.42); color: var(--ink); font-size: 9.3px; font-weight: 700; letter-spacing: 0.01em; height: 17px; padding: 0 8px 0 5px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; width: fit-content; }
+.card-timing .timing-pill .dot { width: 8px; height: 8px; }
+.card-timing .peak-pill .dot { background: #F45F4C; box-shadow: 0 0 0 2px rgba(244, 95, 76, 0.28); }
+.card-timing .completion-pill .dot { background: #EAF1EC; }
+.card-timing .timing-clocks { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.card-timing .utc-pill { background: rgba(255, 255, 255, 0.42); font-size: 9.3px; font-weight: 700; letter-spacing: 0.02em; height: 17px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+.card-timing .live-clock { font-family: var(--font-mono); font-size: 9.3px; font-weight: 700; letter-spacing: -0.01em; background: rgba(255, 255, 255, 0.42); height: 17px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; }
 
 /* Assistant Card */
 .card-ai { grid-column: span 12; background: linear-gradient(145deg, #27272A 0%, #202023 100%); justify-content: space-between; gap: 8px; }
