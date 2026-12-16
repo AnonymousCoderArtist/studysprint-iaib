@@ -331,8 +331,6 @@
 
     // Card 1: Study Hours & Goal Bar
     document.getElementById('goal-pill-label').textContent = `${settings.weeklyGoalHours}h goal`;
-    document.getElementById('goal-progress-fill').style.width = `${data.goalPct}%`;
-    document.getElementById('goal-progress-text').textContent = `${formatDuration(data.weekMinutes)} / ${settings.weeklyGoalHours}h`;
     document.getElementById('goal-pct-badge').textContent = `${data.goalPct}%`;
     document.getElementById('week-hours-val').textContent = formatDuration(data.weekMinutes);
     document.getElementById('weakest-subj-val').textContent = data.weakestSubject ? data.weakestSubject.name : 'None yet';
@@ -345,7 +343,7 @@
     chartEl.innerHTML = '';
     const maxMin = Math.max(60, ...data.last7Days.map((d) => d.minutes));
     data.last7Days.forEach((day, idx) => {
-      const pct = day.minutes > 0 ? Math.max(10, Math.round((day.minutes / maxMin) * 100)) : 0;
+      const pct = day.minutes > 0 ? Math.max(10, Math.round((day.minutes / maxMin) * 80)) : 0;
       const col = document.createElement('button');
       col.type = 'button';
       col.className = `bar-col ${idx === selectedDayIdx ? 'active' : ''}`;
