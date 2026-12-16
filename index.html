@@ -1,316 +1,893 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StudySprint - Smart Study Planner</title>
-<meta name="description" content="Log study sessions, spot weak subjects and reach your weekly study goal.">
-<link rel="icon" href="img/pencil.webp">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySprint — Smart Study Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- SVG Gooey Metaball Filter -->
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="blur" />
+        <feColorMatrix
+          in="blur"
+          mode="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
+          result="goo"
+        />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <img class="brand-logo" src="img/pencil.webp" alt="" width="44" height="44">
-      <div>
-        <h1>StudySprint</h1>
-        <p class="tagline">Smart Study Planner</p>
-      </div>
-    </div>
-    <div class="streak-pill" id="streakPill" title="Study streak"><img class="streak-ico" src="img/flame.webp" alt="" width="20" height="20"><span id="streakCount">0</span></div>
-  </div>
-  <nav class="topnav">
-    <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-    <button class="nav-btn" data-view="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
-    <button class="nav-btn" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>History</span></button>
-    <button class="nav-btn" data-view="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Timer</span></button>
-  </nav>
-</header>
+  <main class="app-shell">
+    <div class="app-frame">
+      <!-- Slim Left Sidebar (Desktop / Tablet) -->
+      <aside class="sidebar" aria-label="Primary navigation">
+        <button class="brand-badge" data-nav="dashboard" title="StudySprint">Ss</button>
 
-<main>
+        <nav class="side-nav">
+          <button class="nav-icon active" data-nav="dashboard" title="Dashboard" aria-label="Dashboard">
+            <i data-lucide="home"></i>
+          </button>
+          <button class="nav-icon" data-nav="operations" title="Daily Pace & Recap" aria-label="Daily Pace">
+            <i data-lucide="trending-up"></i>
+          </button>
+          <button class="nav-icon" data-nav="history" title="Saved History" aria-label="Saved History">
+            <i data-lucide="wallet"></i>
+          </button>
+          <button class="nav-icon" data-nav="subjects" title="Subjects" aria-label="Subjects">
+            <i data-lucide="coffee"></i>
+          </button>
+          <button class="nav-icon" data-nav="categories" title="Priority Tiers" aria-label="Priority Tiers">
+            <i data-lucide="layers"></i>
+          </button>
+          <button class="nav-icon" data-nav="points" title="Syllabus Map" aria-label="Syllabus Map">
+            <i data-lucide="map"></i>
+          </button>
+          <button class="nav-icon" data-nav="timer" title="Focus Timer" aria-label="Focus Timer">
+            <i data-lucide="clock"></i>
+          </button>
+          <button class="nav-icon" data-nav="tools" title="Backup & Tools" aria-label="Backup and Tools">
+            <i data-lucide="blocks"></i>
+          </button>
+        </nav>
 
-  <section id="view-dashboard" class="view active">
-    <section class="hero">
-      <div class="hero-text">
-        <p class="hero-hi" id="helloText">Hello</p>
-        <h2 id="heroTitle">Ready to study today?</h2>
-        <p class="hero-sub" id="helloSub"></p>
-        <button class="btn dark" id="quickAddBtn">Log a session <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      </div>
-    </section>
-
-    <div id="alerts"></div>
-
-    <div class="cards">
-      <div class="card stat-card tile-lav">
-        <img class="tile-pal" src="img/books.webp" alt="">
-        <p class="stat-label">This week</p>
-        <p class="stat-big"><span id="weekHours">0</span><small> / <span id="goalHoursLabel">10</span> h</small></p>
-        <div class="progress"><div class="progress-fill" id="goalProgress"></div></div>
-        <p class="stat-sub" id="goalSubText">0% of weekly target</p>
-      </div>
-
-      <div class="card stat-card tile-peach">
-        <img class="tile-pal" src="img/target.webp" alt="">
-        <p class="stat-label">Weakest subject</p>
-        <p class="stat-big" id="weakestSubject">-</p>
-        <p class="stat-sub" id="weakestSubText">log a session to see</p>
-      </div>
-
-      <div class="card stat-card tile-mint">
-        <img class="tile-pal" src="img/sun.webp" alt="">
-        <p class="stat-label">Today</p>
-        <p class="stat-big" id="todayMinutes">0<small> min</small></p>
-        <p class="stat-sub" id="todaySubText">nothing logged yet</p>
-      </div>
-
-      <div class="card stat-card tile-yellow" id="examCard">
-        <img class="tile-pal" src="img/clock.webp" alt="">
-        <p class="stat-label">Exam countdown</p>
-        <p class="stat-big" id="examDays">-</p>
-        <p class="stat-sub" id="examSubText">set an exam below</p>
-      </div>
-    </div>
-
-    <div class="card tile-cream day-card">
-      <div class="card-head"><h2>Your week</h2><span class="pill" id="weekTotalPill"></span></div>
-      <div class="day-chart" id="dayChart"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <h2>Time per subject <small>(last 7 days)</small></h2>
-      </div>
-      <div id="subjectChart" class="chart"></div>
-      <p class="empty-note" id="chartEmpty">No sessions in the last 7 days. Add one from the Add tab.</p>
-    </div>
-
-    <div class="card hidden" id="recapCard">
-      <div class="card-head"><h2><img class="head-ico" src="img/trophy.webp" alt="">Weekly recap <small>(last 7 days)</small></h2></div>
-      <div id="recapBody"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h2><img class="head-ico" src="img/books.webp" alt="">Revise today</h2></div>
-      <ul id="reviseList" class="tips revise"></ul>
-      <p class="empty-note" id="reviseEmpty">Nothing to revise right now. Topics you rate 1-2 and skip for 3 days show up here.</p>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h2><img class="head-ico" src="img/bulb.webp" alt="">Smart coach</h2></div>
-      <ul id="coachTips" class="tips"></ul>
-    </div>
-
-    <div class="card settings-card">
-      <div class="card-head"><h2>My goals</h2></div>
-      <div class="settings-row">
-        <label>Your name</label>
-        <div class="inline-field">
-          <input type="text" id="nameInput" placeholder="e.g. Aarav" maxlength="20">
-          <button class="btn small" id="saveNameBtn">Save</button>
+        <div class="side-bottom-pill">
+          <button class="side-plus-btn" data-nav="add" title="Add Session" aria-label="Add Session">
+            <i data-lucide="plus"></i>
+          </button>
+          <button class="avatar-slot" id="open-settings-btn" title="Settings &amp; Profile" aria-label="Open Settings">
+            <img src="" alt="Student Avatar" class="asset-img" />
+            <span class="img-fallback-txt">R</span>
+          </button>
         </div>
-      </div>
-      <div class="settings-row" id="goalRow">
-        <label for="goalInput">Weekly target (hours)</label>
-        <div class="inline-field">
-          <input type="number" id="goalInput" min="1" max="100" step="1" placeholder="e.g. 10">
-          <button class="btn small" id="saveGoalBtn">Save</button>
-        </div>
-      </div>
-      <p class="error" id="err-goal"></p>
-      <div class="settings-row">
-        <label>Next exam</label>
-        <div class="inline-field">
-          <input type="text" id="examNameInput" placeholder="e.g. Physics pre-board" maxlength="40">
-          <input type="date" id="examDateInput">
-          <button class="btn small" id="saveExamBtn">Save</button>
-        </div>
-      </div>
-      <button class="btn ghost small hidden" id="clearExamBtn">Remove exam</button>
-    </div>
+      </aside>
 
-    <div class="card" id="dataCard">
-      <div class="card-head"><h2>Your data</h2></div>
-      <p class="stat-sub">Everything you enter lives in this browser only. Export a backup file to keep it safe, or load one back in.</p>
-      <div class="data-actions">
-        <button class="btn ghost small" id="exportBtn">Export backup</button>
-        <button class="btn ghost small" id="importBtn">Import backup</button>
-        <input type="file" id="importFile" accept="application/json,.json" class="hidden">
-      </div>
-      <p class="stat-sub" id="dataNote"></p>
-    </div>
+      <!-- Main Workspace -->
+      <div class="workspace">
+        <!-- Desktop Topbar -->
+        <header class="topbar desktop-topbar">
+          <div class="breadcrumbs">
+            <span class="crumb-muted">StudySprint</span>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current" id="crumb-title">Dashboard</span>
+          </div>
 
-    <div class="card center" id="sampleCard">
-      <p>Want to try the app quickly?</p>
-      <button class="btn ghost" id="sampleBtn">Load sample data</button>
-    </div>
-  </section>
+          <div class="topbar-actions">
+            <button class="circle-btn" data-nav="history" title="Search History" aria-label="Search History">
+              <i data-lucide="search"></i>
+            </button>
 
-  <section id="view-add" class="view doodle">
-    <div class="mini-hero mh-doodle">
-      <div class="mh-text">
-        <span class="tag-pill">proof of grind</span>
-        <h2>Log your win!</h2>
-        <p>Future you says thanks. Note it down before you forget.</p>
-      </div>
-      <div class="mascot-wrap mh-mascot is-done" aria-hidden="true">
-        <svg class="mascot" viewBox="0 0 120 150" fill="none">
-          <g class="m-lines"><path d="M2 66h12M4 80h10M2 94h12"/></g>
-          <path class="m-leg m-leg-l" d="M50 110q-4 16-12 22"/>
-          <path class="m-leg m-leg-r" d="M70 110q4 16 12 22"/>
-          <path class="m-arm m-arm-l" d="M28 80q-14 2-18 12"/>
-          <path class="m-arm m-arm-r" d="M92 80q14 2 18 12"/>
-          <path class="m-arm m-arm-sign" d="M92 78q14-6 18-22"/>
-          <path class="m-body" d="M60 28c28 0 36 28 36 50s-16 38-36 38-36-14-36-38 8-50 36-50z"/>
-          <g class="m-eyes"><circle cx="50" cy="66" r="3.4"/><circle cx="70" cy="66" r="3.4"/></g>
-          <g class="m-eyes-closed"><path d="M44 66q6 5 12 0"/><path d="M64 66q6 5 12 0"/></g>
-          <path class="m-mouth" d="M50 78q10 9 20 0"/>
-          <circle class="m-blush" cx="42" cy="74" r="4.5"/>
-          <circle class="m-blush" cx="78" cy="74" r="4.5"/>
-          <g class="m-sign"><path class="m-sign-pole" d="M99 34l-3 24"/><rect x="76" y="6" width="46" height="27" rx="9" transform="rotate(-6 99 19)"/><text x="99" y="24" transform="rotate(-6 99 19)">Done!</text></g>
-          <g class="m-zzz"><text x="96" y="46">z</text><text x="106" y="32">Z</text><text x="114" y="16">Z</text></g>
-        </svg>
+            <button class="venue-pill" id="top-exam-btn" title="Exam &amp; Goal Settings">
+              <span class="venue-cup"><i data-lucide="book-open"></i></span>
+              <span id="top-exam-label">Board Exams • 42d</span>
+              <span class="venue-chev"><i data-lucide="chevron-down"></i></span>
+            </button>
+
+            <button class="circle-btn notif-btn" id="top-settings-btn" title="Settings &amp; Alerts" aria-label="Open Settings">
+              <i data-lucide="settings"></i>
+              <span class="notif-dot" id="top-alert-dot"></span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Mobile Topbar (Matches Reference Mobile Header) -->
+        <header class="mobile-topbar">
+          <div class="m-top-row">
+            <div class="m-greet">
+              <button class="avatar-slot m-av" id="m-open-settings-btn" aria-label="Settings">
+                <img src="" alt="Student Avatar" class="asset-img" />
+                <span class="img-fallback-txt">R</span>
+              </button>
+              <span id="m-greeting-name">Hi, Riya!</span>
+            </div>
+            <div class="m-top-btns">
+              <button class="circle-btn sm" data-nav="history" aria-label="Search History"><i data-lucide="search"></i></button>
+              <button class="circle-btn sm notif-btn" id="m-settings-btn" aria-label="Settings">
+                <i data-lucide="settings"></i>
+                <span class="notif-dot" id="m-alert-dot"></span>
+              </button>
+            </div>
+          </div>
+          <button class="m-venue-pill" id="m-exam-btn">
+            <span class="m-v-left"><i data-lucide="book-open"></i> <span id="m-exam-label">Board Exams • 42d</span></span>
+            <span class="venue-chev"><i data-lucide="chevron-down"></i></span>
+          </button>
+        </header>
+
+        <!-- =====================================================
+             1. DASHBOARD (FULL-HEIGHT BENTO GRID)
+             ===================================================== -->
+        <section id="view-dashboard" class="dash-view active" aria-labelledby="dash-heading">
+          <h1 id="dash-heading" class="sr-only">StudySprint Dashboard</h1>
+
+          <!-- 1-Line Empty State Banner (Visible when 0 sessions saved) -->
+          <div class="empty-banner" id="dash-empty-banner" hidden>
+            <div class="empty-banner-copy">
+              <strong>No study sessions logged yet.</strong>
+              <span>Log your first study session or start a focus sprint to see your week.</span>
+            </div>
+            <div class="empty-banner-actions">
+              <button class="pill-cta dark" data-nav="add">+ Add Session</button>
+              <button class="pill-cta ice" data-nav="timer">Focus Timer</button>
+            </div>
+          </div>
+
+          <div class="bento-grid">
+            <!-- CARD 1 (14 COLS): CORAL STUDY HOURS + GOAL BAR + 7-DAY BARS -->
+            <article class="card card-revenue">
+              <div class="rev-header">
+                <div class="rev-title-group">
+                  <span class="rev-icon-box"><i data-lucide="wallet"></i></span>
+                  <h2 class="display-title">STUDY HOURS</h2>
+                </div>
+
+                <!-- Gooey Fused Pill Pair -->
+                <div class="goo-group coral-goo">
+                  <div class="goo-bg">
+                    <span class="goo-shape pill-md"></span>
+                    <span class="goo-bridge"></span>
+                    <span class="goo-shape pill-sm"></span>
+                  </div>
+                  <div class="goo-fg">
+                    <button type="button" class="goo-btn" data-nav="history">
+                      <span>last 7 days</span>
+                      <i data-lucide="chevron-down"></i>
+                    </button>
+                    <button type="button" class="goo-btn" id="goal-pill-btn">
+                      <span id="goal-pill-label">10h goal</span>
+                      <i data-lucide="chevron-down"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Goal Progress Bar inside Coral Card -->
+              <div class="goal-progress-wrap">
+                <div class="goal-progress-bar">
+                  <div class="goal-progress-fill" id="goal-progress-fill" style="width:0%"></div>
+                </div>
+                <span class="goal-progress-text" id="goal-progress-text">0h / 10h</span>
+              </div>
+
+              <div class="rev-body rev-body-mobile-flip">
+                <div class="rev-chart" id="week-bar-chart" aria-label="Last 7 days study chart"></div>
+
+                <div class="rev-metrics">
+                  <div class="rev-stat-box">
+                    <div class="rev-stat-top">
+                      <span class="rev-stat-label">LAST 7 DAYS</span>
+                      <span class="dark-badge" id="goal-pct-badge">0%</span>
+                    </div>
+                    <div class="rev-stat-val" id="week-hours-val">0h 0m</div>
+                  </div>
+                  <div class="rev-stat-box">
+                    <div class="rev-stat-top">
+                      <span class="rev-stat-label">WEAKEST SUBJECT</span>
+                      <span class="dark-badge" id="weakest-conf-badge">—</span>
+                    </div>
+                    <div class="rev-aov-row">
+                      <span class="rev-stat-val sm-val" id="weakest-subj-val">None yet</span>
+                      <span class="rev-growth-sub" id="goal-remaining-sub">0h / 10h<br />target</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- ROW 1 RIGHT STACK (10 COLS) -->
+            <div class="right-top-stack">
+              <!-- SMART ALERTS & COACH CARD (DARK + YELLOW BADGE) -->
+              <article class="card card-alert">
+                <div class="alert-left">
+                  <div class="alert-hex-box" id="coach-icon-box"><i data-lucide="octagon-alert"></i></div>
+                  <div class="alert-copy">
+                    <div class="alert-title-row">
+                      <h3 class="display-title-sm light">SMART ALERTS &amp; COACH</h3>
+                      <span class="timer-pill" id="dash-streak-pill">0d streak</span>
+                    </div>
+                    <ul class="smart-alerts-ul" id="smart-alerts-list"></ul>
+                  </div>
+                </div>
+                <button class="arrow-circle white" id="coach-action-btn" data-nav="add" title="Log or Revise">
+                  <i data-lucide="arrow-up-right"></i>
+                </button>
+              </article>
+
+              <!-- SUBJECT SPLIT & WEEKLY WAVE (PERIWINKLE) -->
+              <article class="card card-capacity">
+                <div class="cap-header">
+                  <h2 class="display-title light">SUBJECT SPLIT</h2>
+                  <button type="button" class="purple-pill" data-nav="subjects">
+                    <span id="subject-count-pill">0 subjects</span>
+                    <i data-lucide="chevron-down"></i>
+                  </button>
+                </div>
+
+                <div class="cap-days" id="cap-days-row"></div>
+
+                <div class="cap-wave-wrap">
+                  <svg class="cap-wave-svg" id="cap-wave-svg" viewBox="0 0 420 82" preserveAspectRatio="none"></svg>
+                </div>
+
+                <div class="cap-legend" id="subject-split-legend"></div>
+              </article>
+            </div>
+
+            <!-- ROW 2 LEFT (6 COLS): TODAY & SYLLABUS REVISE (ICE BLUE) -->
+            <article class="card card-points">
+              <div class="pts-header">
+                <h2 class="display-title">TODAY</h2>
+                <div class="goo-group ice-goo">
+                  <div class="goo-bg">
+                    <span class="goo-shape pill-sm"></span>
+                    <span class="goo-bridge"></span>
+                    <span class="goo-shape circle-sm"></span>
+                  </div>
+                  <div class="goo-fg">
+                    <button type="button" class="goo-btn sm" data-nav="subjects">
+                      <span>revise list</span>
+                      <i data-lucide="chevron-down"></i>
+                    </button>
+                    <button type="button" class="goo-btn icon-only" data-nav="points" title="Syllabus Map">
+                      <i data-lucide="arrow-up-right"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="pts-subrow">
+                <button type="button" class="ice-pill" id="dash-exam-pill">
+                  <span id="dash-exam-label">42d to exam</span>
+                  <i data-lucide="chevron-down"></i>
+                </button>
+              </div>
+
+              <div class="pts-map-box">
+                <svg class="map-svg" viewBox="0 0 280 185" preserveAspectRatio="xMidYMid slice">
+                  <rect width="280" height="185" fill="#B6E5F4"/>
+                  <path d="M0 0 H125 L105 42 L78 58 L54 118 L34 148 L0 165 Z" fill="#89C9DE"/>
+                  <path d="M175 0 H280 V44 L245 48 L220 26 L192 22 Z" fill="#89C9DE"/>
+                  <g stroke="#4E8FA5" stroke-width="0.65" opacity="0.55">
+                    <path d="M108 18 L268 38 M96 36 L266 60 M84 56 L268 86 M72 78 L268 112 M60 100 L264 138 M46 125 L260 164"/>
+                    <path d="M126 12 L74 176 M148 16 L100 180 M170 20 L128 182 M194 24 L158 184 M218 28 L188 184"/>
+                  </g>
+                </svg>
+
+                <div class="today-overlay-top">
+                  <span class="callout-delta" id="today-time-pill">0m today</span>
+                  <span class="callout-delta" id="today-count-pill">0 sessions</span>
+                </div>
+
+                <div class="revise-overlay-card">
+                  <strong class="revise-title-mini">REVISE TODAY</strong>
+                  <ul class="revise-mini-ul" id="revise-today-list"></ul>
+                </div>
+              </div>
+            </article>
+
+            <!-- ROW 2 MIDDLE (6 COLS): EXACT OPERATIONAL TIMING CLOCK -->
+            <article class="card card-timing">
+              <div class="timing-header">
+                <h2 class="display-title">FOCUS<br />TIMING</h2>
+                <button class="arrow-circle soft-dark" data-nav="timer" title="Open Focus Timer">
+                  <i data-lucide="arrow-up-right"></i>
+                </button>
+              </div>
+
+              <div class="clock-stage" data-nav="timer" title="Open Focus Timer">
+                <svg class="clock-svg" viewBox="0 0 220 220">
+                  <text x="110" y="21" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">12</text>
+                  <text x="201" y="113.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">3</text>
+                  <text x="110" y="205" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">6</text>
+                  <text x="19" y="113.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">9</text>
+
+                  <circle cx="110" cy="110" r="76" fill="#FFFFFF"/>
+                  <path d="M 114 34 A 76 76 0 0 1 186 106" fill="none" stroke="#B2BEB7" stroke-width="3.2" stroke-linecap="round"/>
+                  <rect x="159" y="47" width="12" height="6" rx="3" fill="#FFFFFF" transform="rotate(42 165 50)"/>
+                  <rect x="178" y="131" width="12" height="6" rx="3" fill="#FFFFFF" transform="rotate(115 184 134)"/>
+
+                  <g class="clock-ticks-layer"></g>
+
+                  <!-- Exact Stepped Dual-Radius Coral Peak Arcs -->
+                  <path d="M 110 90 A 20 20 0 1 0 110 130" fill="none" stroke="#E95A47" stroke-width="11"/>
+                  <path d="M 124.5 85 A 29 29 0 1 1 99 137" fill="none" stroke="#F06451" stroke-width="10"/>
+
+                  <line class="clock-sec-hand" x1="110" y1="110" x2="94" y2="167" stroke="#E95A47" stroke-width="1.3" stroke-linecap="round"/>
+                  <line id="dash-clock-hour" x1="110" y1="110" x2="67" y2="100" stroke="#141415" stroke-width="3" stroke-linecap="round"/>
+                  <line id="dash-clock-min" x1="110" y1="110" x2="110" y2="52" stroke="#141415" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="110" cy="110" r="3.4" fill="#141415"/>
+                </svg>
+              </div>
+
+              <div class="timing-footer">
+                <div class="timing-tags">
+                  <span class="timing-pill" id="recap-active-pill"><i class="dot" style="background:#F76A56"></i> 0/7 days</span>
+                  <span class="timing-pill" id="recap-conf-pill"><i class="dot" style="background:#8C9A92"></i> Avg: —</span>
+                </div>
+                <div class="timing-clocks">
+                  <span class="utc-pill" id="recap-top-pill">Top: —</span>
+                  <span class="live-clock">18:10:00</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- ROW 2 RIGHT (12 COLS): STUDY ASSISTANT (DARK) -->
+            <article class="card card-ai">
+              <div class="ai-header">
+                <h2 class="display-title light">STUDY ASSISTANT</h2>
+                <button class="arrow-circle white" id="assistant-clear-btn" title="Reset Chat">
+                  <i data-lucide="arrow-up-right"></i>
+                </button>
+              </div>
+
+              <div class="ai-chat-feed" id="assistant-feed" aria-live="polite">
+                <div class="ai-msg-row">
+                  <div class="avatar-slot">
+                    <img src="" alt="Assistant Avatar" class="asset-img" />
+                    <span class="img-fallback-txt">SS</span>
+                  </div>
+                  <div class="ai-bubble">
+                    Hi! Ask me about your saved study logs: weekly hours, weakest subject, untouched subjects, streak, or exam countdown.
+                  </div>
+                </div>
+              </div>
+
+              <div class="ai-quick-chips">
+                <button type="button" class="ai-chip ice" data-ask="How many hours this week?">
+                  <i data-lucide="search"></i> Weekly hours
+                </button>
+                <button type="button" class="ai-chip sage" data-ask="What is my weakest subject?">
+                  <i data-lucide="calendar"></i> Weakest subject
+                </button>
+                <button type="button" class="ai-chip yellow" data-ask="What should I revise today?">
+                  Revise today
+                </button>
+              </div>
+
+              <form class="ai-input-bar" id="assistant-form">
+                <button type="button" class="ai-plus-btn" data-nav="add" title="Log Session">
+                  <i data-lucide="plus"></i>
+                </button>
+                <input type="text" id="assistant-input" placeholder="Ask something about your saved sessions..." autocomplete="off" />
+                <button type="submit" class="ai-voice-btn" title="Send">
+                  <i data-lucide="audio-lines"></i>
+                </button>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             2. DAILY PACE & WEEKLY RECAP (FULL-HEIGHT 2-COL)
+             ===================================================== -->
+        <section id="view-operations" class="dash-view">
+          <div class="sub-grid-2 full-h-grid">
+            <!-- Left: Enhanced Daily Pace Graph with Pace Status Banner -->
+            <article class="card card-points full-card">
+              <div class="pts-header">
+                <div>
+                  <h1 class="display-title">DAILY PACE</h1>
+                  <span class="pace-status-badge" id="pace-status-badge">Keep up the pace!</span>
+                </div>
+                <span class="ice-pill" id="ops-goal-pill">10h target</span>
+              </div>
+
+              <div class="ops-chart-wrap">
+                <div class="ops-target-line" title="Daily Target"><span>Daily goal</span></div>
+                <div class="ops-bars-row" id="ops-bars-row"></div>
+              </div>
+
+              <div class="cap-legend" id="ops-summary-pills"></div>
+            </article>
+
+            <!-- Right: Weekly Recap + Illustration Space -->
+            <article class="card card-revenue full-card" style="justify-content:space-between;">
+              <div class="rev-header">
+                <h2 class="display-title">WEEKLY RECAP</h2>
+                <span class="coral-pill" id="ops-streak-pill">0d streak</span>
+              </div>
+
+              <div class="illustration-slot light-slot" style="flex:1; min-height: 150px; margin: 12px 0;">
+                <img src="" alt="Weekly Pace Illustration" class="asset-img" />
+                <span class="slot-label">Daily Pace Illustration</span>
+              </div>
+
+              <div class="sub-table" id="ops-recap-table"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             3. ADD / EDIT SESSION (FULL-HEIGHT SPLIT SHEET)
+             ===================================================== -->
+        <section id="view-add" class="dash-view" aria-labelledby="add-heading">
+          <div class="split-sheet-shell full-h-sheet">
+            <div class="sheet-top-coral">
+              <div class="sheet-top-bar">
+                <div class="sub-title-left">
+                  <button class="arrow-circle soft-dark sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+                  <h1 id="add-heading" class="display-title">ADD SESSION</h1>
+                </div>
+                <span class="coral-pill" id="add-mode-badge">new entry</span>
+              </div>
+
+              <div class="illustration-slot light-slot" style="flex:1; min-height: 180px;">
+                <img src="" alt="Add Session Illustration" class="asset-img" />
+                <span class="slot-label">Add Session Illustration</span>
+              </div>
+
+              <div class="rev-stat-box">
+                <span class="rev-stat-label" id="add-empty-note">Fill in all required fields to log a session.</span>
+              </div>
+            </div>
+
+            <div class="sheet-bottom-dark" style="justify-content:center; padding-bottom:24px;">
+              <form id="session-form" class="study-form" novalidate>
+                <input type="hidden" id="edit-session-id" value="" />
+
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="f-date">Date *</label>
+                    <input type="date" id="f-date" required />
+                    <span class="field-error" id="err-date" role="alert"></span>
+                  </div>
+                  <div class="field-group">
+                    <label for="f-minutes">Minutes (1–1440) *</label>
+                    <input type="text" inputmode="numeric" id="f-minutes" placeholder="e.g. 45" required />
+                    <span class="field-error" id="err-minutes" role="alert"></span>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="f-subject">Subject (max 40) *</label>
+                    <input type="text" id="f-subject" maxlength="40" list="known-subjects" placeholder="e.g. Maths" required />
+                    <datalist id="known-subjects"></datalist>
+                    <span class="field-error" id="err-subject" role="alert"></span>
+                  </div>
+                  <div class="field-group">
+                    <label for="f-topic">Topic (optional)</label>
+                    <input type="text" id="f-topic" maxlength="80" placeholder="e.g. Algebra" />
+                    <span class="field-error" id="err-topic" role="alert"></span>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <span class="field-label-text">Confidence Rating (1–5) *</span>
+                  <div class="confidence-picker" role="radiogroup" aria-label="Confidence 1 to 5">
+                    <button type="button" class="conf-btn" data-conf="1" aria-pressed="false">1<span>Low</span></button>
+                    <button type="button" class="conf-btn" data-conf="2" aria-pressed="false">2<span>Shaky</span></button>
+                    <button type="button" class="conf-btn" data-conf="3" aria-pressed="false">3<span>Okay</span></button>
+                    <button type="button" class="conf-btn" data-conf="4" aria-pressed="false">4<span>Good</span></button>
+                    <button type="button" class="conf-btn" data-conf="5" aria-pressed="false">5<span>Solid</span></button>
+                  </div>
+                  <input type="hidden" id="f-confidence" value="" />
+                  <span class="field-error" id="err-confidence" role="alert"></span>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="pill-cta coral" id="save-session-btn">Save Session</button>
+                  <button type="button" class="pill-cta yellow" id="cancel-edit-btn" hidden>Cancel Edit</button>
+                  <button type="button" class="pill-cta ghost" id="reset-form-btn">Clear</button>
+                </div>
+                <div class="form-status-msg" id="form-status-msg" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             4. HISTORY (FULL-HEIGHT SPLIT SHEET)
+             ===================================================== -->
+        <section id="view-history" class="dash-view" aria-labelledby="history-heading">
+          <div class="split-sheet-shell full-h-sheet">
+            <div class="sheet-top-sage">
+              <div class="sheet-top-bar">
+                <div class="sub-title-left">
+                  <button class="arrow-circle soft-dark sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+                  <h1 id="history-heading" class="display-title">HISTORY</h1>
+                </div>
+                <span class="utc-pill" id="history-count-pill">0 sessions</span>
+              </div>
+
+              <div class="illustration-slot light-slot" style="flex:1; min-height: 195px;">
+                <img src="" alt="History Illustration" class="asset-img" />
+                <span class="slot-label">History Illustration Image</span>
+              </div>
+
+              <div class="timing-footer">
+                <span class="timing-pill" id="history-total-pill">0h 0m total</span>
+                <span class="utc-pill">Newest First</span>
+              </div>
+            </div>
+
+            <div class="sheet-bottom-dark" style="position:relative;">
+              <div class="history-filters">
+                <div class="list-search" style="flex:1; min-width:160px;">
+                  <i data-lucide="search"></i>
+                  <input type="search" id="h-search" placeholder="Search subject or topic..." aria-label="Search subject or topic" />
+                </div>
+                <select id="h-subject" aria-label="Filter by subject" style="width:auto; min-width:125px;">
+                  <option value="">All subjects</option>
+                </select>
+              </div>
+
+              <div class="history-date-row">
+                <div class="filter-mini"><label for="h-from">From</label><input type="date" id="h-from" /></div>
+                <div class="filter-mini"><label for="h-to">To</label><input type="date" id="h-to" /></div>
+                <button type="button" class="pill-cta ghost" id="h-clear-btn" style="align-self:flex-end;">Clear</button>
+              </div>
+
+              <div class="report-cards scroll-area" id="history-list"></div>
+
+              <button type="button" class="fab-btn yellow" data-nav="add" title="Add Session" aria-label="Add Session">
+                <i data-lucide="plus"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             5. SUBJECTS (BIGGER NUMBERS + FULL HEIGHT)
+             ===================================================== -->
+        <section id="view-subjects" class="dash-view" aria-labelledby="subjects-heading">
+          <div class="split-sheet-shell full-h-sheet">
+            <div class="sheet-top-coral">
+              <div class="sheet-top-bar">
+                <div class="sub-title-left">
+                  <button class="arrow-circle soft-dark sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+                  <h1 id="subjects-heading" class="display-title">SUBJECTS</h1>
+                </div>
+                <span class="coral-pill" id="subj-view-count">0 active</span>
+              </div>
+
+              <div class="illustration-slot light-slot" style="flex:1; min-height: 145px;">
+                <img src="" alt="Subjects Illustration" class="asset-img" />
+                <span class="slot-label">Subjects Illustration Image</span>
+              </div>
+
+              <div class="rev-metrics" style="flex-direction: row; gap:12px;">
+                <div class="rev-stat-box" style="flex:1; padding:16px;">
+                  <span class="rev-stat-label">TOTAL LOGGED</span>
+                  <div class="rev-stat-val hero-num" id="sv-total-hours">0h 0m</div>
+                </div>
+                <div class="rev-stat-box" style="flex:1; padding:16px;">
+                  <span class="rev-stat-label">AVG CONFIDENCE</span>
+                  <div class="rev-stat-val hero-num" id="sv-avg-conf">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sheet-bottom-dark" style="position:relative;">
+              <div class="worker-list scroll-area" id="subjects-detail-list"></div>
+              <button type="button" class="fab-btn coral" data-nav="add" title="Add Session"><i data-lucide="plus"></i></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             6. PRIORITY CATEGORIES (INTERACTABLE STACKED CARDS!)
+             ===================================================== -->
+        <section id="view-categories" class="dash-view">
+          <div class="sub-grid-2 full-h-grid">
+            <article class="card card-capacity full-card" style="justify-content: space-between;">
+              <div class="cap-header">
+                <div class="sub-title-left">
+                  <button class="arrow-circle white sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+                  <h1 class="display-title light">PRIORITY TIERS</h1>
+                </div>
+                <span class="purple-pill">Tap any tier</span>
+              </div>
+
+              <div class="cat-stack interactive-tiers" id="priority-tier-stack">
+                <button type="button" class="cat-tab coral tier-btn" data-tier="strong">
+                  <span>STRONG (4–5)</span>
+                  <small id="tier-strong-count">0 subjects</small>
+                </button>
+                <button type="button" class="cat-tab dark tier-btn" data-tier="moderate">
+                  <span>MODERATE (3)</span>
+                  <small id="tier-mod-count">0 subjects</small>
+                </button>
+                <button type="button" class="cat-card-yellow tier-btn active-tier" data-tier="weak">
+                  <div class="cat-y-top">
+                    <div>
+                      <h3 class="display-title">NEEDS REVISION</h3>
+                      <div class="cat-pills">
+                        <span><i class="dot" style="background:#F76A56"></i> <span id="tier-weak-count">0 weak</span></span>
+                        <span><i class="dot" style="background:#6E74FF"></i> <span id="tier-untouched-count">0 untouched 3d+</span></span>
+                      </div>
+                    </div>
+                    <span class="arrow-circle dark"><i data-lucide="arrow-up-right"></i></span>
+                  </div>
+                  <div class="illustration-slot light-slot" style="height: 120px; margin-top: 12px;">
+                    <img src="" alt="Priority Illustration" class="asset-img" />
+                    <span class="slot-label">Priority Illustration</span>
+                  </div>
+                </button>
+              </div>
+            </article>
+
+            <!-- Right Card: Live Tier Details & Exam Readiness -->
+            <article class="card card-timing full-card" style="justify-content: space-between;">
+              <div>
+                <div class="timing-header">
+                  <span class="utc-pill" id="tier-detail-badge">NEEDS REVISION</span>
+                  <span class="utc-pill" id="cat-streak-badge">0d streak</span>
+                </div>
+                <h2 class="display-title" style="margin-top:10px;" id="tier-detail-title">SUBJECTS IN THIS TIER</h2>
+              </div>
+
+              <div class="tier-subjects-list scroll-area" id="tier-subjects-list"></div>
+
+              <div class="cat-card-coral" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <div>
+                  <span class="rev-stat-label">EXAM READINESS</span>
+                  <h3 class="display-title" id="cat-weakest-title">ALL GOOD</h3>
+                </div>
+                <button class="pill-cta dark" data-nav="timer">Start Sprint</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             7. SYLLABUS MAP (FULL-HEIGHT POINTS VIEW)
+             ===================================================== -->
+        <section id="view-points" class="dash-view">
+          <div class="sub-grid-2 full-h-grid">
+            <article class="card card-dark-list full-card" style="padding:14px;">
+              <div class="pts-header" style="margin-bottom:10px;">
+                <div class="sub-title-left">
+                  <button class="arrow-circle white sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+                  <h1 class="display-title light">SYLLABUS MAP</h1>
+                </div>
+                <span class="utc-pill" style="background:#fff;" id="map-subj-pill">0 subjects</span>
+              </div>
+              <div class="pts-map-box" style="flex:1; min-height: 320px;">
+                <svg class="map-svg" viewBox="0 0 280 240" preserveAspectRatio="xMidYMid slice">
+                  <rect width="280" height="240" fill="#2A2C2E"/>
+                  <path d="M0 0 H125 L105 54 L78 74 L54 148 L34 188 L0 210 Z" fill="#18191B"/>
+                  <path d="M175 0 H280 V54 L245 58 L220 34 L192 28 Z" fill="#18191B"/>
+                  <g stroke="#44474B" stroke-width="0.8">
+                    <path d="M108 18 L268 38 M96 42 L266 72 M84 68 L268 108 M72 98 L268 142 M60 128 L264 178 M46 160 L260 210"/>
+                    <path d="M126 12 L74 226 M158 16 L112 230 M194 24 L158 234 M228 28 L198 234"/>
+                  </g>
+                </svg>
+                <div id="map-pins-host"></div>
+              </div>
+            </article>
+
+            <article class="card card-points full-card" style="justify-content:space-between;">
+              <div>
+                <h2 class="display-title">REVISION PRIORITY</h2>
+                <p style="font-size:12.5px; margin-top:6px; opacity:0.8;">Subjects ordered from lowest average confidence to highest.</p>
+              </div>
+              <div class="illustration-slot light-slot" style="height:140px; margin:10px 0;">
+                <img src="" alt="Syllabus Map Illustration" class="asset-img" />
+                <span class="slot-label">Syllabus Map Illustration</span>
+              </div>
+              <div class="report-cards scroll-area" id="map-priority-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             8. FOCUS TIMER (MUCH BIGGER CLOCK + FULL-HEIGHT SHEET)
+             ===================================================== -->
+        <section id="view-timer" class="dash-view" aria-labelledby="timer-heading">
+          <div class="split-sheet-shell full-h-sheet">
+            <div class="sheet-top-sage" style="align-items:center;">
+              <div class="sheet-top-bar" style="width:100%;">
+                <div class="sub-title-left">
+                  <button class="arrow-circle soft-dark sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+                  <h1 id="timer-heading" class="display-title">FOCUS TIMING</h1>
+                </div>
+                <span class="utc-pill" id="timer-state-pill">READY</span>
+              </div>
+
+              <!-- BIGGER EXACT CLOCK -->
+              <div class="clock-stage" style="flex:1;">
+                <svg class="clock-svg big-timer-clock" viewBox="0 0 220 220" aria-label="Focus countdown clock">
+                  <text x="110" y="21" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">12</text>
+                  <text x="201" y="113.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">3</text>
+                  <text x="110" y="205" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">6</text>
+                  <text x="19" y="113.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2A302C">9</text>
+
+                  <circle cx="110" cy="110" r="76" fill="#FFFFFF"/>
+                  <path d="M 114 34 A 76 76 0 0 1 186 106" fill="none" stroke="#B2BEB7" stroke-width="3.2" stroke-linecap="round"/>
+                  <rect x="159" y="47" width="12" height="6" rx="3" fill="#FFFFFF" transform="rotate(42 165 50)"/>
+                  <rect x="178" y="131" width="12" height="6" rx="3" fill="#FFFFFF" transform="rotate(115 184 134)"/>
+
+                  <g class="clock-ticks-layer"></g>
+
+                  <path d="M 110 90 A 20 20 0 1 0 110 130" fill="none" stroke="#E95A47" stroke-width="11" opacity="0.26"/>
+                  <circle
+                    id="timer-arc"
+                    cx="110"
+                    cy="110"
+                    r="28.5"
+                    fill="none"
+                    stroke="#F06451"
+                    stroke-width="10"
+                    stroke-dasharray="179.07"
+                    stroke-dashoffset="0"
+                    transform="rotate(-90 110 110)"
+                  />
+
+                  <line id="timer-sec-hand" x1="110" y1="110" x2="110" y2="48" stroke="#141415" stroke-width="2.4" stroke-linecap="round"/>
+                  <circle cx="110" cy="110" r="3.6" fill="#141415"/>
+                </svg>
+              </div>
+
+              <div class="timing-footer" style="width:100%;">
+                <div class="timer-presets">
+                  <button type="button" class="preset-btn" data-mins="15">15m</button>
+                  <button type="button" class="preset-btn active" data-mins="25">25m</button>
+                  <button type="button" class="preset-btn" data-mins="45">45m</button>
+                  <button type="button" class="preset-btn" data-mins="60">60m</button>
+                </div>
+                <span class="live-clock big-readout" id="timer-readout">25:00</span>
+              </div>
+            </div>
+
+            <div class="sheet-bottom-dark" style="justify-content:center; padding-bottom:24px;">
+              <p class="empty-inline-note" id="timer-empty-note">Start a sprint — finished sessions go straight to Add Session.</p>
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="t-subject">Subject (optional)</label>
+                  <input type="text" id="t-subject" maxlength="40" list="known-subjects" placeholder="e.g. Science" />
+                </div>
+                <div class="field-group">
+                  <label for="t-topic">Topic (optional)</label>
+                  <input type="text" id="t-topic" maxlength="80" placeholder="e.g. Kinematics" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="t-custom-mins">Custom Minutes (1–180)</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="number" id="t-custom-mins" min="1" max="180" value="25" />
+                  <button type="button" class="pill-cta ice" id="t-apply-mins">Set</button>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="pill-cta coral" id="timer-start-btn">Start Sprint</button>
+                <button type="button" class="pill-cta yellow" id="timer-pause-btn" hidden>Pause</button>
+                <button type="button" class="pill-cta ghost" id="timer-reset-btn">Reset</button>
+                <button type="button" class="pill-cta ice" id="timer-finish-btn" hidden>Finish &amp; Log</button>
+              </div>
+              <div class="timeline-list scroll-area" id="timer-today-timeline"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             9. BACKUP & TOOLS (FULL-HEIGHT TILTED CARDS)
+             ===================================================== -->
+        <section id="view-tools" class="dash-view">
+          <div class="subview-header">
+            <div class="sub-title-left">
+              <button class="arrow-circle white sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+              <h1 class="display-title light">BACKUP &amp; TOOLS</h1>
+            </div>
+          </div>
+          <div class="integrations-deck">
+            <div class="int-card coral" id="card-export-btn" role="button" tabindex="0">
+              <div class="int-left"><h3 class="display-title">EXPORT<br />BACKUP</h3><span class="int-status connected">Download JSON</span></div>
+              <div class="int-logo"><i data-lucide="download"></i></div>
+            </div>
+            <div class="int-card yellow" id="card-settings-btn" role="button" tabindex="0">
+              <div class="int-left"><h3 class="display-title">STUDENT<br />SETTINGS</h3><span class="int-status connected">Goal &amp; Exam</span></div>
+              <div class="int-logo"><i data-lucide="sliders"></i></div>
+            </div>
+            <div class="int-card ice" id="card-demo-btn" role="button" tabindex="0">
+              <div class="int-left"><h3 class="display-title">SAMPLE<br />DATA</h3><span class="int-status connected">Restore / Clear</span></div>
+              <div class="int-logo"><i data-lucide="database"></i></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mobile Bottom Nav (Exact Image 1 & 4 Floating Pill) -->
+        <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+          <button class="m-nav-btn active" data-nav="dashboard" aria-label="Dashboard"><i data-lucide="home"></i></button>
+          <button class="m-nav-btn" data-nav="operations" aria-label="Daily Pace"><i data-lucide="trending-up"></i></button>
+          <button class="m-nav-btn" data-nav="add" aria-label="Add Session"><i data-lucide="plus-circle"></i></button>
+          <button class="m-nav-btn" data-nav="timer" aria-label="Focus Timer"><i data-lucide="clock"></i></button>
+          <button class="m-nav-btn" data-nav="history" aria-label="History"><i data-lucide="wallet"></i></button>
+        </nav>
       </div>
     </div>
-    <div class="card form-card">
-      <div class="card-head"><h2 id="formTitle">Add study session</h2></div>
-      <form id="sessionForm" novalidate>
-        <div class="field">
-          <label for="dateInput">Date</label>
-          <input type="date" id="dateInput" required>
-          <p class="error" id="err-date"></p>
+  </main>
+
+  <!-- =====================================================
+       SETTINGS SLIDE-OVER PANEL
+       ===================================================== -->
+  <div class="settings-backdrop" id="settings-backdrop" hidden>
+    <aside class="settings-panel" id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+      <div class="settings-head">
+        <h2 id="settings-heading" class="display-title light">SETTINGS &amp; BACKUP</h2>
+        <button class="arrow-circle white sm" id="close-settings-btn" aria-label="Close Settings">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="settings-form" class="study-form" novalidate>
+        <div class="field-group">
+          <label for="s-name">Student Name</label>
+          <input type="text" id="s-name" maxlength="40" placeholder="e.g. Riya" />
         </div>
-        <div class="field">
-          <label for="subjectInput">Subject</label>
-          <input type="text" id="subjectInput" list="subjectList" placeholder="e.g. Science" maxlength="40" required>
-          <datalist id="subjectList"></datalist>
-          <p class="error" id="err-subject"></p>
+
+        <div class="field-group">
+          <label for="s-goal">Weekly Goal (hours)</label>
+          <input type="number" id="s-goal" min="1" max="168" step="0.5" placeholder="e.g. 10" />
+          <span class="field-error" id="err-s-goal" role="alert"></span>
         </div>
-        <div class="field">
-          <label for="topicInput">Topic <small>(optional)</small></label>
-          <input type="text" id="topicInput" placeholder="e.g. Light - reflection" maxlength="60">
-          <p class="error" id="err-topic"></p>
+
+        <div class="field-group">
+          <label for="s-exam-name">Exam Name</label>
+          <input type="text" id="s-exam-name" maxlength="50" placeholder="e.g. Board Exams" />
         </div>
-        <div class="field">
-          <label for="minutesInput">Minutes studied</label>
-          <input type="number" id="minutesInput" min="1" max="1440" step="1" placeholder="e.g. 45" required>
-          <p class="error" id="err-minutes"></p>
+
+        <div class="field-group">
+          <label for="s-exam-date">Exam Date</label>
+          <input type="date" id="s-exam-date" />
+          <span class="field-error" id="err-s-exam-date" role="alert"></span>
         </div>
-        <div class="field">
-          <label>Confidence (1 = low, 5 = high)</label>
-          <div class="stars" id="confidenceStars"></div>
-          <p class="error" id="err-confidence"></p>
-        </div>
-        <button type="submit" class="btn full" id="submitBtn">Add session</button>
-        <button type="button" class="btn ghost full hidden" id="cancelEditBtn">Cancel edit</button>
+
+        <button type="submit" class="pill-cta coral" style="width:100%; justify-content:center;">Save Settings</button>
+        <div class="form-status-msg" id="settings-status" aria-live="polite"></div>
       </form>
-    </div>
-  </section>
 
-  <section id="view-history" class="view doodle">
-    <div class="mini-hero mh-doodle">
-      <div class="mh-text">
-        <span class="tag-pill">the receipts</span>
-        <h2>Your study story</h2>
-        <p class="mh-big" id="histTotalBig">-</p>
-        <p>Every session, saved right here.</p>
+      <div class="backup-section">
+        <h3 class="display-title-sm light">BACKUP &amp; DATA</h3>
+        <p class="backup-desc">Export or import JSON backups (bad rows skipped &amp; reported), or test empty / sample states.</p>
+        <div class="backup-actions">
+          <button type="button" class="pill-cta ice" id="export-btn">Export JSON</button>
+          <label class="pill-cta yellow file-upload-btn" tabindex="0">
+            Import JSON
+            <input type="file" id="import-file" accept=".json,application/json" hidden />
+          </label>
+        </div>
+        <div class="backup-actions" style="margin-top:4px;">
+          <button type="button" class="pill-cta ghost" id="restore-demo-btn">Restore Sample Data</button>
+          <button type="button" class="pill-cta ghost" id="clear-all-btn">Clear All Sessions</button>
+        </div>
+        <div class="import-report" id="import-report" aria-live="polite"></div>
       </div>
-    </div>
-    <div class="card filters-card">
-      <div class="filters">
-        <select id="filterSubject">
-          <option value="">All subjects</option>
-        </select>
-        <input type="date" id="filterFrom" title="From date">
-        <input type="date" id="filterTo" title="To date">
-        <input type="search" id="filterSearch" placeholder="Search subject or topic...">
-        <button class="btn ghost small" id="clearFiltersBtn">Clear</button>
-      </div>
-      <p class="stat-sub" id="historySummary"></p>
-    </div>
-    <div id="historyList"></div>
-    <p class="empty-note" id="historyEmpty"><span class="mascot-wrap is-peeking" aria-hidden="true"><svg class="mascot" viewBox="0 0 120 150" fill="none"><path class="m-body" d="M60 28c28 0 36 28 36 50s-16 38-36 38-36-14-36-38 8-50 36-50z"/><g class="m-eyes"><circle cx="50" cy="66" r="3.4"/><circle cx="70" cy="66" r="3.4"/></g><circle class="m-blush" cx="42" cy="74" r="4.5"/><circle class="m-blush" cx="78" cy="74" r="4.5"/></svg></span><br>Nothing matches. Suspicious. Add one from the Add tab.</p>
-  </section>
-
-  <section id="view-timer" class="view doodle">
-    <div class="mini-hero mh-doodle">
-      <div class="mh-text">
-        <span class="tag-pill">distractions cancelled</span>
-        <h2>Focus mode</h2>
-        <p>Phone face-down. Brain on.</p>
-      </div>
-    </div>
-    <div class="card timer-card">
-      <div class="card-head"><h2>Focus timer</h2></div>
-      <div class="field">
-        <label for="timerSubject">Subject</label>
-        <input type="text" id="timerSubject" list="subjectList" placeholder="e.g. Maths" maxlength="40">
-      </div>
-      <div class="chip-row" id="timerChips">
-        <button class="chip" data-min="15">15 min</button>
-        <button class="chip active" data-min="25">25 min</button>
-        <button class="chip" data-min="50">50 min</button>
-        <button class="chip" data-min="custom">Custom</button>
-      </div>
-      <div class="field hidden" id="customMinutesField">
-        <label for="customMinutes">Custom minutes</label>
-        <input type="number" id="customMinutes" min="1" max="240" step="1" value="40">
-        <p class="error" id="err-customMinutes"></p>
-      </div>
-      <div class="mascot-wrap timer-mascot" id="timerMascot" aria-hidden="true">
-        <svg class="mascot" viewBox="0 0 120 150" fill="none">
-          <g class="m-lines"><path d="M2 66h12M4 80h10M2 94h12"/></g>
-          <path class="m-leg m-leg-l" d="M50 110q-4 16-12 22"/>
-          <path class="m-leg m-leg-r" d="M70 110q4 16 12 22"/>
-          <path class="m-arm m-arm-l" d="M28 80q-14 2-18 12"/>
-          <path class="m-arm m-arm-r" d="M92 80q14 2 18 12"/>
-          <path class="m-arm m-arm-sign" d="M92 78q14-6 18-22"/>
-          <path class="m-body" d="M60 28c28 0 36 28 36 50s-16 38-36 38-36-14-36-38 8-50 36-50z"/>
-          <g class="m-eyes"><circle cx="50" cy="66" r="3.4"/><circle cx="70" cy="66" r="3.4"/></g>
-          <g class="m-eyes-closed"><path d="M44 66q6 5 12 0"/><path d="M64 66q6 5 12 0"/></g>
-          <path class="m-mouth" d="M50 78q10 9 20 0"/>
-          <circle class="m-blush" cx="42" cy="74" r="4.5"/>
-          <circle class="m-blush" cx="78" cy="74" r="4.5"/>
-          <g class="m-sign"><path class="m-sign-pole" d="M99 34l-3 24"/><rect x="76" y="6" width="46" height="27" rx="9" transform="rotate(-6 99 19)"/><text x="99" y="24" transform="rotate(-6 99 19)">Done!</text></g>
-          <g class="m-zzz"><text x="96" y="46">z</text><text x="106" y="32">Z</text><text x="114" y="16">Z</text></g>
-        </svg>
-      </div>
-      <div class="timer-display" id="timerDisplay">25:00</div>
-      <div class="timer-btns">
-        <button class="btn" id="timerStartBtn">Start</button>
-        <button class="btn ghost" id="timerResetBtn">Reset</button>
-      </div>
-      <p class="stat-sub center">Time up = session ready to save. Smooth.</p>
-    </div>
-  </section>
-
-</main>
-
-<nav class="bottomnav">
-  <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-  <button class="nav-btn" data-view="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
-  <button class="nav-btn" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>History</span></button>
-  <button class="nav-btn" data-view="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Timer</span></button>
-</nav>
-
-<div class="modal-back hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal-box">
-    <h3 id="modalTitle">Delete this session?</h3>
-    <p id="modalText"></p>
-    <div class="modal-btns">
-      <button class="btn ghost" id="modalNo">Keep it</button>
-      <button class="btn danger" id="modalYes">Delete</button>
-    </div>
+    </aside>
   </div>
-</div>
 
-<div class="toast hidden" id="toast"></div>
-<div class="win-overlay hidden" id="winOverlay" aria-hidden="true"><div class="win-anim" id="winAnim"></div></div>
-
-<script src="js/lottie-light.min.js"></script>
-<script src="js/animations.js"></script>
-<script src="app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
