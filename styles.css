@@ -273,7 +273,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .card-timing .display-title { font-size: 27px; line-height: 1.12; }
 .clock-stage { display: grid; place-items: center; cursor: pointer; flex: 1; min-height: 0; }
 .card-timing .clock-stage { position: absolute; left: 0; right: 0; top: 22%; height: 63.6%; }
-.dial-svg { width: 70%; height: auto; aspect-ratio: 1 / 1; max-height: 100%; max-width: 100%; overflow: visible; display: block; }
+.dial-svg { width: 66.5%; height: auto; aspect-ratio: 1 / 1; max-height: 100%; max-width: 100%; overflow: visible; display: block; }
 .dial-num { font-family: var(--font-sans); font-size: 7.4px; font-weight: 600; letter-spacing: 0.02em; fill: #33423A; }
 .clock-svg { width: 168px; height: 168px; max-height: 100%; }
 .big-timer-clock { width: 265px; height: 265px; }
