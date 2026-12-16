@@ -1,117 +1,110 @@
 # StudySprint
 
-A smart study planner for students. Log each study session, and the app shows where your week actually went: hours studied in the last 7 days, time per subject, your weakest subject, progress towards your weekly target, and alerts that react to your own data.
+A study planner for students. You log each study session, and StudySprint shows where your week actually went: hours studied in the last 7 days against your own weekly goal, time per subject, your weakest subject, your streak, and alerts that react to your own data.
 
-**Live app:** https://anonymouscoderartist.github.io/studysprint-iaib/
 **Repo:** https://github.com/AnonymousCoderArtist/studysprint-iaib
 
 Made for **IAIB 2026** (Ignite AI Buildathon, upGrad), problem statement **StudySprint - Smart Study Planner**.
 
-No account, no login, no server, no database. Everything you enter is saved in your own browser.
+No account, no login, no server, no database. Every session you enter stays in your own browser.
 
-## What it does
+## Screens
 
-You add a session: date, subject, optional topic, minutes studied, and your confidence from 1 to 5. You set your own weekly target in hours. The app turns that into feedback:
+The app is one page with nine views, reached from the sidebar on a laptop or the bottom bar on a phone.
 
-- Hours studied in the last 7 days, against your target.
-- A per-subject time chart for the last 7 days, plus a day-by-day bar chart of the week.
-- Your weakest subject, by lowest average confidence.
-- Progress bar towards the weekly goal.
-- Alerts built from your data, such as a subject going cold, or hours left to hit the target.
-- A focus timer that hands the finished session straight to the add form.
-- Exam countdown, study streak, weekly recap, revision list, and a rule-based coach.
-
-## Screenshots
-
-- [Dashboard on a phone](screenshots/dashboard-phone.png)
-- [Dashboard on a laptop](screenshots/dashboard-laptop.png)
-- [Add session form with validation](screenshots/add-form.png)
-- [History with filters](screenshots/history.png)
-- [Focus timer](screenshots/timer.png)
-- [Backup export and import](screenshots/data-backup.png)
-
-All screenshots use the fictional name Aarav and fictional study data.
+- **Dashboard.** Study hours in the last 7 days against your goal, with a progress bar and a day-by-day bar chart. Smart alerts and coach. Subject split with a weekly wave chart. Today and revise-today card with the exam countdown. Focus timing clock. Study assistant chat.
+- **Daily Pace.** The 7-day chart with a daily target line, a pace banner that says whether you are ahead or slowing down, and a weekly recap table.
+- **Add Session.** The entry form. The same screen becomes Edit Session when you edit an existing entry.
+- **History.** Every saved session, newest first, with search, subject filter and a from/to date range. Each row has Edit and Delete.
+- **Subjects.** Total time logged and average confidence, then one row per subject with its time, session count, last studied date and a Sprint button.
+- **Priority Tiers.** Subjects grouped by average confidence into Strong, Moderate and Needs Revision, with counts, a detail list per tier and the exam readiness line.
+- **Syllabus Map.** Up to five subject pins placed on a map with their confidence, plus a revision priority list ordered from lowest confidence to highest.
+- **Focus Timing.** Countdown clock, presets, custom minutes, pause and reset, and the list of sessions already logged today.
+- **Backup and Tools.** Export, settings and sample data cards, plus the settings panel with name, weekly goal, exam name and date, export and import, restore sample data and clear all sessions.
 
 ## The six required features
 
 | # | Feature | Where it lives |
 |---|---|---|
-| 1 | Add a study session with validation | `index.html` `#view-add`, `validateEntry()` in `app.js` |
-| 2 | Saved history that survives a refresh, browser storage only | `loadSessions()` / `saveSessions()` on `localStorage`, key `studysprint.sessions` |
-| 3 | Edit and delete, with everything recalculating | `startEdit()`, `submitForm()`, `deleteSession()` + `confirmDelete()` |
-| 4 | Filter or search | `filterSessions()`, filters bar in `#view-history` |
-| 5 | Weekly goal plus dashboard with a chart and a progress bar | `renderDashboard()`, `renderChart()`, `renderDayChart()` |
-| 6 | At least two smart alerts that react to the data | `buildAlerts()`, rendered into `#alerts` |
+| 1 | Add a study session with validation | `#view-add` in `index.html`, `validateSessionObject()` in `app.js` |
+| 2 | Saved history that survives a refresh, browser storage only | `loadInitialSessions()` / `saveSessions()` on `localStorage`, key `studysprint_sessions_v1` |
+| 3 | Edit and delete, with everything recalculating | `startEditSession()`, the form submit handler, `renderHistory()` and `renderAll()` |
+| 4 | Filter or search | `renderHistory()`, filter bar in `#view-history` |
+| 5 | Weekly goal plus a dashboard with a chart and a progress bar | `computeAnalytics()`, `renderAll()`, `#week-bar-chart`, `#goal-progress-fill` |
+| 6 | At least two smart alerts that react to the data | `computeAnalytics()`, rendered into `#smart-alerts-list` |
 
-**1. Add with validation.** The form rejects a blank subject, a missing date, a future date, a date before 2000, zero or negative minutes, fractional minutes, more than 1440 minutes, and a missing confidence. Each field shows its own error message under the input, and nothing is saved until every field passes. The date picker also refuses future dates at the browser level.
+**1. Add with validation.** The form asks for date, subject, optional topic, minutes and a confidence rating from 1 to 5. It refuses a missing or unreal date, a date before 2000, a future date, a blank subject, a subject over 40 characters, minutes that are not a whole number between 1 and 1440, and a missing confidence. Each field shows its own message under the input, and nothing is saved until every field passes.
 
-**2. Saved history.** Every session is stored in `localStorage` as JSON, so a refresh, a closed tab, or reopening the app tomorrow keeps everything. There is no backend and no network call anywhere in the app.
+**2. Saved history.** Sessions are stored in `localStorage` as JSON, so a refresh, a closed tab or reopening the app tomorrow keeps everything. There is no backend and no network call in the app code.
 
-**3. Edit and delete.** Each entry has Edit and Delete. Edit loads the entry back into the form, and Save updates it in place. Delete asks for confirmation first. After either one, the dashboard totals, the charts, the weakest subject, the alerts and the recap all recalculate from the new data in the same pass.
+**3. Edit and delete.** Edit loads the entry back into the form and updates it in place. Delete asks for a confirm tap before removing the row. After either one, the dashboard totals, both charts, the subject list, the tiers, the alerts and the recap are recalculated in the same pass.
 
-**4. Filter and search.** Filter by subject, by a from/to date range, and search across subject and topic text at the same time. The Clear button resets everything. If the From date is after the To date the app says so instead of showing a silent empty list.
+**4. Filter and search.** Search runs across subject and topic text, a dropdown filters by subject, and a from/to range filters by date. Clear resets all of it. An empty result says no sessions match and offers the same Clear button.
 
-**5. Goal and dashboard.** You set the weekly target yourself, in whole hours from 1 to 100. Until you set one, the dashboard shows "set your weekly target below" rather than assuming a number. The dashboard shows hours in the last 7 days against the target, a percentage, a progress bar, a day-by-day chart of the week, and a per-subject chart.
+**5. Goal and dashboard.** You set the weekly target yourself, in hours from 1 to 168 (half hours allowed). The dashboard shows the last 7 days against that target with a percentage, a progress bar, a day-by-day bar chart you can tap per day, and a subject split with each subject's share of the week. The Daily Pace screen puts the same week against a daily target line and adds a recap table.
 
-**6. Smart alerts.** Four data-driven alerts, any of which can appear at once:
+**6. Smart alerts.** Four alerts built from your saved data, up to three shown at a time:
 
-- "You haven't studied Science for 5 days. Time to revise it!" - fires for any subject untouched for 3 or more days, and clears when you log it again.
-- "Maths is your weakest subject right now (average confidence 1/5). Give it 30 minutes today." - fires when your lowest-confidence subject is one you have studied in the last 3 days.
-- "You're 3.5 hours short of this week's target." - calculated from this week's total, and replaced by a celebration when you hit the goal.
-- "No study logged today yet. Even 20 minutes keeps the streak alive."
+- A subject untouched for 3 or more days, with the day count.
+- How far you are from this week's target, replaced by a target-hit message once you pass it.
+- A nudge when nothing has been logged today.
+- Your weakest subject, by lowest average confidence.
 
-## Validation, everywhere input is accepted
+The coach card also sends you to the timer or the add form depending on what is missing.
 
-- Add form: date present, real, not future, not before 2000; subject present and up to 40 characters; topic up to 60; minutes a whole number from 1 to 1440; confidence 1 to 5. Errors appear inline, one per field.
-- Weekly goal: whole hours from 1 to 100, with an inline error and no save until it passes.
-- Exam: name and date both required, date sanity-checked.
-- Focus timer custom minutes: whole number from 1 to 240. Anything else shows an error and the timer does not start.
-- Imported backup: every row is re-validated, bad rows are skipped and reported, and a file that is not a StudySprint backup is refused.
-- Name: trimmed, required, 20 characters maximum.
+## Study assistant
 
-## Works on a phone and on a PC
+A chat card on the dashboard answers questions about your own saved sessions: weekly hours against the goal, weakest subject, any subject by name, today's total, the streak, the exam countdown, and what to revise next. It is rule-based keyword matching over the local data in `answerQuestion()`. There is no AI API call and nothing leaves the browser.
 
-One layout, no separate app. Tested with a real browser at 320, 360, 390, 414 and 1280 pixels wide: no horizontal scrolling on any view, a bottom navigation bar on phones and a top bar on laptops, and all four screens usable at the narrowest width.
+## Focus timer
 
-## Data safety (bonus)
+15, 25, 45 or 60 minute presets, or a custom length from 1 to 180 minutes. Start, pause, resume, reset, and Finish and Log. When a sprint ends or you finish early, the add form opens with the subject, topic and minutes already filled in, and you only pick a confidence and save.
 
-The **Your data** card exports everything - sessions, goal, name, exam - as a JSON file, and imports one back. Importing asks first, then replaces the current data, re-validating every row on the way in. Useful when someone clears their browser data or moves to another device, and it works entirely offline.
+## Tiers, sprints and the map
 
-## Other extras
+Subjects are grouped by average confidence: Strong at 4 and above, Moderate between 2.5 and 4, Needs Revision at 2.5 and below. Every subject row in Tiers and in Subjects has a Sprint button that pre-fills the timer with that subject.
 
-- **Focus timer:** 15, 25 or 50 minutes, or a custom length. When it ends, the add form opens with the subject and minutes filled in.
-- **Exam countdown:** save your next exam and see the days left.
-- **Study streak:** consecutive days with at least one session.
-- **Weekly recap:** total hours, best day, top subject, and the comparison with the previous week.
-- **Revise today:** topics rated 1-2 that you have not touched for 3 or more days.
-- **Smart coach:** short tips generated from your own numbers.
-- **Animations:** a hand-drawn line-art mascot that jogs while the timer runs, naps on pause, and holds a Done sign, plus a confetti celebration when a session is saved.
+## Data and backup
+
+- **Export** downloads a JSON file with your sessions and settings.
+- **Import** reads that file back. Every row is re-validated, bad rows are skipped, and the screen reports how many were imported and why any were skipped. A file that is not a StudySprint backup is refused.
+- **Restore Sample Data** and **Clear All Sessions** let you try the demo or the empty state.
+- The very first load seeds eight sample sessions and default settings (student Riya, 10 hour goal, Board Exams in 42 days) so the dashboard is not blank.
+
+## Validation everywhere input is accepted
+
+- Add and edit form: date, subject, topic, minutes and confidence as described above, with one inline message per field.
+- Settings: weekly goal from 1 to 168 hours, exam date checked as a real calendar date, name up to 40 characters, exam name up to 50.
+- Timer custom minutes: clamped to 1 to 180.
+- Imported backup: every row re-validated, invalid rows skipped and counted.
+
+## Phone and desktop
+
+One layout, no separate app. The stylesheet switches at 1100px and again at 760px. On a wide screen you get the slim sidebar and the desktop top bar. Under 760px the sidebar and top bar are replaced by a mobile header and a floating bottom navigation bar, and every view stacks into a single column.
+
+## Files
+
+- `index.html` holds the markup for all nine views, the settings panel and the SVG charts.
+- `styles.css` holds the whole design: the bento dashboard, the cards, the clock, the sheet screens and both breakpoints.
+- `app.js` holds the data model, validation, analytics, rendering, the timer and the assistant.
 
 ## Tech
 
-- Plain **HTML, CSS and JavaScript**. No framework, no build step.
-- Data in **localStorage**. No backend, no database, no API keys, no secrets, no analytics, no external requests at runtime.
-- One library: the **lottie-web** player, bundled locally, for the confetti celebration.
-- All artwork is original for this project and lives in `img/` as optimised WebP.
-- Fonts bundled locally: **Baloo 2** and **Nunito** on the home page, **Sora** and **Inter** on the Add, History and Timer pages.
-- Everything is local, so the app also runs with no internet connection.
-- Hosted on **GitHub Pages**.
+- Plain HTML, CSS and JavaScript. No framework, no build step.
+- Data in `localStorage`. No backend, no database, no API keys, no secrets, no analytics, and no network calls in the app code.
+- Three libraries and asset sets load from CDNs in `index.html`: Google Fonts, Lucide icons and GSAP. Everything else is local, but the page needs an internet connection to fetch those three.
 
 ## Tools used
 
-- **Instinct** (AI assistant) - helped write, test and review the code and the design.
-- **Instinct's AI image generator** - created the original artwork: the ambient background, the hero illustration and the sticker icons.
-- **Google Fonts** - Baloo 2, Nunito, Sora and Inter, free SIL Open Font License fonts, bundled locally in `fonts/`.
-- **lottie-web** - open-source Lottie player (MIT license), bundled locally in `js/`.
-- **LottieFiles free animations** - "Checkmark With Confetti" by Jonas Ester, used under the LottieFiles Simple License, bundled locally in `js/animations.js`.
+- **Instinct** (AI assistant) - helped write, review and test the code and the design, and wrote this README.
+- **Google Fonts** - Plus Jakarta Sans, Barlow Condensed and JetBrains Mono, free fonts served from fonts.googleapis.com.
+- **Lucide** - open-source icon set, loaded from unpkg.
+- **GSAP 3.12.5** - animation library, loaded from cdnjs, used for the card entrance, the bar chart animation and the page transitions.
 - **GitHub** - code hosting.
 - **GitHub Pages** - live app hosting.
-- **Google Chrome** - testing on laptop and phone-sized screens.
-- **Node.js** - ran the logic test suite (`test.js`, 60 checks).
+- **Google Chrome** - testing the app on laptop and phone-sized windows.
 
-No app builder, framework, chart library or other third-party library was used.
-
-## Run it yourself
+## Run it
 
 It is a static site. Open `index.html` in a browser, or serve the folder:
 
@@ -119,25 +112,11 @@ It is a static site. Open `index.html` in a browser, or serve the folder:
 python3 -m http.server 8000
 ```
 
-then visit http://localhost:8000.
-
-To run the logic tests:
-
-```bash
-node test.js
-```
-
-`test.js` covers validation, the week window, per-subject totals, the weakest subject, all four alerts, the streak, filtering and search, the recap, the revision list, the day chart, and backup import validation. 60 checks.
-
-## How it was tested
-
-- 60 automated logic checks in `test.js`.
-- Browser runs at 320, 360, 390, 414 and 1280 pixels wide, checking every view for horizontal overflow.
-- A full lifecycle run: add two sessions, refresh, edit one, delete the other, refresh again, and confirm the stored data and the dashboard totals match.
-- Every form field driven with bad input to confirm it is refused.
+then visit http://localhost:8000. Keep the folder structure as it is, since `index.html` loads `styles.css` and `app.js` from the same directory.
 
 ## Notes
 
-- All sample data in the app is fictional. No real personal details are used, and the name in the screenshots (Aarav) is fictional.
+- All sample data is fictional: the name Riya, the subjects, the sessions and the exam. No real personal details are used.
 - "This week" means the last 7 days, including today.
+- Clearing all sessions leaves the empty state; Restore Sample Data brings the demo back.
 - No passwords, API keys or secrets anywhere in this repo.
