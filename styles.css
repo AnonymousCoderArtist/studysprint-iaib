@@ -76,11 +76,11 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .recap-illo { flex: 0 0 auto; align-self: center; width: auto; height: 190px; margin: 10px 0 8px; }
 .map-card-top { display: flex; align-items: center; gap: 14px; }
 .map-card-top > div { flex: 1; min-width: 0; }
-.map-illo { flex: 0 0 auto; width: 34%; max-width: 178px; height: auto; }
+.map-illo { flex: 0 0 auto; width: 46%; max-width: 268px; height: auto; }
 .tier-card-body { display: flex; align-items: center; gap: 14px; width: 100%; }
 .tier-card-body .cat-y-top { flex: 1; min-width: 0; padding-right: 44px; }
 .cat-card-yellow .arrow-circle { position: absolute; top: 16px; right: 16px; }
-.tier-illo { width: 40%; max-width: 186px; height: auto; flex-shrink: 0; align-self: center; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.tier-illo { width: 46%; max-width: 300px; height: auto; flex-shrink: 0; align-self: center; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 
 /* Reused map art as a watermark so a split-sheet panel has weight without a fake illustration */
 .panel-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -387,7 +387,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .ops-col { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; font-size: 10.5px; }
 .ops-bar-bg { width: 100%; flex: 1; background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.45) 0 2px, rgba(255,255,255,0.2) 2px 5px); border-radius: 10px; display: flex; align-items: flex-end; overflow: hidden; }
 .ops-bar-fill { width: 100%; background: linear-gradient(180deg, #5BB0C9 0%, #3E8FA8 100%); border-radius: 8px; }
-.ops-col.active .ops-bar-fill { background: linear-gradient(180deg, #1E1E21 0%, #383C40 100%); }
+.ops-col.active .ops-bar-fill { background: linear-gradient(180deg, #FF9077 0%, #F2614C 100%); box-shadow: inset 0 0 0 2px rgba(20, 20, 21, 0.5); }
 .ops-badge { font-size: 9.5px; font-weight: 700; background: #fff; padding: 2px 6px; border-radius: 999px; }
 .ops-badge.dark, .ops-day-pill { background: var(--ink); color: #fff; padding: 2px 7px; border-radius: 999px; }
 .sub-table { display: flex; flex-direction: column; gap: 8px; }
@@ -461,8 +461,12 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .tier-view-grid .tier-subjects-list { flex: 0 0 auto; justify-content: flex-start; max-height: 340px; }
 .tier-view-grid .cat-card-yellow .display-title { font-size: 40px; }
 @media (min-width: 1101px) {
-  .tier-view-grid { align-content: center; }
-  .tier-view-grid .cat-card-yellow { min-height: 200px; }
+  /* cards carry the full height of the view instead of floating in dead space */
+  .tier-view-grid { align-content: stretch; align-items: stretch; }
+  .tier-view-grid .cat-stack { flex: 1; min-height: 0; }
+  .tier-view-grid .cat-card-yellow { flex: 1; min-height: 240px; }
+  .tier-view-grid .tier-subjects-list { flex: 1; max-height: none; }
+  .tier-view-grid .map-card-top { flex: 1; }
 }
 
 /* Subjects: summary card sizes to its content instead of stretching */
@@ -630,3 +634,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 
 /* History list: keep the last row clear of the floating add button */
 #history-list { padding-bottom: 56px; gap: 12px; }
+
+/* Add Session caption: wrap instead of clipping */
+#add-empty-note { white-space: normal; line-height: 1.35; font-size: 12.5px; }
+.sheet-top-coral .rev-stat-box { overflow: visible; }
