@@ -516,7 +516,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .tl-time { font-family: var(--font-mono); font-size: 11px; color: #8A8A94; width: 58px; flex-shrink: 0; }
 .tl-card { flex: 1; background: #2D2D32; border-radius: 14px; padding: 10px 12px; font-size: 12px; }
 
-.integrations-deck { flex: 0 0 auto; display: flex; flex-direction: column; gap: 26px; align-items: stretch; padding: 6px 0 10px; }
+.integrations-deck { flex: 0 0 auto; display: flex; flex-direction: column; gap: 26px; align-items: stretch; padding: 6px 22px 10px; }
 /* Fanned arc stack: three rows curve like a fan instead of sitting flat */
 .integrations-deck .int-card { transform: rotate(var(--rot, 0deg)) translateX(var(--dx, 0px)); }
 .integrations-deck .int-card:nth-child(1) { --rot: -2.2deg; --dx: -14px; }
