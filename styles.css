@@ -73,7 +73,9 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 /* Hand-drawn panel illustrations: transparent PNGs, one per screen, tinted to the card they sit on */
 .panel-illo { display: block; flex: 0 1 auto; min-height: 0; width: 100%; object-fit: contain; object-position: center; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; max-height: none; margin: 2px 0; }
-.recap-illo { flex: 0 0 auto; align-self: stretch; width: 100%; height: auto; max-height: 200px; object-fit: contain; margin: 8px 0 6px; }
+/* Weekly Recap: illustration left, the three stat blocks right and full height */
+.recap-body { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 16px; margin-top: 12px; }
+.recap-illo { flex: 0 0 40%; width: 40%; height: auto; max-height: 100%; object-fit: contain; object-position: center; align-self: center; margin: 0; }
 .map-wide-band { flex: 0 0 auto; background: transparent; padding: 0; margin-bottom: 10px; }
 .map-wide-band img { display: block; width: 100%; height: auto; max-height: 200px; object-fit: contain; }
 .map-card-top { display: flex; align-items: center; gap: 14px; }
@@ -405,7 +407,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 
 /* Weekly recap: three data rows sized to carry the card on their own */
 .recap-card { justify-content: flex-start; }
-.recap-card .sub-table { flex: 1; gap: 12px; min-height: 0; }
+.recap-body .sub-table { flex: 1 1 58%; min-width: 0; gap: 12px; min-height: 0; }
 .recap-card .sub-row { flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 18px 22px; border-radius: 20px; background: rgba(255, 255, 255, 0.28); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(20, 20, 21, 0.86); }
 .recap-card .sub-row strong { font-family: var(--font-display); font-size: 42px; font-weight: 600; letter-spacing: 0.01em; text-transform: none; color: var(--ink); line-height: 1; }
 .recap-card .recap-sub { font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; color: rgba(20, 20, 21, 0.7); }
@@ -622,7 +624,8 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .cat-card-yellow .display-title { font-size: 32px; }
   .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 0 0 auto; height: 200px; max-height: none; margin: 4px 0; }
   .subj-view .panel-illo { height: 132px; }
-  .recap-illo { max-height: 140px; }
+  .recap-body { flex-direction: column; }
+  .recap-illo { flex: 0 0 auto; width: 100%; max-height: 140px; }
   .map-wide-band { padding: 6px 8px; margin-bottom: 8px; }
   .map-wide-band img { max-height: 120px; }
   .map-illo { width: 34%; max-width: 124px; }
