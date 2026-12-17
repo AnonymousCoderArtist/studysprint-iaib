@@ -1734,6 +1734,46 @@
     ]
   };
 
+  // Fixed-seed shuffle: the right answer must not sit in the same slot every
+  // time, but the order has to be identical on every reload.
+  function seedFrom(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function seededRandom(seed) {
+    let a = seed;
+    return function next() {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffleBank(bank) {
+    Object.keys(bank).forEach((topic) => {
+      bank[topic] = bank[topic].map((item, qi) => {
+        const rnd = seededRandom(seedFrom(`${topic}#${qi}`));
+        const order = item.o.map((_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(rnd() * (i + 1));
+          const tmp = order[i];
+          order[i] = order[j];
+          order[j] = tmp;
+        }
+        return { ...item, o: order.map((i) => item.o[i]), a: order.indexOf(item.a) };
+      });
+    });
+  }
+
+  shuffleBank(QUIZ_BANK);
+
   let quiz = null;
 
   // =========================================================
@@ -1843,20 +1883,24 @@
     if (!window.gsap || reducedMotion()) return;
     const body = document.getElementById('recall-body');
     if (!body) return;
-    const right = body.querySelector('.quiz-opt.is-right');
-    const why = body.querySelector('.quiz-why');
+    const card = body.querySelector('.quiz-card');
+    const answer = body.querySelector('.quiz-answer-card');
     const next = body.querySelector('.quiz-next');
-    if (!why) return;
+    if (!answer) return;
 
-    if (right) {
-      gsap.from(right, { y: -10, scale: 0.97, opacity: 0.4, duration: 0.34, ease: 'power3.out', clearProps: 'transform' });
+    // The question card settles back into the stack, then the answer card
+    // drops in on top of it and lands with a shadow.
+    if (card) {
+      gsap.fromTo(card, { y: 0, scale: 1 }, {
+        y: -4, scale: 0.975, duration: 0.34, ease: 'power2.out', transformOrigin: '50% 0%'
+      });
     }
-    gsap.from(why, {
-      y: 26, scale: 0.95, opacity: 0, duration: 0.46, delay: 0.06,
-      ease: 'power3.out', transformOrigin: '50% 0%', clearProps: 'transform'
-    });
+    gsap.fromTo(answer,
+      { y: -46, scale: 1.04, opacity: 0, rotate: -0.6 },
+      { y: 0, scale: 1, opacity: 1, rotate: 0, duration: 0.46, delay: 0.1, ease: 'power3.out', transformOrigin: '50% 0%' }
+    );
     if (next) {
-      gsap.from(next, { y: 16, opacity: 0, duration: 0.34, delay: 0.2, ease: 'power2.out', clearProps: 'transform' });
+      gsap.from(next, { y: 14, opacity: 0, duration: 0.3, delay: 0.34, ease: 'power2.out', clearProps: 'transform' });
     }
   }
 
@@ -1907,25 +1951,27 @@
       const item = bank[quiz.idx];
       const letters = ['A', 'B', 'C', 'D'];
       body.innerHTML = `
-        <div class="quiz-head">
-          <span class="quiz-count">Question ${quiz.idx + 1} of ${bank.length}</span>
-          <span class="quiz-score">${quiz.score} correct</span>
-        </div>
-        <p class="quiz-q">${esc(item.q)}</p>
-        <div class="quiz-opts">
-          ${item.o.map((opt, i) => {
-            let cls = 'quiz-opt';
-            if (quiz.revealed) {
-              if (i === item.a) cls += ' is-right';
-              else if (i === quiz.picked) cls += ' is-wrong';
-            }
-            return `<button type="button" class="${cls}" data-quiz-opt="${i}"${quiz.revealed ? ' disabled' : ''}>
-              <span class="quiz-key">${letters[i]}</span><span>${esc(opt)}</span></button>`;
-          }).join('')}
+        <div class="quiz-card${quiz.revealed ? ' is-set' : ''}">
+          <div class="quiz-head">
+            <span class="quiz-count">Question ${quiz.idx + 1} of ${bank.length}</span>
+            <span class="quiz-score">${quiz.score} correct</span>
+          </div>
+          <p class="quiz-q">${esc(item.q)}</p>
+          <div class="quiz-opts">
+            ${item.o.map((opt, i) => {
+              let cls = 'quiz-opt';
+              if (quiz.revealed) {
+                if (i === item.a) cls += ' is-right';
+                else if (i === quiz.picked) cls += ' is-wrong';
+              }
+              return `<button type="button" class="${cls}" data-quiz-opt="${i}"${quiz.revealed ? ' disabled' : ''}>
+                <span class="quiz-key">${letters[i]}</span><span>${esc(opt)}</span></button>`;
+            }).join('')}
+          </div>
         </div>
         ${quiz.revealed ? `
-          <div class="quiz-why">
-            <strong>${quiz.picked === item.a ? 'Correct' : `Correct answer: ${letters[item.a]}`}</strong>
+          <div class="quiz-answer-card">
+            <span class="quiz-answer-tag">${quiz.picked === item.a ? 'Correct' : `Correct answer: ${letters[item.a]}`}</span>
             <p>${esc(item.why)}</p>
           </div>
           <button type="button" class="pill-cta dark quiz-next" data-quiz-next>${quiz.idx + 1 === bank.length ? 'See score' : 'Next question'}</button>` : ''}
