@@ -994,7 +994,7 @@
   setInterval(updateRealClock, 1000);
   updateRealClock();
 
-  const TIMER_CIRC = 2 * Math.PI * 58;
+  const TIMER_CIRC = 2 * Math.PI * 32.2;
   let timerTotalMs = 25 * 60 * 1000;
   let timerRemainingMs = timerTotalMs;
   let timerEndTime = null;
