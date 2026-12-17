@@ -326,7 +326,7 @@
       weekActiveDaysCount: weekActiveDates.size,
       totalMinutes, totalAvgConf: sessions.length > 0 ? totalConfSum / sessions.length : null,
       subjectList, weekSubjects, weakestSubject, topWeekSubject, streak, untouchedSubjects,
-      goalMinutes, goalPct, goalRemainingMinutes, goalHit, examDaysLeft, alerts, reviseList,
+      goalMinutes, goalPct, goalRemainingMinutes, goalHit, examDaysLeft, examName: settings.examName || '', alerts, reviseList,
       paceLabel, paceClass, dailyGoalMins
     };
   }
@@ -586,140 +586,469 @@
     refreshIcons();
   }
 
-  function renderPriorityTiers(data) {
-    const strong = data.subjectList.filter((s) => s.avgConfidence >= 4);
-    const moderate = data.subjectList.filter((s) => s.avgConfidence > 2.5 && s.avgConfidence < 4);
-    const weak = data.subjectList.filter((s) => s.avgConfidence <= 2.5);
+  // =========================================================
+  // 5a. PRIORITY TIERS: two interlocking folder columns
+  // Geometry straight off the reference frames: tab strip 26, chamfer 30
+  // across and 26 down, body 61, shape 87, row pitch 88. Left column bleeds
+  // off the left edge, right column starts mid-screen and bleeds off the
+  // right, every row has its own width and start so the columns cross
+  // instead of lining up. Grey rows are showcase only: no label, no number,
+  // nothing clickable, because any text on them would be invented content.
+  // =========================================================
+  // Two columns, rows stepping half a pitch at a time so the columns cross.
+  // Widths and start offsets cycle through fixed patterns, so the layout is
+  // identical on every reload and every row keeps its own width and offset.
+  // Reference construction (measured off the video's demo frame at 1440x1080):
+  // rows are anchored to the bottom, three per column, and they touch, so pitch
+  // equals height. Each pair of rows shares one y: the left row's right edge is
+  // exactly where the right row begins, which is what makes the two columns
+  // interlock. No vertical offset anywhere.
+  const FIELD_PATTERNS = {
+    desktop: { rowH: 110, bleed: 10, pairs: 3,
+               leftFrac: [0.50, 0.38, 0.50], rightOver: 64,
+               tabFracL: [0.47, 0.57, 0.40], tabFracR: [0.40, 0.52, 0.44],
+               tones: ['#D9D9D9', '#ABABAB'] },
+    phone:   { rowH: 84,  bleed: 8, pairs: 3,
+               leftFrac: [0.52, 0.40, 0.66], rightOver: 44,
+               tabFracL: [0.52, 0.60, 0.46], tabFracR: [0.46, 0.56, 0.48],
+               tones: ['#D9D9D9', '#ABABAB'] }
+  };
 
-    const plural = (n) => `${n} subject${n === 1 ? '' : 's'}`;
-    document.getElementById('tier-strong-count').textContent = plural(strong.length);
-    document.getElementById('tier-mod-count').textContent = plural(moderate.length);
-    document.getElementById('tier-weak-count').textContent = `${weak.length} weak • ${data.untouchedSubjects.length} untouched`;
-    document.getElementById('cat-streak-badge').textContent = `${data.streak}d streak`;
-    document.getElementById('cat-weakest-title').textContent = data.weakestSubject
-      ? `${data.weakestSubject.name.toUpperCase()} (${data.weakestSubject.avgConfidence.toFixed(1)}/5)`
-      : 'NO SESSIONS YET';
+  // The three real tiers are the only coloured rows, most urgent first: 01 is
+  // NEEDS REVISION on the top left row, 02 MODERATE on the middle right row,
+  // 03 STRONG on the bottom left row, so they count down the page. Everything else is a grey showcase row: no label, no number,
+  // nothing clickable.
+  const TIER_SLOTS = {
+    '0L': { tier: 'weak',     label: 'NEEDS REVISION', num: '01', tone: '#F4604B' },
+    '1R': { tier: 'moderate', label: 'MODERATE',       num: '02', tone: '#F7A93B' },
+    '2L': { tier: 'strong',   label: 'STRONG',         num: '03', tone: '#FDE634' }
+  };
 
-    document.querySelectorAll('.tier-btn').forEach((btn) => {
-      const isActive = btn.dataset.tier === activeTier;
-      btn.classList.toggle('active-tier', isActive);
-      btn.classList.toggle('tier-open', isActive);
-    });
 
-    const map = {
-      strong: { label: 'STRONG (4–5 CONF)', items: strong },
-      moderate: { label: 'MODERATE (3 CONF)', items: moderate },
-      weak: { label: 'NEEDS REVISION (1–2.5)', items: weak }
-    };
-    const current = map[activeTier] || map.weak;
-    document.getElementById('tier-detail-badge').textContent = current.label;
+  // =========================================================
+  // SUBJECT ILLUSTRATIONS
+  // One drawing per subject per tier: the bean mascot plus that subject's own
+  // object, inline SVG so it stays sharp and needs no assets. Same family as
+  // the app's other art: cream, ochre, coral and sage with a dark ink line, no
+  // scenery, no people. The mascot's mood carries the tier, so the three read
+  // differently at a glance. Unknown names fall back to the stack of books.
+  // =========================================================
+  const INK = '#141415';
+  const CREAM = '#F7EFE2';
+  const OCHRE = '#F2B24A';
+  const CORAL = '#F4604B';
+  const SAGE = '#C4D0C8';
 
-    const subjEl = document.getElementById('subject-folder-stack');
-    if (subjEl) {
-      const inTier = (s) => activeTier === 'strong'
-        ? s.avgConfidence >= 4
-        : activeTier === 'moderate'
-          ? (s.avgConfidence > 2.5 && s.avgConfidence < 4)
-          : s.avgConfidence <= 2.5;
-
-      subjEl.innerHTML = data.subjectList.map((s, i) => `
-        <button type="button" class="folder-row srow${inTier(s) ? ' tier-open' : ''}" data-subject="${esc(s.name)}">
-          <span class="folder-num">${String(i + 1).padStart(2, '0')}</span>
-          <span class="folder-label">${esc(s.name)}</span>
-          <span class="folder-count">${s.avgConfidence.toFixed(1)}/5 • ${formatDuration(s.totalMinutes)}</span>
-        </button>`).join('');
-
-      subjEl.querySelectorAll('[data-subject]').forEach((b) => {
-        b.addEventListener('click', () => {
-          navigateTo('subjects', { after: () => openSubjectDetail(b.dataset.subject) });
-        });
-      });
+  // The mascot: a cream bean with dot eyes, coral blush and stubby limbs. The
+  // mood changes with the tier: cheerful for strong, calm for moderate, glum
+  // with a sweat drop for the ones that need revision.
+  function mascotArt(mood) {
+    const body = `<path d="M24 12 c10 0 16 7.5 16 17 0 10.5 -6.5 18 -16 18 -9.5 0 -16 -7.5 -16 -18 0 -9.5 6 -17 16 -17 Z" fill="${CREAM}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>`;
+    const blush = `<ellipse cx="13.5" cy="37" rx="3.2" ry="2.2" fill="${CORAL}" opacity="0.55"/><ellipse cx="34.5" cy="37" rx="3.2" ry="2.2" fill="${CORAL}" opacity="0.55"/>`;
+    const feet = `<path d="M17 46.5 v3.5 M31 46.5 v3.5" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`;
+    if (mood === 'strong') {
+      return `${body}
+        <path d="M15.5 30 q4 -5 8 0" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M25 30 q4 -5 8 0" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M19.5 36.5 q4.5 6 9 0 Z" fill="${INK}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+        ${blush}${feet}
+        <path d="M8.5 32 l-6 -8" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M39.5 32 l6 -8" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="1.5" cy="22" r="2.8" fill="${CREAM}" stroke="${INK}" stroke-width="2"/>
+        <circle cx="46.5" cy="22" r="2.8" fill="${CREAM}" stroke="${INK}" stroke-width="2"/>
+        <path d="M43 8 l1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6 -3.4 -3.4 -1.6 3.4 -1.6 Z" fill="${OCHRE}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;
     }
+    if (mood === 'moderate') {
+      return `${body}
+        <circle cx="19" cy="31" r="2.7" fill="${INK}"/><circle cx="29" cy="31" r="2.7" fill="${INK}"/>
+        <path d="M20 38 q4 3 8 0" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+        ${blush}${feet}
+        <path d="M8.5 34 l-4.5 6" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M39.5 34 l4.5 6" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`;
+    }
+    return `${body}
+      <circle cx="19.5" cy="32" r="2.6" fill="${INK}"/><circle cx="28.5" cy="32" r="2.6" fill="${INK}"/>
+      <path d="M16 28.8 l6 -2.8" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M32 28.8 l-6 -2.8" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M20.5 41.5 q3.5 -3 7 0" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+      ${blush}${feet}
+      <path d="M8.5 34 l-3 8" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M39.5 34 l3 8" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M43 15 c4 4.5 4 8.5 0 10 -4 -1.5 -4 -5.5 0 -10 Z" fill="${SAGE}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
   }
 
-  document.querySelectorAll('.tier-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeTier = btn.dataset.tier;
-      renderPriorityTiers(computeAnalytics());
+  // One object per subject, drawn in its own 64 box and placed beside the mascot.
+  const SUBJECT_OBJECTS = {
+    physics: `
+      <g fill="none" stroke="${INK}" stroke-width="2.6">
+        <ellipse cx="32" cy="32" rx="26" ry="10"/>
+        <ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(60 32 32)"/>
+        <ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(120 32 32)"/>
+      </g>
+      <circle cx="32" cy="32" r="6" fill="${CORAL}" stroke="${INK}" stroke-width="2.4"/>
+      <circle cx="56" cy="21" r="3.4" fill="${OCHRE}" stroke="${INK}" stroke-width="2"/>`,
+    chemistry: `
+      <path d="M22 10 v30 a7 7 0 0 0 14 0 V10" fill="#FFFFFF" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M22 32 v8 a7 7 0 0 0 14 0 v-8 Z" fill="${CORAL}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M20 10 h18" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="44" cy="18" r="3.2" fill="${SAGE}" stroke="${INK}" stroke-width="2"/>
+      <circle cx="50" cy="30" r="2.4" fill="${OCHRE}" stroke="${INK}" stroke-width="2"/>`,
+    maths: `
+      <rect x="7" y="24" width="50" height="17" rx="3.5" fill="${OCHRE}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M16 24 v7 M25 24 v10 M34 24 v7 M43 24 v10 M50 24 v7" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="32" cy="12" r="3.6" fill="${CORAL}" stroke="${INK}" stroke-width="2.2"/>`,
+    biology: `
+      <path d="M52 12 C30 12 14 26 14 42 14 48 18 52 24 52 42 52 54 34 52 12 Z" fill="${SAGE}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M50 14 C40 26 30 38 18 50" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+      <g stroke="${INK}" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+        <path d="M43 22 l-9 2 M37 31 l-9 2 M31 40 l-8 2"/>
+      </g>`,
+    english: `
+      <path d="M32 22 C25 16 16 15 9 17 v30 c7 -2 16 -1 23 4 Z" fill="#FFFFFF" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M32 22 C39 16 48 15 55 17 v30 c-7 -2 -16 -1 -23 4 Z" fill="${CREAM}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M32 22 v29" stroke="${INK}" stroke-width="2.2"/>
+      <path d="M45 14 v17 l4.5 -4.5 4.5 4.5 V16" fill="${CORAL}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+    pe: `
+      <circle cx="32" cy="32" r="23" fill="#FFFFFF" stroke="${INK}" stroke-width="2.8"/>
+      <path d="M32 19 l11 8 -4.2 13 H25.2 L21 27 Z" fill="${OCHRE}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M32 19 v-9 M43 27 l8 -5 M38.8 40 l5 8 M25.2 40 l-5 8 M21 27 l-8 -5" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`,
+    art: `
+      <path d="M34 11 c13 0 22 7 22 18 0 7 -6 10 -12 10 -4 0 -5 2 -4 5 1 3 -2 6 -6 6 -12 0 -21 -9 -21 -21 0 -10 9 -18 21 -18 Z" fill="${CREAM}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="23" cy="26" r="3.6" fill="${CORAL}" stroke="${INK}" stroke-width="2"/>
+      <circle cx="35" cy="21" r="3.6" fill="${OCHRE}" stroke="${INK}" stroke-width="2"/>
+      <circle cx="46" cy="29" r="3.6" fill="${SAGE}" stroke="${INK}" stroke-width="2"/>`,
+    books: `
+      <rect x="12" y="43" width="40" height="10" rx="2.5" fill="${SAGE}" stroke="${INK}" stroke-width="2.4"/>
+      <rect x="16" y="32" width="36" height="10" rx="2.5" fill="${OCHRE}" stroke="${INK}" stroke-width="2.4"/>
+      <rect x="20" y="21" width="32" height="10" rx="2.5" fill="${CORAL}" stroke="${INK}" stroke-width="2.4"/>`
+  };
+
+  // Subject name -> drawing. Science maps to biology so its data carries over,
+  // history is deliberately absent: it stays in storage but leaves this screen.
+  const SUBJECT_CANON = {
+    physics: 'Physics',
+    chemistry: 'Chemistry', chem: 'Chemistry',
+    maths: 'Maths', math: 'Maths', mathematics: 'Maths',
+    biology: 'Biology', science: 'Biology', lifescience: 'Biology',
+    english: 'English', englishlanguage: 'English', englishliterature: 'English',
+    physicaleducation: 'Physical Education', pe: 'Physical Education', sports: 'Physical Education', games: 'Physical Education',
+    fineart: 'Fine Art', finearts: 'Fine Art', art: 'Fine Art', drawing: 'Fine Art', painting: 'Fine Art'
+  };
+
+  const SUBJECT_ART_KEY = {
+    'Physics': 'physics', 'Chemistry': 'chemistry', 'Maths': 'maths',
+    'Biology': 'biology', 'English': 'english',
+    'Physical Education': 'pe', 'Fine Art': 'art'
+  };
+
+  function canonSubject(raw) {
+    return SUBJECT_CANON[String(raw || '').toLowerCase().replace(/[^a-z]/g, '')] || null;
+  }
+
+  function subjectArt(name, tier) {
+    const key = SUBJECT_ART_KEY[canonSubject(name)] || 'books';
+    const mood = tier === 'strong' ? 'strong' : tier === 'moderate' ? 'moderate' : 'weak';
+    return `<svg viewBox="0 0 96 64" aria-hidden="true">
+      <g transform="translate(1 2) scale(1.02)">${mascotArt(mood)}</g>
+      <g transform="translate(47 13) scale(0.72)">${SUBJECT_OBJECTS[key]}</g>
+    </svg>`;
+  }
+
+  // The seven subjects the tier screen shows, in his order. Empty ones are real
+  // subjects with no sessions yet: they come in with their drawings and no data.
+  const TIER_SUBJECTS = ['Physics', 'Chemistry', 'Maths', 'Biology', 'English', 'Physical Education', 'Fine Art'];
+
+  function tierSubjectRows() {
+    const map = new Map(TIER_SUBJECTS.map((n) => [n, { name: n, minutes: 0, confSum: 0, count: 0 }]));
+    sessions.forEach((s) => {
+      const canon = canonSubject(s.subject);
+      const rec = canon && map.get(canon);
+      if (!rec) return;
+      const conf = (s.topic && recallStore[s.topic] && Number.isFinite(recallStore[s.topic].value))
+        ? recallStore[s.topic].value
+        : s.confidence;
+      rec.minutes += s.minutes;
+      rec.confSum += conf;
+      rec.count += 1;
     });
-  });
+    return [...map.values()].map((r) => ({
+      name: r.name,
+      minutes: r.minutes,
+      conf: r.count ? r.confSum / r.count : null
+    }));
+  }
 
-  // =========================================================
-  // 5b. TIER HOVER / PRESS: ek tier ubrega, baaki dim,
-  // aur us tier ke asli subjects ka chhota fan khulta hai
-  // =========================================================
-  const tierStack = document.getElementById('priority-tier-stack');
-  let tierFanEl = null;
+  function buildFieldRows(width, phone) {
+    const P = phone ? FIELD_PATTERNS.phone : FIELD_PATTERNS.desktop;
+    const rows = [];
+    for (let i = 0; i < P.pairs; i += 1) {
+      const split = Math.round(width * P.leftFrac[i % P.leftFrac.length]);
+      const top = i * P.rowH;
+      const slotL = TIER_SLOTS[i + 'L'];
+      const slotR = TIER_SLOTS[i + 'R'];
+      const wl = split + P.bleed;
+      const wr = width - split + P.rightOver;
+      rows.push({
+        col: 'L', top, left: -P.bleed, w: wl,
+        tab: Math.round(wl * P.tabFracL[i % P.tabFracL.length]), i,
+        ...(slotL || { tone: P.tones[i % P.tones.length] })
+      });
+      rows.push({
+        col: 'R', top, left: split, w: wr,
+        tab: Math.round(wr * P.tabFracR[i % P.tabFracR.length]), i,
+        ...(slotR || { tone: P.tones[(i + 1) % P.tones.length] })
+      });
+    }
+    return rows;
+  }
 
-  function tierNames(tier) {
-    const list = computeAnalytics().subjectList;
-    const pick = tier === 'strong'
-      ? list.filter((s) => s.avgConfidence >= 4)
-      : tier === 'moderate'
-        ? list.filter((s) => s.avgConfidence > 2.5 && s.avgConfidence < 4)
-        : list.filter((s) => s.avgConfidence <= 2.5);
-    return pick.slice(0, 3).map((s) => s.name);
+  let fieldIsPhone = window.innerWidth <= 760;
+
+  function renderFolderField() {
+    const el = document.getElementById('folder-field');
+    if (!el) return;
+    fieldIsPhone = window.innerWidth <= 760;
+    const width = el.clientWidth || (fieldIsPhone ? 390 : 1100);
+    const rows = buildFieldRows(width, fieldIsPhone);
+    el.innerHTML = rows.map((r, i) => {
+      // Labels sit at the card's left edge on bleeding rows, so pad is card-relative.
+      const pad = fieldIsPhone ? 18 : 28;
+      // Lower rows paint over the row above, so each tab reads as a folder in front
+      // of the one behind it. Tier rows only need to sit above the grey in their own pair.
+      const z = 10 + r.i * 6 + (r.col === 'R' ? 2 : 0) + (r.tier ? 1 : 0);
+      const style = `--tone:${r.tone};--tab:${r.tab}px;--pad:${pad}px;left:${r.left}px;top:${r.top}px;width:${r.w}px;z-index:${z}`;
+      if (!r.tier) return `<span class="frow" aria-hidden="true" data-i="${r.i}" style="${style}"></span>`;
+      return `<button type="button" class="frow tier-row" data-tier="${r.tier}" data-i="${r.i}" aria-label="${r.label}" style="${style}">`
+        + `<span class="fnum">${r.num}</span><span class="flabel">${r.label}</span></button>`;
+    }).join('');
+    const ghost = document.getElementById('tier-ghost-word');
+    if (ghost) {
+      const d = computeAnalytics();
+      const name = (d.examName || '').trim();
+      const days = d.examDaysLeft;
+      ghost.textContent = name
+        ? (days === null ? name : (days >= 0 ? `${name} / ${days}d` : name))
+        : (days === null ? '' : `${days}d to exam`);
+    }
+    el.querySelectorAll('.tier-row').forEach((row) => {
+      row.addEventListener('pointerenter', () => showTierFan(row));
+      row.addEventListener('focus', () => showTierFan(row));
+      row.addEventListener('click', (ev) => { ev.stopPropagation(); openTierPop(row); });
+      // Our app font is wider than the reference serif, so shrink a label that
+      // would spill past its row instead of letting it clip.
+      const lab = row.querySelector('.flabel');
+      if (lab) {
+        lab.style.fontSize = '';
+        const avail = row.clientWidth - (fieldIsPhone ? 18 : 28) * 2;
+        let size = parseFloat(getComputedStyle(lab).fontSize);
+        while (lab.scrollWidth > avail && size > 12) {
+          size -= 1;
+          lab.style.fontSize = `${size}px`;
+        }
+      }
+    });
+    syncTierRows();
+  }
+
+  function syncTierRows() {
+    document.querySelectorAll('.folder-field .tier-row').forEach((row) => {
+      row.classList.toggle('is-active', row.dataset.tier === activeTier);
+    });
+  }
+
+  // Hover fan: the tier's real subject names, tilted and staggered above the row.
+  let fanEl = null;
+
+  function tierBucket(tier) {
+    return tierSubjectRows().filter((s) => {
+      if (s.conf === null) return tier === 'weak';
+      if (tier === 'strong') return s.conf >= 4;
+      if (tier === 'moderate') return s.conf > 2.5 && s.conf < 4;
+      return s.conf <= 2.5;
+    });
   }
 
   function hideTierFan() {
-    if (!tierFanEl) return;
-    const el = tierFanEl;
-    tierFanEl = null;
-    tierStack.classList.remove('tier-hovering');
-    tierStack.querySelectorAll('.tier-btn').forEach((b) => b.classList.remove('tier-hot'));
-    if (window.gsap && !reducedMotion()) {
-      gsap.to(el.querySelectorAll('.tier-fan-chip'), {
-        opacity: 0, y: 8, duration: 0.18, ease: 'power2.in', onComplete: () => el.remove()
-      });
-    } else {
-      el.remove();
-    }
+    const field = document.getElementById('folder-field');
+    if (!field) return;
+    field.classList.remove('is-dimmed');
+    field.querySelectorAll('.tier-row.is-hot').forEach((r) => { r.classList.remove('is-hot'); r.style.zIndex = ''; });
+    if (fanEl) { fanEl.remove(); fanEl = null; }
   }
 
-  function showTierFan(btn) {
-    if (!btn || !tierStack) return;
-    if (tierFanEl && tierFanEl.dataset.tier === btn.dataset.tier) return;
-    hideTierFan();
-    const names = tierNames(btn.dataset.tier);
+  function showTierFan(row) {
+    const field = document.getElementById('folder-field');
+    if (!field || !row || popEl) return;
+    const names = tierBucket(row.dataset.tier).slice(0, 3);
     if (!names.length) return;
-    const stackRect = tierStack.getBoundingClientRect();
-    const r = btn.getBoundingClientRect();
+    hideTierFan();
+    const fr = field.getBoundingClientRect();
+    const r = row.getBoundingClientRect();
     const el = document.createElement('div');
     el.className = 'tier-fan';
-    el.dataset.tier = btn.dataset.tier;
-    el.style.left = `${r.left - stackRect.left + r.width / 2}px`;
-    // Top row ke liye fan neeche, warna upar — warna card ke bahar clip ho jaata hai.
-    const nearTop = (r.top - stackRect.top) < 52;
-    el.classList.toggle('fan-below', nearTop);
-    el.style.top = `${(nearTop ? r.bottom : r.top) - stackRect.top}px`;
-    names.forEach((n) => {
-      const chip = document.createElement('span');
-      chip.className = 'tier-fan-chip';
-      chip.textContent = n;
-      el.appendChild(chip);
-    });
-    tierStack.appendChild(el);
-    tierFanEl = el;
-    tierStack.classList.add('tier-hovering');
-    btn.classList.add('tier-hot');
-    if (window.gsap && !reducedMotion()) {
-      gsap.from(el.querySelectorAll('.tier-fan-chip'), {
-        opacity: 0, y: 12, scale: 0.82, duration: 0.28, stagger: 0.05, ease: 'power2.out'
-      });
+    el.style.left = `${Math.max(10, r.left - fr.left + 40)}px`;
+    el.style.top = `${r.top - fr.top}px`;
+    el.innerHTML = names.map((n) => `<span class="tier-fan-chip"><span class="fan-name">${esc(n.name)}</span><span class="fan-val">${n.conf === null ? 'not started' : `${n.conf.toFixed(1)}/5`}</span></span>`).join('');
+    field.appendChild(el);
+    // Keep the fan inside the card: nudge it left if it would spill past the edge.
+    const fb = el.getBoundingClientRect();
+    if (fb.right > fr.right - 10) {
+      const next = Math.max(10, parseFloat(el.style.left) - (fb.right - fr.right + 12));
+      el.style.left = `${next}px`;
     }
+    row.style.zIndex = '200';
+    fanEl = el;
   }
 
-  if (tierStack) {
-    tierStack.querySelectorAll('.tier-btn').forEach((btn) => {
-      btn.addEventListener('pointerenter', () => showTierFan(btn));
-      btn.addEventListener('pointerdown', () => showTierFan(btn));
-      btn.addEventListener('focus', () => showTierFan(btn));
+  // Clicking a folder pops its real subjects out of the row's top edge.
+  let popEl = null;
+  let popRow = null;
+  let popRowZ = '';
+  let raisedRows = [];
+
+  function closeTierPop() {
+    const field = document.getElementById('folder-field');
+    if (field) field.classList.remove('is-dimmed');
+    if (popRow) {
+      popRow.classList.remove('is-hot');
+      popRow.setAttribute('aria-expanded', 'false');
+    }
+    raisedRows.forEach((el) => {
+      el.style.zIndex = el.dataset.z0 || '';
+      el.classList.remove('is-front');
+      delete el.dataset.z0;
     });
-    tierStack.addEventListener('pointerleave', hideTierFan);
-    document.addEventListener('pointerdown', (e) => {
-      if (tierFanEl && !tierStack.contains(e.target)) hideTierFan();
+    raisedRows = [];
+    if (popEl) {
+      const el = popEl;
+      el.classList.remove('is-in');
+      window.setTimeout(() => el.remove(), 300);
+    }
+    popEl = null; popRow = null; popRowZ = '';
+  }
+
+  function openTierPop(row) {
+    const field = document.getElementById('folder-field');
+    if (!field || !row) return;
+    const tier = row.dataset.tier;
+    const subs = tierBucket(tier);
+    if (!subs.length) return;
+    if (popRow === row) { closeTierPop(); return; }
+    closeTierPop();
+    hideTierFan();
+    activeTier = tier;
+    syncTierRows();
+    const fr = field.getBoundingClientRect();
+    const r = row.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'tier-pop';
+    const phone = window.innerWidth <= 760;
+    const rowLeft = r.left - fr.left;
+    const rowW = parseFloat(row.style.width) || r.width;
+    const popLeft = Math.max(32, rowLeft + 26);
+    el.style.top = `${r.top - fr.top}px`;
+    el.style.left = `${popLeft}px`;
+    // Cards rise from the folder's top edge and stay half tucked under it, so
+    // the row paints over their bottom edge. They also stay inside the clicked
+    // folder's own width, so they never poke into the folder beside it, and
+    // shrink when a tier holds more cards than fit.
+    const base = phone ? 118 : 178;
+    // Cards overlap slightly, so the row of them reads as one tight hand.
+    const overlap = phone ? 4 : 6;
+    const avail = fr.width - popLeft - 16;
+    const cardW = Math.max(76, Math.min(base, Math.floor((avail + overlap * (subs.length - 1)) / subs.length)));
+    const tuck = phone ? 44 : 52;
+    const artH = Math.round(cardW * (phone ? 1.12 : 1.1));
+    el.style.setProperty('--cardw', `${cardW}px`);
+    el.style.setProperty('--arth', `${artH}px`);
+    el.style.setProperty('--tuck', `${tuck}px`);
+    if (cardW < 96) el.classList.add('is-narrow');
+    el.innerHTML = subs.map((s, i) => {
+      const meta = s.conf === null
+        ? 'Not started'
+        : `${s.conf.toFixed(1)}/5 • ${formatDuration(s.minutes)}`;
+      const artKey = SUBJECT_ART_KEY[canonSubject(s.name)] || 'books';
+      const tierSlug = tier === 'moderate' ? 'mod' : tier === 'strong' ? 'strong' : 'weak';
+      return `
+      <button type="button" class="tier-pop-card${s.conf === null ? ' is-empty' : ''}" style="--i:${i}" data-subject="${esc(s.name)}"${s.conf === null ? ' disabled aria-disabled="true"' : ''}>
+        <span class="pop-art">
+          <img class="pop-img" src="assets/tiers/tier-${artKey}-${tierSlug}.webp" alt="" loading="lazy" decoding="async">
+          <span class="pop-fallback">${subjectArt(s.name, tier)}</span>
+        </span>
+        <span class="pop-txt">
+          <span class="pop-name">${esc(s.name)}</span>
+          <span class="pop-meta">${meta}</span>
+        </span>
+      </button>`;
+    }).join('');
+    field.appendChild(el);
+    // If a generated illustration is missing, fall back to the drawn SVG pair.
+    el.querySelectorAll('.pop-img').forEach((img) => {
+      img.addEventListener('error', () => {
+        const card = img.closest('.tier-pop-card');
+        if (card) card.classList.add('no-img');
+      });
+    });
+    // Keep the popped cards inside the card.
+    const pb = el.getBoundingClientRect();
+    if (pb.right > fr.right - 12) {
+      el.style.left = `${Math.max(32, parseFloat(el.style.left) - (pb.right - fr.right + 16))}px`;
+    }
+    el.querySelectorAll('[data-subject]:not([disabled])').forEach((b) => {
+      b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const name = b.dataset.subject;
+        closeTierPop();
+        navigateTo('subjects', { after: () => openSubjectDetail(name) });
+      });
+    });
+    popRowZ = row.style.zIndex;
+    // The folder in the next column of the same pair starts a little lower, so it
+    // has to paint above the cards too, or their bottom edge shows through the gap.
+    raisedRows = [...field.querySelectorAll(`.frow[data-i="${row.dataset.i}"]`)];
+    raisedRows.forEach((el) => {
+      el.dataset.z0 = el.style.zIndex;
+      el.style.zIndex = '210';
+      if (el !== row) el.classList.add('is-front');
+    });
+    row.setAttribute('aria-expanded', 'true');
+    popEl = el; popRow = row;
+    requestAnimationFrame(() => el.classList.add('is-in'));
+  }
+
+  function renderPriorityTiers(data) {
+    const weakValue = document.getElementById('tier-readiness-value');
+    if (weakValue) {
+      const rated = tierSubjectRows().filter((s) => s.conf !== null)
+        .sort((x, y) => x.conf - y.conf || y.minutes - x.minutes);
+      weakValue.textContent = rated.length ? `${rated[0].name} ${rated[0].conf.toFixed(1)}/5` : 'No sessions yet';
+    }
+    const streakEl = document.getElementById('tier-readiness-streak');
+    if (streakEl) streakEl.textContent = `${data.streak}d streak`;
+    syncTierRows();
+  }
+
+  const fieldEl = document.getElementById('folder-field');
+  if (fieldEl) {
+    fieldEl.addEventListener('pointerleave', hideTierFan);
+    fieldEl.addEventListener('click', (ev) => {
+      if (ev.target.closest('.tier-row') || ev.target.closest('.tier-pop-card')) return;
+      closeTierPop();
     });
   }
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && popEl) closeTierPop();
+  });
+
+  let fieldResizeRaf = 0;
+  window.addEventListener('resize', () => {
+    if (fieldResizeRaf) cancelAnimationFrame(fieldResizeRaf);
+    fieldResizeRaf = requestAnimationFrame(() => {
+      fieldResizeRaf = 0;
+      const view = document.getElementById('view-categories');
+      if (view && view.classList.contains('active')) renderFolderField();
+    });
+  });
 
   // =========================================================
   // 5. NAVIGATION (WITH GSAP TRANSITIONS)
@@ -747,6 +1076,8 @@
     }
     refreshIcons();
     if (view === 'history') requestAnimationFrame(updateHistoryCue);
+    // Field rows are sized to the card, which only has a height once the view is shown.
+    if (view === 'categories') requestAnimationFrame(() => renderFolderField());
     if (view !== 'subjects') closeSubjectDetail();
     if (opts && typeof opts.after === 'function') requestAnimationFrame(opts.after);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -2229,6 +2560,7 @@
   // 14. BOOT + GSAP ENTRANCE
   // =========================================================
   resetSessionForm();
+  renderFolderField();
   updateTimerUI();
   renderAll(true);
 

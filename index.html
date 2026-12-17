@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -662,53 +662,34 @@
              6. PRIORITY CATEGORIES (INTERACTABLE STACKED CARDS!)
              ===================================================== -->
         <section id="view-categories" class="dash-view">
-          <div class="sub-grid-2 full-h-grid tier-view-grid">
-            <article class="card card-capacity full-card" style="justify-content: space-between;">
-              <div class="cap-header">
-                <div class="sub-title-left">
-                  <button class="arrow-circle white sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
-                  <h1 class="display-title light">PRIORITY TIERS</h1>
-                </div>
-                <span class="purple-pill">Tap any tier</span>
-              </div>
+          <article class="card card-capacity full-card tier-field-card">
+            <!-- Reference composition: four tiny uppercase nav items across the top,
+                 a large serif heading at the left, a faint word at the horizontal
+                 centre, then the folder rows anchored to the bottom. -->
+            <nav class="tier-nav" aria-label="Sections">
+              <button type="button" data-nav="dashboard">Dashboard</button>
+              <button type="button" data-nav="subjects">Subjects</button>
+              <button type="button" data-nav="notes">Notes</button>
+              <button type="button" data-nav="timer">Timer</button>
+            </nav>
+            <div class="tier-headline">
+              <h1 class="tier-heading">Priority Tiers</h1>
+              <span class="tier-ghost" id="tier-ghost-word"></span>
+            </div>
 
-              <div class="folder-stack interactive-tiers" id="priority-tier-stack">
-                <button type="button" class="folder-row folder-grey tier-btn" data-tier="strong">
-                  <span class="folder-num">01</span>
-                  <span class="folder-label">STRONG</span>
-                  <span class="folder-count" id="tier-strong-count">0 subjects</span>
-                </button>
-                <button type="button" class="folder-row folder-mid tier-btn" data-tier="moderate">
-                  <span class="folder-num">02</span>
-                  <span class="folder-label">MODERATE</span>
-                  <span class="folder-count" id="tier-mod-count">0 subjects</span>
-                </button>
-                <button type="button" class="folder-row folder-yellow tier-btn" data-tier="weak">
-                  <span class="folder-num">03</span>
-                  <span class="folder-label">NEEDS REVISION</span>
-                  <span class="folder-count" id="tier-weak-count">0 weak</span>
-                </button>
-              </div>
-            </article>
+            <!-- Exam readiness: pinned in the corner, reachable at rest and while a folder is open -->
+            <div class="tier-readiness" id="tier-readiness">
+              <span class="tier-readiness-label">Exam readiness</span>
+              <strong class="tier-readiness-value" id="tier-readiness-value">-</strong>
+              <span class="tier-readiness-streak" id="tier-readiness-streak">0d streak</span>
+            </div>
 
-            <!-- Right Card: Live Tier Details & Exam Readiness -->
-            <article class="card card-timing full-card tier-detail-card">
-              <div class="tier-detail-head">
-                <span class="utc-pill" id="tier-detail-badge">NEEDS REVISION</span>
-                <span class="utc-pill" id="cat-streak-badge">0d streak</span>
-              </div>
+            <!-- Folder field: rows anchored to the bottom, left and right columns
+                 tiling into each other. Grey rows are showcase only: no label,
+                 no number, nothing clickable. -->
+            <div class="folder-field" id="folder-field"></div>
 
-              <div class="folder-stack subject-stack" id="subject-folder-stack"></div>
-
-              <div class="cat-card-coral readiness-strip">
-                <div>
-                  <span class="rev-stat-label">EXAM READINESS</span>
-                  <h3 class="display-title" id="cat-weakest-title">ALL GOOD</h3>
-                </div>
-                <button class="pill-cta dark" data-nav="timer">Start Sprint</button>
-              </div>
-            </article>
-          </div>
+          </article>
         </section>
 
         <!-- =====================================================
