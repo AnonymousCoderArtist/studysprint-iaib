@@ -796,6 +796,18 @@
   const hFrom = document.getElementById('h-from');
   const hTo = document.getElementById('h-to');
 
+  // per-subject hand-drawn icon, generic book stack for anything unmapped
+  function subjectIcon(subject) {
+    const k = (subject || '').toLowerCase();
+    if (/math|ganit|algebra|geometry|trigono|calculus|statistic/.test(k)) return 'maths';
+    if (/physic|bhautik|mechanic|optic/.test(k)) return 'physics';
+    if (/chem|science|vigyan|bio|botan|zoolog|lab/.test(k)) return 'chem';
+    if (/english|hindi|literat|grammar|language|sanskrit|poem|prose|essay/.test(k)) return 'english';
+    if (/history|itihas|geo|civics|polity|social|econom/.test(k)) return 'history';
+    return 'generic';
+  }
+
+
   function renderHistory() {
     const listEl = document.getElementById('history-list');
     const q = hSearch.value.trim().toLowerCase();
@@ -835,7 +847,7 @@
       row.className = 'report-item';
       const isConf = pendingDeleteId === s.id;
       row.innerHTML = `
-        <div class="rep-icon coral"><i data-lucide="file-text"></i></div>
+        <div class="rep-icon paper"><img src="assets/illustrations/ic-${subjectIcon(s.subject)}.png" alt="" /></div>
         <div class="rep-info">
           <h4 class="display-title-sm light">${esc(s.subject)}</h4>
           ${s.topic ? `<p>${esc(s.topic)}</p>` : ''}
