@@ -614,26 +614,27 @@
     const current = map[activeTier] || map.weak;
     document.getElementById('tier-detail-badge').textContent = current.label;
 
-    const listEl = document.getElementById('tier-subjects-list');
-    listEl.innerHTML = current.items.length === 0
-      ? `<div class="tier-subj-row empty"><span>No subjects in this tier right now.</span></div>`
-      : current.items.map((s) => `
-          <div class="tier-subj-row">
-            <div class="tier-subj-main">
-              <strong class="tier-subj-name">${esc(s.name)}</strong>
-              <span class="tier-subj-meta">${formatDuration(s.totalMinutes)} • ${s.count} session(s) • ${s.daysSince === 0 ? 'studied today' : `${s.daysSince}d ago`}</span>
-            </div>
-            <span class="tier-subj-conf">${s.avgConfidence.toFixed(1)}<small>/5</small></span>
-            <button type="button" class="pill-cta dark" data-tier-sprint="${esc(s.name)}">Sprint</button>
-          </div>
-        `).join('');
+    const subjEl = document.getElementById('subject-folder-stack');
+    if (subjEl) {
+      const inTier = (s) => activeTier === 'strong'
+        ? s.avgConfidence >= 4
+        : activeTier === 'moderate'
+          ? (s.avgConfidence > 2.5 && s.avgConfidence < 4)
+          : s.avgConfidence <= 2.5;
 
-    listEl.querySelectorAll('[data-tier-sprint]').forEach((b) =>
-      b.addEventListener('click', () => {
-        document.getElementById('t-subject').value = b.dataset.tierSprint;
-        navigateTo('timer');
-      })
-    );
+      subjEl.innerHTML = data.subjectList.map((s, i) => `
+        <button type="button" class="folder-row srow${inTier(s) ? ' tier-open' : ''}" data-subject="${esc(s.name)}">
+          <span class="folder-num">${String(i + 1).padStart(2, '0')}</span>
+          <span class="folder-label">${esc(s.name)}</span>
+          <span class="folder-count">${s.avgConfidence.toFixed(1)}/5 • ${formatDuration(s.totalMinutes)}</span>
+        </button>`).join('');
+
+      subjEl.querySelectorAll('[data-subject]').forEach((b) => {
+        b.addEventListener('click', () => {
+          navigateTo('subjects', { after: () => openSubjectDetail(b.dataset.subject) });
+        });
+      });
+    }
   }
 
   document.querySelectorAll('.tier-btn').forEach((btn) => {
@@ -730,7 +731,7 @@
     notes: 'Notes & Recall'
   };
 
-  function applyView(view) {
+  function applyView(view, opts) {
     const target = document.getElementById(`view-${view}`);
     if (!target) return;
     document.querySelectorAll('.dash-view').forEach((v) => v.classList.toggle('active', v.id === `view-${view}`));
@@ -747,6 +748,7 @@
     refreshIcons();
     if (view === 'history') requestAnimationFrame(updateHistoryCue);
     if (view !== 'subjects') closeSubjectDetail();
+    if (opts && typeof opts.after === 'function') requestAnimationFrame(opts.after);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -948,11 +950,11 @@
       lastTransition = style;
     }
     if (same || pebbleBusy || noodleBusy || reducedMotion() || !window.gsap) {
-      applyView(view);
+      applyView(view, opts);
       return;
     }
-    if (style === 'noodle') playNoodle(() => applyView(view));
-    else playPebble(() => applyView(view));
+    if (style === 'noodle') playNoodle(() => applyView(view, opts));
+    else playPebble(() => applyView(view, opts));
   }
 
   document.querySelectorAll('[data-nav]').forEach((b) => {

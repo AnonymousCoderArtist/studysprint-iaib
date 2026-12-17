@@ -862,22 +862,19 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .folder-stack { position: relative; display: flex; flex-direction: column; justify-content: flex-end; flex: 1; margin-top: 14px; padding-bottom: 6px; }
 .folder-row {
   position: relative; display: block; width: 100%; border: none; cursor: pointer; text-align: left;
-  font-family: var(--font-display); color: var(--ink); background: #E9E9EE;
-  height: 88px; padding: 0;
-  clip-path: polygon(0 0, var(--tab, 46%) 0, calc(var(--tab, 46%) + 30px) 30px, 100% 30px, 100% 100%, 0 100%);
-  margin-bottom: -10px;
+  font-family: var(--font-display); color: var(--ink); background: #EDEDF0;
+  height: 116px; padding: 0;
+  clip-path: polygon(0 0, var(--tab, 44%) 0, calc(var(--tab, 44%) + var(--step, 60px)) var(--step, 60px), 100% var(--step, 46px), 100% 100%, 0 100%);
+  margin-bottom: -14px;
   transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease, filter 0.22s ease;
 }
 .folder-row:nth-child(1) { --tab: 44%; z-index: 1; }
-.folder-row:nth-child(2) { --tab: 38%; margin-left: 30%; width: 70%; z-index: 2; }
-.folder-row:nth-child(3) { --tab: 46%; z-index: 3; }
+.folder-row:nth-child(2) { --tab: 38%; margin-left: 30%; width: 70%; background: #C6C6D0; z-index: 2; }
+.folder-row:nth-child(3) { --tab: 46%; background: #F6CF4B; z-index: 3; }
 .folder-row:last-child { margin-bottom: 0; }
-.folder-grey { background: #E9E9EE; }
-.folder-mid { background: #B9B9C2; }
-.folder-yellow { background: #F6CF4B; }
-.folder-num { position: absolute; top: 12px; left: 17px; font-family: var(--font-sans); font-size: 9px; font-weight: 700; letter-spacing: 0.1em; opacity: 0.5; }
-.folder-label { position: absolute; left: 17px; bottom: 22px; font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
-.folder-count { position: absolute; right: 17px; top: 40px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; opacity: 0.6; }
+.folder-num { position: absolute; top: 14px; left: 17px; font-family: var(--font-sans); font-size: 9px; font-weight: 700; letter-spacing: 0.1em; opacity: 0.5; }
+.folder-label { position: absolute; left: 17px; bottom: 26px; font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
+.folder-count { position: absolute; right: 17px; top: 70px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; opacity: 0.6; }
 .folder-row.tier-open { transform: translateY(-4px); z-index: 6; }
 .folder-row.tier-hot { transform: translateY(-12px); z-index: 8; filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.28)); }
 .folder-stack.tier-hovering .folder-row { opacity: 0.4; filter: grayscale(1) brightness(1.05); }
@@ -923,3 +920,27 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .quiz-summary span { font-size: 12px; color: rgba(20, 20, 21, 0.7); }
 .quiz-actions { display: flex; gap: 8px; margin-top: 6px; }
 .pill-cta.ghost { background: rgba(20, 20, 21, 0.1); color: var(--ink); }
+
+/* Right column: the five subjects as folders, the selected tier's ones open */
+.tier-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.subject-stack { flex: 1; margin-top: 12px; padding-bottom: 2px; }
+.subject-stack .folder-row { height: 66px; --step: 32px; --tab: 42%; margin-bottom: -10px; }
+.subject-stack .folder-row:nth-child(2n) { margin-left: 18%; width: 82%; }
+.subject-stack .folder-row:nth-child(1),
+.subject-stack .folder-row:nth-child(3),
+.subject-stack .folder-row:nth-child(5) { margin-left: 0; width: 100%; }
+.subject-stack .folder-num { top: 10px; left: 14px; font-size: 8px; }
+.subject-stack .folder-label { left: 14px; bottom: 16px; font-size: 18px; }
+.subject-stack .folder-count { right: 14px; top: 38px; font-size: 10px; }
+.subject-stack .folder-row { background: #E9E9EE; opacity: 0.72; filter: grayscale(0.4); }
+.subject-stack .folder-row:nth-child(2n) { background: #D3D3DA; }
+.subject-stack .folder-row.tier-open { opacity: 1; filter: none; background: #F6CF4B; }
+.subject-stack .folder-row.tier-open:nth-child(2n) { background: #EFC53F; }
+.readiness-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin-top: 12px; }
+.readiness-strip .display-title { font-size: 20px; line-height: 1.05; margin-top: 2px; }
+.readiness-strip .pill-cta { white-space: nowrap; font-size: 11px; padding: 9px 14px; }
+@media (max-width: 760px) {
+  .subject-stack .folder-row { height: 62px; }
+  .subject-stack .folder-label { font-size: 18px; }
+  .readiness-strip .display-title { font-size: 22px; }
+}
