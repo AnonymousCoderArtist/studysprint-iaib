@@ -2376,9 +2376,12 @@
 
     // The stage fills the pane, so while the deck is pinned the pane reads as
     // the deck instead of leaving a block of empty card underneath it.
-    // leave the pane's own padding clear so the deck's head and hint are not
-    // clipped by the pane's edge
-    const h = pane.clientHeight - 44;
+    // Leave the pane's own padding clear so the deck's head and hint are not
+    // clipped, and on phone keep the whole card above the bottom tab bar.
+    const phone = window.innerWidth <= 760;
+    const nav = document.querySelector('.mobile-bottom-nav');
+    const navH = phone && nav ? nav.offsetHeight + 26 : 0;
+    const h = pane.clientHeight - 44 - navH;
     if (h > 140) stage.style.height = `${h}px`;
 
     // The pin is the scroll track the deck travels over: one step per card
@@ -2435,6 +2438,8 @@
     if (!deckState) return;
     const { cards, stage, pin } = deckState;
     if (!cards.length) return;
+    const block = document.getElementById('sn-block');
+    if (block) block.classList.toggle('is-quiz', !!quiz);
     const pane = document.getElementById('note-detail');
     const paneR = pane.getBoundingClientRect();
     const pinR = pin.getBoundingClientRect();
@@ -2646,10 +2651,21 @@
     const blobs = cover.querySelector('.scratch-blobs');
     if (!svg || !sheet || !blobs) return;
 
-    const rect = cover.getBoundingClientRect();
-    const W = Math.round(rect.width), H = Math.round(rect.height);
+    let rect = cover.getBoundingClientRect();
+    let W = Math.round(rect.width), H = Math.round(rect.height);
     if (!W || !H) return;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const fit = () => {
+      rect = cover.getBoundingClientRect();
+      W = Math.round(rect.width);
+      H = Math.round(rect.height);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      sheet.setAttribute('width', String(W));
+      sheet.setAttribute('height', String(H));
+      const base = svg.querySelector('mask rect');
+      if (base) { base.setAttribute('width', String(W)); base.setAttribute('height', String(H)); }
+      if (scratchState) { scratchState.W = W; scratchState.H = H; }
+    };
+    fit();
 
     const cols = 10;
     const rows = Math.max(3, Math.round(H / 22));
@@ -2686,6 +2702,7 @@
 
     const point = (ev) => {
       const r = cover.getBoundingClientRect();
+      if (Math.abs(r.width - W) > 1 || Math.abs(r.height - H) > 1) fit();
       stamp(ev.clientX - r.left, ev.clientY - r.top);
     };
     cover.addEventListener('pointerdown', (ev) => { cover.setPointerCapture?.(ev.pointerId); point(ev); });

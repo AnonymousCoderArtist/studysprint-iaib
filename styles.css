@@ -881,8 +881,8 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .quiz-card { background: rgba(255, 255, 255, 0.66); border-radius: 16px; padding: 11px 12px 12px; transition: box-shadow 0.3s ease; }
 .quiz-card.is-set { box-shadow: 0 8px 18px rgba(20, 20, 21, 0.1); }
 .quiz-answer-card {
-  position: relative; margin-top: -14px; background: #FFFFFF; border-radius: 14px;
-  padding: 12px 14px; box-shadow: 0 16px 30px rgba(20, 20, 21, 0.22);
+  position: relative; margin-top: 10px; background: #FFFFFF; border-radius: 14px;
+  padding: 12px 14px; box-shadow: 0 10px 20px rgba(20, 20, 21, 0.14);
 }
 .quiz-answer-tag { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 5px; }
 .quiz-answer-card p { font-size: 12px; line-height: 1.5; color: rgba(20, 20, 21, 0.8); margin: 0; }
@@ -1090,8 +1090,8 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .sn-stage { position: sticky; top: 0; height: 280px; perspective: 1400px; }
 .sn-card {
   position: absolute; left: 0; right: 0; top: calc(50% - 131px); margin: 0 auto;
-  width: 100%; max-width: 430px; height: 262px;
-  display: flex; flex-direction: column; gap: 8px; padding: 15px 18px 14px;
+  width: 100%; max-width: 520px; height: 320px;
+  display: flex; flex-direction: column; gap: 10px; padding: 20px 24px 18px;
   background: #FFFFFF; border-radius: 18px; border: 1px solid rgba(20, 20, 21, 0.06);
   box-shadow: 0 16px 30px rgba(20, 20, 21, 0.16);
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
@@ -1102,9 +1102,9 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 /* Only the top card carries text; the ones behind it read as card edges */
 .sn-card > * { transition: opacity 0.18s ease; }
 .sn-card:not(.is-top) > * { opacity: 0; }
-.sn-kicker { font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; color: rgba(20, 20, 21, 0.5); }
-.sn-title { font-family: var(--font-display); font-size: 21px; line-height: 1.08; margin: 0; letter-spacing: -0.01em; }
-.sn-body { font-size: 13px; line-height: 1.5; color: rgba(20, 20, 21, 0.78); margin: 0; }
+.sn-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: rgba(20, 20, 21, 0.5); }
+.sn-title { font-family: var(--font-display); font-size: 26px; line-height: 1.06; margin: 0; letter-spacing: -0.01em; }
+.sn-body { font-size: 15px; line-height: 1.55; color: rgba(20, 20, 21, 0.78); margin: 0; }
 .sn-body sup { font-size: 0.7em; line-height: 0; vertical-align: 0.42em; }
 .sn-edit {
   margin-top: auto; align-self: flex-start; border: 0; cursor: pointer;
@@ -1130,11 +1130,13 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .sn-editor textarea { flex: 1; resize: none; font-size: 12.5px; line-height: 1.5; }
 .sn-ed-actions { display: flex; gap: 8px; }
 @media (max-width: 760px) {
-  .sn-card { max-width: none; height: 236px; padding: 13px 15px 12px; top: calc(50% - 118px); }
-  .sn-stage { height: 256px; }
-  .sn-title { font-size: 18px; }
-  .sn-body { font-size: 12.5px; }
-  .sn-editor { max-width: none; height: 236px; }
+  /* phone: the deck sits just under its head, so the whole card is inside the
+     pane and above the tab bar as soon as the deck is on screen */
+  .sn-card { max-width: none; height: 200px; padding: 12px 14px 11px; top: 30px; }
+  .sn-title { font-size: 17px; }
+  .sn-body { font-size: 12px; line-height: 1.45; }
+  .sn-kicker { font-size: 9px; }
+  .sn-editor { max-width: none; height: 200px; top: 30px; }
 }
 
 /* Room for the deck's own scroll travel inside the pane */
@@ -1161,3 +1163,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 }
 .quiz-answer-card.is-covered .quiz-answer-tag,
 .quiz-answer-card.is-covered p { user-select: none; }
+
+/* While a recall check is running the deck's own labels step out of the way */
+.sn-block.is-quiz .sn-stage-head,
+.sn-block.is-quiz .sn-hint { opacity: 0; transition: opacity 0.2s ease; }
