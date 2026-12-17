@@ -938,3 +938,20 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .subject-stack .folder-label { font-size: 18px; }
   .readiness-strip .display-title { font-size: 22px; }
 }
+
+/* =========================================================
+   SCROLL TEXT: grey pills jo scroll par asli text ban jaate hain
+   ========================================================= */
+.st-word {
+  background: rgba(255,255,255,0.16);
+  color: transparent;
+  border-radius: 5px;
+  padding: 0 1px;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+.st-word.st-on { background: transparent; color: inherit; }
+.card:not(.card-ai) .st-word { background: rgba(20,20,21,0.14); }
+.card:not(.card-ai) .st-word.st-on { background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .st-word { background: transparent; color: inherit; transition: none; }
+}
