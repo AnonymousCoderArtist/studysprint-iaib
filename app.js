@@ -1083,6 +1083,8 @@
     if (view !== 'subjects') closeSubjectDetail();
     if (opts && typeof opts.after === 'function') requestAnimationFrame(opts.after);
     window.scrollTo({ top: 0, behavior: 'auto' });
+    stSplit(target);
+    stReplay(target);
   }
 
   // =========================================================
@@ -1943,50 +1945,158 @@
   });
 
   // =========================================================
-  // 11b. SCROLL TEXT: paragraph grey pills se asli shabdon mein khulta hai
+  // 11b. SCROLL TEXT (link 7): har paragraph grey pills se shuru hota hai
+  //      aur asli shabdon mein khulta hai. Do key words coloured chip mein
+  //      land karte hain. Library nahi: plain JS + rAF.
+  //      - jahan scroll hota hai (window ya card ke andar) wahan scroll se scrub
+  //      - jahan scroll hi nahi ho sakta wahan view khulte hi apne aap poora
+  //      - notes/quiz/late render bhi cover, kyunki split har render par chalta hai
   // =========================================================
-  const scrollTextItems = [];
+  const stBlocks = [];
+  const ST_CHIP_WORDS = new Set([
+    'confidence', 'streak', 'weakest', 'weak', 'exam', 'hours', 'subjects',
+    'countdown', 'untouched', 'revise', 'revision', 'sprint'
+  ]);
+  const ST_CHIP_ICON = '<svg class="st-chip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.5 5.4 5.9.8-4.3 4.1 1.1 5.8L12 16.5l-5.2 2.8 1.1-5.8L3.6 9.4l5.9-.8z"/></svg>';
 
-  function initScrollText() {
-    const nodes = document.querySelectorAll('p, .ai-bubble');
-    nodes.forEach((el) => {
+  // Which words land in a chip: at most two per block, never the opening word,
+  // the block's own key words first, a number only when there is no key word.
+  function stChipPicks(words) {
+    const picks = new Set();
+    words.forEach((w, i) => {
+      if (i === 0 || picks.size >= 2) return;
+      const bare = w.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+      if (bare && ST_CHIP_WORDS.has(bare)) picks.add(i);
+    });
+    if (!picks.size) {
+      words.forEach((w, i) => {
+        if (i === 0 || picks.size) return;
+        if (/\d/.test(w)) picks.add(i);
+      });
+    }
+    return picks;
+  }
+
+  // The nearest thing that can actually scroll this block, or null when nothing can.
+  function stScrollerFor(el) {
+    let node = el.parentElement;
+    while (node && node !== document.body) {
+      const cs = getComputedStyle(node);
+      if (/(auto|scroll)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight + 2) return node;
+      node = node.parentElement;
+    }
+    const de = document.scrollingElement || document.documentElement;
+    return de.scrollHeight > window.innerHeight + 2 ? de : null;
+  }
+
+  let stSplitting = false;
+  function stSplit(root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    stSplitting = true;
+    scope.querySelectorAll('p, .ai-bubble, .note-body').forEach((el) => {
       if (el.dataset.stReady) return;
-      if (el.closest('#view-notes')) return;
+      if (el.closest('[data-st-skip]')) return;
       if (el.children.length) return;
-      const text = el.textContent.trim();
-      if (!text || text.split(/\s+/).length < 6) return;
+      const text = el.textContent.replace(/\s+/g, ' ').trim();
+      // Data rows ("2h 45m • 3 session(s) • Today") are not prose: leave them alone.
+      if (text.indexOf('\u2022') !== -1 || text.indexOf('|') !== -1) return;
+      const words = text ? text.split(' ') : [];
+      if (words.length < 6) return;
       el.dataset.stReady = '1';
-      el.innerHTML = text.split(/\s+/)
-        .map((w) => `<span class="st-word">${esc(w)}</span>`)
-        .join(' ');
-      scrollTextItems.push({ el, words: [...el.querySelectorAll('.st-word')] });
+      const picks = stChipPicks(words);
+      el.innerHTML = words.map((w, i) => {
+        const chip = picks.has(i);
+        // trailing punctuation stays outside the chip, so the chip holds just the word
+        const core = w.replace(/[.,;:!?]+$/, '');
+        const tail = w.slice(core.length);
+        return `<span class="st-word${chip ? ' st-chip' : ''}">${chip ? ST_CHIP_ICON : ''}${esc(core)}</span>${esc(tail)}`;
+      }).join(' ');
+      stBlocks.push({
+        el,
+        words: [...el.querySelectorAll('.st-word')],
+        n: words.length,
+        scroller: stScrollerFor(el),
+        startedAt: 0,
+        dur: Math.min(1200, 240 + words.length * 28)
+      });
     });
+    stSplitting = false;
   }
 
-  let stTicking = false;
-  function updateScrollText() {
-    stTicking = false;
+  function stPaint(block, p) {
+    const n = Math.round(p * block.n);
+    block.words.forEach((w, i) => w.classList.toggle('st-on', i < n));
+  }
+
+  function stPositional(block) {
     const vh = window.innerHeight;
-    scrollTextItems.forEach(({ el, words }) => {
-      const r = el.getBoundingClientRect();
-      const start = vh * 0.92;
-      const end = vh * 0.42;
-      let p = (start - r.top) / (start - end);
-      p = Math.max(0, Math.min(1, p));
-      const n = Math.round(p * words.length);
-      words.forEach((w, i) => w.classList.toggle('st-on', i < n));
-    });
-  }
-  function queueScrollText() {
-    if (stTicking) return;
-    stTicking = true;
-    requestAnimationFrame(updateScrollText);
+    const r = block.el.getBoundingClientRect();
+    const start = vh * 0.96;
+    const end = vh * 0.56 - Math.min(r.height * 0.5, vh * 0.1);
+    const p = (start - r.top) / Math.max(1, start - end);
+    stPaint(block, Math.max(0, Math.min(1, p)));
   }
 
-  initScrollText();
-  updateScrollText();
-  window.addEventListener('scroll', queueScrollText, { passive: true });
-  window.addEventListener('resize', queueScrollText);
+  let stRaf = 0;
+  function stTick(now) {
+    stRaf = 0;
+    let running = false;
+    stBlocks.forEach((b) => {
+      if (b.scroller || !b.startedAt) return;
+      const p = Math.min(1, (now - b.startedAt) / b.dur);
+      stPaint(b, p);
+      if (p < 1) running = true;
+    });
+    if (running) stRaf = requestAnimationFrame(stTick);
+  }
+
+  function stStart(root) {
+    if (reducedMotion()) {
+      stBlocks.forEach((b) => { if (!root || root.contains(b.el)) stPaint(b, 1); });
+      return;
+    }
+    stBlocks.forEach((b) => {
+      if (root && !root.contains(b.el)) return;
+      if (b.scroller) { stPositional(b); return; }
+      if (!b.startedAt) b.startedAt = performance.now();
+    });
+    if (!stRaf) stRaf = requestAnimationFrame(stTick);
+  }
+
+  // A view that just came into sight plays its reveal again from the start.
+  function stReplay(view) {
+    if (!view) return;
+    if (reducedMotion()) { stStart(view); return; }
+    stBlocks.forEach((b) => {
+      if (b.scroller || !view.contains(b.el)) return;
+      stPaint(b, 0);
+      b.startedAt = 0;
+    });
+    stStart(view);
+  }
+
+  function stUpdateAll() {
+    stBlocks.forEach((b) => { if (b.scroller) stPositional(b); });
+  }
+
+  let stPending = 0;
+  function stQueue() {
+    if (stPending || stSplitting) return;
+    stPending = window.setTimeout(() => {
+      stPending = 0;
+      stSplit(document);
+      stStart(document);
+      stUpdateAll();
+    }, 120);
+  }
+
+  stSplit(document);
+  stStart(document);
+  // internal scrollers scroll too, not only the window: capture catches both
+  document.addEventListener('scroll', stUpdateAll, { capture: true, passive: true });
+  window.addEventListener('resize', stUpdateAll);
+  // anything drawn after boot (notes, quiz, session lists) gets the same treatment
+  new MutationObserver(stQueue).observe(document.body, { childList: true, subtree: true });
 
   // =========================================================
   // 12. RECALL CHECK: real questions, one right answer each.

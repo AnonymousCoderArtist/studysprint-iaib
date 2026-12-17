@@ -955,3 +955,14 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 @media (prefers-reduced-motion: reduce) {
   .st-word { background: transparent; color: inherit; transition: none; }
 }
+
+/* Keyword chips: the words the video lands in a coloured chip, with an icon */
+.st-word.st-chip { padding: 0 5px; border-radius: 6px; }
+/* the light-card rule above is more specific, so the chip has to name it too */
+.st-word.st-chip.st-on,
+.card:not(.card-ai) .st-word.st-chip.st-on { background: #FDE634; color: #141415; }
+.st-chip-ico {
+  width: 10px; height: 10px; margin-right: 3px; fill: #141415;
+  vertical-align: -1px; opacity: 0; transition: opacity 0.2s ease;
+}
+.st-word.st-chip.st-on .st-chip-ico { opacity: 1; }
