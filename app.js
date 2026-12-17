@@ -1991,7 +1991,7 @@
       if (el.closest('[data-st-skip]')) return;
       // Question stems, options, the answer explanation and the score summary are
       // maths and answer text: never split them and never chip them.
-      if (el.closest('.quiz-card, .quiz-answer-card, .quiz-summary, .quiz-opt')) return;
+      if (el.closest('.quiz-card, .quiz-answer-card, .quiz-summary, .quiz-opt, .recall-card')) return;
       if (el.children.length) return;
       const text = el.textContent.replace(/\s+/g, ' ').trim();
       // Data rows ("2h 45m • 3 session(s) • Today") are not prose: leave them alone.
@@ -2374,6 +2374,17 @@
     }
   }
 
+  // A question card arrives on the stack the way the reference video's cards
+  // do: from below, once, and it lands flat.
+  function playQuizIn() {
+    if (!window.gsap || reducedMotion()) return;
+    const body = document.getElementById('recall-body');
+    if (!body) return;
+    const card = body.querySelector('.quiz-card, .quiz-summary, .quiz-none, .quiz-start-row');
+    if (!card) return;
+    gsap.from(card, { y: 18, opacity: 0, duration: 0.34, ease: 'power3.out', clearProps: 'transform,opacity' });
+  }
+
   function quizConfidence(score, total) {
     return 1 + (score / total) * 4;
   }
@@ -2485,16 +2496,22 @@
     notesView.addEventListener('click', (e) => {
       const rowBtn = e.target.closest('.note-row');
       if (rowBtn) {
-        activeNoteTopic = rowBtn.dataset.topic;
-        renderNotes();
+        const next = rowBtn.dataset.topic;
+        if (next === activeNoteTopic) return;
+        noteWipe(() => { activeNoteTopic = next; renderNotes(); });
         return;
       }
 
       if (e.target.closest('[data-quiz-start]') && activeNoteTopic) {
         const bank = QUIZ_BANK[activeNoteTopic] || [];
         if (bank.length) {
-          quiz = { topic: activeNoteTopic, idx: 0, score: 0, picked: null, revealed: false, done: false };
-          renderNotes();
+          const restarting = !!(quiz && quiz.done);
+          const start = () => {
+            quiz = { topic: activeNoteTopic, idx: 0, score: 0, picked: null, revealed: false, done: false };
+            renderNotes();
+          };
+          if (restarting) noteWipe(start);
+          else { start(); playQuizIn(); }
         }
         return;
       }
@@ -2519,6 +2536,7 @@
           quiz.picked = null;
           quiz.revealed = false;
           renderNotes();
+          playQuizIn();
         } else {
           quiz.done = true;
           recallStore[quiz.topic] = {
@@ -2611,10 +2629,11 @@
         const note = noteStore[t.topic];
         const hasNote = !!(note && note.body && note.body.trim());
         return `
-          <div class="subj-detail-row">
+          <button type="button" class="subj-detail-row is-jump" data-jump-topic="${esc(t.topic)}">
             <div><strong>${esc(t.topic)}</strong><small>${t.minutes}m • ${t.count} session${t.count === 1 ? '' : 's'}${hasNote ? ' • note' : ''}</small></div>
+            <span class="sd-jump">NOTES ›</span>
             <span class="sd-conf">${(t.confSum / t.count).toFixed(1)}</span>
-          </div>`;
+          </button>`;
       }).join('');
 
     // recent sessions
@@ -2664,36 +2683,67 @@
     return `polygon(${pts.join(',')}, ${w + pad}px ${h + pad}px, ${w + pad}px ${-pad}px)`;
   }
 
-  function playPaintAway(panel) {
-    const cover = document.getElementById('subj-paint');
-    if (!cover) return;
-    cover.hidden = false;
-    cover.style.filter = 'blur(6px)';
-    cover.style.clipPath = paintPolygon(cover, 0);
-
-    if (!window.gsap) {
-      cover.hidden = true;
-      cover.style.filter = '';
-      return;
-    }
-
-    paintState.p = 0;
-    gsap.killTweensOf(paintState);
-    gsap.to(paintState, {
-      p: 1,
-      duration: 0.72,
-      ease: 'power2.inOut',
-      onUpdate: () => { cover.style.clipPath = paintPolygon(cover, paintState.p); },
-      onComplete: () => {
-        cover.hidden = true;
-        cover.style.filter = '';
-        cover.style.clipPath = '';
+  // One wipe per cover. The paint lands on the surface, the new content is
+  // set underneath it, then the paint is wiped off to the left and the
+  // content is what the wipe uncovers. No GSAP or reduced motion: the swap
+  // just happens.
+  function makeWipe(cover) {
+    const state = { p: 0 };
+    return function wipe(setContent) {
+      if (!cover || !window.gsap || reducedMotion()) {
+        if (setContent) setContent();
+        if (cover) { cover.hidden = true; cover.style.filter = ''; cover.style.clipPath = ''; }
+        return;
       }
-    });
+      cover.hidden = false;
+      cover.style.filter = 'blur(6px)';
+      cover.style.clipPath = paintPolygon(cover, 0);
+      if (setContent) setContent();
+      state.p = 0;
+      gsap.killTweensOf(state);
+      gsap.to(state, {
+        p: 1,
+        duration: 0.72,
+        delay: 0.05,
+        ease: 'power2.inOut',
+        onUpdate: () => { cover.style.clipPath = paintPolygon(cover, state.p); },
+        onComplete: () => {
+          cover.hidden = true;
+          cover.style.filter = '';
+          cover.style.clipPath = '';
+        }
+      });
+    };
+  }
+
+  const subjWipe = makeWipe(document.getElementById('subj-paint'));
+  const noteWipe = makeWipe(document.getElementById('note-paint'));
+
+  function playPaintAway() {
+    subjWipe();
   }
 
   const subjBack = document.getElementById('subj-detail-back');
   if (subjBack) subjBack.addEventListener('click', closeSubjectDetail);
+
+  // Tapping a topic inside a subject wipes the subject sheet off, lands on
+  // Notes with that topic open, and the note pane is wiped open under the paint.
+  const subjTopicsEl = document.getElementById('subj-detail-topics');
+  if (subjTopicsEl) {
+    subjTopicsEl.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-jump-topic]');
+      if (!btn) return;
+      const topic = btn.dataset.jumpTopic;
+      closeSubjectDetail();
+      navigateTo('notes', {
+        after: () => {
+          activeNoteTopic = topic;
+          renderNotes();
+          noteWipe();
+        }
+      });
+    });
+  }
 
   // =========================================================
   // 14. BOOT + GSAP ENTRANCE

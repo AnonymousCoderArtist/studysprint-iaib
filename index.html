@@ -886,32 +886,38 @@
                 <p class="note-hint">Log a session with a topic to start taking notes.</p>
               </div>
 
-              <div id="note-detail-body">
-                <div>
+              <!-- Two cards, one hand: the topic note sits on top and the recall
+                   check is tucked underneath it, so the pane reads as a stack of
+                   cards instead of a flat panel. Switching topic or restarting the
+                   check wipes the paint off the whole deck. -->
+              <div id="note-detail-body" class="note-deck">
+                <section class="note-card">
                   <div class="timing-header">
                     <span class="utc-pill" id="note-subject">--</span>
                     <span class="utc-pill" id="note-minutes">0m logged</span>
                   </div>
                   <h2 class="display-title" id="note-title">--</h2>
-                </div>
 
-                <div class="note-editor">
-                  <span class="rev-stat-label">YOUR NOTES</span>
-                  <textarea id="note-body" placeholder="What do you remember about this topic?"></textarea>
-                  <div class="note-save-row">
-                    <span class="note-hint" id="note-save-hint">Saved on this device</span>
-                    <button class="pill-cta dark" type="button" id="note-save-btn">Save note</button>
+                  <div class="note-editor">
+                    <span class="rev-stat-label">YOUR NOTES</span>
+                    <textarea id="note-body" placeholder="What do you remember about this topic?"></textarea>
+                    <div class="note-save-row">
+                      <span class="note-hint" id="note-save-hint">Saved on this device</span>
+                      <button class="pill-cta dark" type="button" id="note-save-btn">Save note</button>
+                    </div>
                   </div>
-                </div>
+                </section>
 
-                <div class="recall-check">
+                <section class="recall-card">
                   <div class="recall-head">
                     <span class="rev-stat-label">RECALL CHECK</span>
                     <span class="recall-last" id="recall-last">not attempted</span>
                   </div>
                   <div id="recall-body"></div>
                   <p class="recall-note" id="recall-note">The score from this check sets the topic's confidence, so Priority Tiers and Weakest Subject stay true.</p>
-                </div>
+                </section>
+
+                <div class="paint-cover note-paint" id="note-paint" hidden aria-hidden="true"></div>
               </div>
             </article>
           </div>

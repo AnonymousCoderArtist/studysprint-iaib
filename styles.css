@@ -881,8 +881,8 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .quiz-card { background: rgba(255, 255, 255, 0.66); border-radius: 16px; padding: 11px 12px 12px; transition: box-shadow 0.3s ease; }
 .quiz-card.is-set { box-shadow: 0 8px 18px rgba(20, 20, 21, 0.1); }
 .quiz-answer-card {
-  position: relative; margin-top: -10px; background: #FFFFFF; border-radius: 14px;
-  padding: 11px 13px; box-shadow: 0 12px 22px rgba(20, 20, 21, 0.18);
+  position: relative; margin-top: -14px; background: #FFFFFF; border-radius: 14px;
+  padding: 12px 14px; box-shadow: 0 16px 30px rgba(20, 20, 21, 0.22);
 }
 .quiz-answer-tag { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 5px; }
 .quiz-answer-card p { font-size: 12px; line-height: 1.5; color: rgba(20, 20, 21, 0.8); margin: 0; }
@@ -1033,5 +1033,35 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .subject-detail .rev-stat-label { color: rgba(255, 255, 255, 0.5); }
 /* Note detail: stack the header and the editor with real gaps, so the topic
    title never crowds the YOUR NOTES label under it */
-#note-detail-body { display: flex; flex-direction: column; gap: 14px; }
+#note-detail-body { display: flex; flex-direction: column; gap: 0; }
 .note-detail-card .display-title { line-height: 1.04; margin: 0; }
+
+/* =========================================================
+   NOTES: the note and the recall check read as one hand of cards.
+   The note is the front card; the recall check is tucked under
+   it, inset on both sides, so the pane never looks like a flat
+   panel. The paint cover sits over both of them.
+   ========================================================= */
+.note-deck { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.note-card {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: 12px;
+  background: #FFFFFF; border-radius: 18px; padding: 14px 16px 16px;
+  box-shadow: 0 16px 28px rgba(20, 20, 21, 0.16);
+}
+.recall-card {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; gap: 9px; flex: 0 0 auto;
+  margin: -12px 10px 0; padding: 22px 14px 14px;
+  background: rgba(255, 255, 255, 0.66); border-radius: 16px;
+  box-shadow: 0 10px 20px rgba(20, 20, 21, 0.1);
+}
+.note-paint { border-radius: 18px; z-index: 5; }
+/* a topic inside a subject opens straight into Notes */
+.subj-detail-row.is-jump { cursor: pointer; border: 0; text-align: left; width: 100%; font-family: var(--font-sans); transition: background 0.16s ease, transform 0.16s ease; }
+.subj-detail-row.is-jump:hover { background: #34343A; transform: translateY(-1px); }
+.subj-detail-row.is-jump .sd-jump { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: rgba(255,255,255,0.45); }
+@media (max-width: 760px) {
+  .note-card { padding: 12px 13px 13px; border-radius: 16px; }
+  .recall-card { margin: -10px 7px 0; padding: 20px 12px 12px; border-radius: 14px; }
+}
