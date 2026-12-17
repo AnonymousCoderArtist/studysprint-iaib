@@ -1836,6 +1836,30 @@
     renderRecallBody(row);
   }
 
+  // Answer reveal: the answer and its working fall into place in a small
+  // stack, the way the reference video's cards settle (pinned, layered,
+  // each layer arriving a beat after the one above it).
+  function playAnswerReveal() {
+    if (!window.gsap || reducedMotion()) return;
+    const body = document.getElementById('recall-body');
+    if (!body) return;
+    const right = body.querySelector('.quiz-opt.is-right');
+    const why = body.querySelector('.quiz-why');
+    const next = body.querySelector('.quiz-next');
+    if (!why) return;
+
+    if (right) {
+      gsap.from(right, { y: -10, scale: 0.97, opacity: 0.4, duration: 0.34, ease: 'power3.out', clearProps: 'transform' });
+    }
+    gsap.from(why, {
+      y: 26, scale: 0.95, opacity: 0, duration: 0.46, delay: 0.06,
+      ease: 'power3.out', transformOrigin: '50% 0%', clearProps: 'transform'
+    });
+    if (next) {
+      gsap.from(next, { y: 16, opacity: 0, duration: 0.34, delay: 0.2, ease: 'power2.out', clearProps: 'transform' });
+    }
+  }
+
   function quizConfidence(score, total) {
     return 1 + (score / total) * 4;
   }
@@ -1968,6 +1992,7 @@
         quiz.revealed = true;
         if (picked === item.a) quiz.score++;
         renderNotes();
+        playAnswerReveal();
         return;
       }
 
