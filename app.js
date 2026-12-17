@@ -411,6 +411,7 @@
       : data.examDaysLeft >= 0 ? `${data.examDaysLeft}d to ${settings.examName || 'exam'}` : 'exam passed';
     document.getElementById('today-time-pill').textContent = `${formatDuration(data.todayMinutes)} today`;
     document.getElementById('today-count-pill').textContent = `${data.todayCount} session(s)`;
+
     document.getElementById('revise-today-list').innerHTML = data.reviseList.length === 0
       ? `<li>Log sessions to see revise list.</li>`
       : data.reviseList.map((s) => `<li><strong>${esc(s.name)}</strong> • ${s.daysSince >= 3 ? `${s.daysSince}d ago` : `${s.avgConfidence.toFixed(1)}/5 conf`}</li>`).join('');

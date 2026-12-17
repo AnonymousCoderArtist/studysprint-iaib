@@ -63,6 +63,18 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .asset-img[src]:not([src=""]) { display: block; }
 .asset-img[src]:not([src=""]) + .img-fallback-txt { display: none; }
 
+/* Hand-drawn panel illustrations: transparent PNGs, one per screen, tinted to the card they sit on */
+.panel-illo { display: block; flex: 0 1 auto; min-height: 0; width: 100%; object-fit: contain; object-position: center; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 1 1 0; max-height: 380px; }
+.recap-illo { flex: 0 0 auto; align-self: center; width: auto; height: 190px; margin: 10px 0 8px; }
+.map-card-top { display: flex; align-items: center; gap: 14px; }
+.map-card-top > div { flex: 1; min-width: 0; }
+.map-illo { flex: 0 0 auto; width: 34%; max-width: 178px; height: auto; }
+.tier-card-body { display: flex; align-items: center; gap: 14px; width: 100%; }
+.tier-card-body .cat-y-top { flex: 1; min-width: 0; padding-right: 44px; }
+.cat-card-yellow .arrow-circle { position: absolute; top: 16px; right: 16px; }
+.tier-illo { width: 40%; max-width: 186px; height: auto; flex-shrink: 0; align-self: center; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+
 /* Reused map art as a watermark so a split-sheet panel has weight without a fake illustration */
 .panel-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sheet-top-coral .panel-art rect { fill: url(#mapArtLight); }
@@ -265,6 +277,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .today-overlay-top { position: relative; z-index: 3; display: flex; justify-content: space-between; padding: 8px; gap: 6px; }
 .callout-delta { background: var(--white); color: var(--ink); font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
 .revise-overlay-card { position: relative; z-index: 3; margin: 0 8px 8px; background: rgba(24, 26, 28, 0.9); color: var(--white); border-radius: 12px; padding: 8px 10px; }
+
 .revise-title-mini { font-size: 9.5px; letter-spacing: 0.06em; color: var(--ice); display: block; margin-bottom: 4px; }
 .revise-mini-ul { list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; }
 .revise-mini-ul li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -557,6 +570,14 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .big-timer-clock { width: 215px; height: 215px; }
   .form-grid-2, .integrations-deck { grid-template-columns: 1fr; }
   .int-card { min-height: 130px; }
+
+  .tier-card-body { flex-direction: column; align-items: stretch; gap: 4px; }
+  .tier-illo { width: 132px; max-width: none; align-self: flex-end; margin-top: -4px; }
+  .cat-card-yellow .display-title { font-size: 32px; }
+  .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 0 0 auto; height: 168px; max-height: none; margin: 4px 0; }
+  .subj-view .panel-illo { height: 132px; }
+  .recap-illo { height: 130px; }
+  .map-illo { width: 38%; max-width: 140px; }
 
   /* Mobile Two-Tone Split Sheets */
   .split-sheet-shell { margin: 0 -12px; border-radius: 22px; }

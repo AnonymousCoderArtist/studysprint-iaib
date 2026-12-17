@@ -96,6 +96,7 @@ One layout, no separate app. The stylesheet switches at 1100px and again at 760p
 
 ## Tools used
 
+- **Instinct image generation** - the six hand-drawn panel illustrations in `assets/illustrations/` were generated with an AI image model, then cut out and tinted locally.
 - **Instinct** (AI assistant) - helped write, review and test the code and the design, and wrote this README.
 - **Google Fonts** - Plus Jakarta Sans, Barlow Condensed and JetBrains Mono, free fonts served from fonts.googleapis.com.
 - **Lucide** - open-source icon set, loaded from unpkg.
