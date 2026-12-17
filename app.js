@@ -260,7 +260,7 @@
       }
     }
     if (sessions.length > 0 && todayCount === 0) {
-      alerts.push({ type: 'warn', text: 'Nothing logged today — start a quick sprint.' });
+      alerts.push({ type: 'warn', text: 'Nothing logged today. Start a quick sprint.' });
     }
     if (weakestSubject) {
       alerts.push({
@@ -287,7 +287,7 @@
       paceClass = 'ahead';
     } else if (avgDailyMins < dailyGoalMins * 0.85) {
       const neededToday = Math.max(15, Math.round(dailyGoalMins - todayMinutes));
-      paceLabel = `You're slowing down — aim for ${formatDuration(neededToday)} more today`;
+      paceLabel = `You're slowing down. Aim for ${formatDuration(neededToday)} more today`;
       paceClass = 'behind';
     }
 
@@ -485,7 +485,7 @@
     document.getElementById('sv-total-hours').textContent = formatDuration(data.totalMinutes);
     document.getElementById('sv-avg-conf').textContent = data.totalAvgConf !== null ? `${data.totalAvgConf.toFixed(1)}/5` : '—';
     document.getElementById('subjects-detail-list').innerHTML = data.subjectList.length === 0
-      ? `<div class="card-empty-line">No subjects logged yet — add your first study session.</div>`
+      ? `<div class="card-empty-line">No subjects logged yet. Add your first study session.</div>`
       : data.subjectList.map((s) => `
           <div class="worker-row">
             <div class="w-info">
