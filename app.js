@@ -6,7 +6,7 @@
   };
 
   // =========================================================
-  // 1. DATE HELPERS & INITIAL SAMPLE DATA (RIYA'S JOURNEY)
+  // 1. DATE HELPERS & INITIAL SAMPLE DATA (LOKESH'S JOURNEY)
   // =========================================================
   const SESSIONS_KEY = 'studysprint_sessions_v1';
   const SETTINGS_KEY = 'studysprint_settings_v1';
@@ -52,7 +52,7 @@
 
   function createDefaultSettings() {
     return {
-      studentName: 'Riya',
+      studentName: 'Lokesh',
       weeklyGoalHours: 10,
       examName: 'Board Exams',
       examDate: addDaysStr(getTodayStr(), 42)
