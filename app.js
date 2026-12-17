@@ -1085,6 +1085,7 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
     stSplit(target);
     stReplay(target);
+    stQueueSettle();
   }
 
   // =========================================================
@@ -1996,6 +1997,9 @@
     scope.querySelectorAll('p, .ai-bubble, .note-body').forEach((el) => {
       if (el.dataset.stReady) return;
       if (el.closest('[data-st-skip]')) return;
+      // Question stems, options, the answer explanation and the score summary are
+      // maths and answer text: never split them and never chip them.
+      if (el.closest('.quiz-card, .quiz-answer-card, .quiz-summary, .quiz-opt')) return;
       if (el.children.length) return;
       const text = el.textContent.replace(/\s+/g, ' ').trim();
       // Data rows ("2h 45m • 3 session(s) • Today") are not prose: leave them alone.
@@ -2032,12 +2036,18 @@
   }
 
   function stPositional(block) {
-    const vh = window.innerHeight;
+    const de = document.scrollingElement || document.documentElement;
     const r = block.el.getBoundingClientRect();
-    const start = vh * 0.96;
-    const end = vh * 0.56 - Math.min(r.height * 0.5, vh * 0.1);
-    const p = (start - r.top) / Math.max(1, start - end);
-    stPaint(block, Math.max(0, Math.min(1, p)));
+    const isWin = block.scroller === de;
+    const sRect = isWin ? { top: 0, bottom: window.innerHeight } : block.scroller.getBoundingClientRect();
+    const vTop = Math.max(sRect.top, 0);
+    const vBot = Math.min(sRect.bottom, window.innerHeight);
+    // already scrolled past: stays revealed
+    if (r.bottom <= vTop) { stPaint(block, 1); return; }
+    // reveal exactly as much as the block has come into sight, so a block that is
+    // fully visible is always fully revealed and nothing is left half split
+    const seen = Math.min(r.bottom, vBot) - Math.max(r.top, vTop);
+    stPaint(block, Math.max(0, Math.min(1, seen / Math.max(1, r.height))));
   }
 
   let stRaf = 0;
@@ -2082,6 +2092,26 @@
     stBlocks.forEach((b) => { if (b.scroller) stPositional(b); });
   }
 
+  // When the scrolling stops, anything already on screen finishes at once, so a
+  // half split block is never left sitting there waiting for a scroll.
+  let stSettleTimer = 0;
+  function stSettle() {
+    stBlocks.forEach((b) => {
+      if (!b.scroller) return;
+      const r = b.el.getBoundingClientRect();
+      const de = document.scrollingElement || document.documentElement;
+      const isWin = b.scroller === de;
+      const sRect = isWin ? { top: 0, bottom: window.innerHeight } : b.scroller.getBoundingClientRect();
+      const vTop = Math.max(sRect.top, 0);
+      const vBot = Math.min(sRect.bottom, window.innerHeight);
+      if (r.bottom > vTop && r.top < vBot) stPaint(b, 1);
+    });
+  }
+  function stQueueSettle() {
+    window.clearTimeout(stSettleTimer);
+    stSettleTimer = window.setTimeout(stSettle, 600);
+  }
+
   let stPending = 0;
   function stQueue() {
     if (stPending || stSplitting) return;
@@ -2090,14 +2120,16 @@
       stSplit(document);
       stStart(document);
       stUpdateAll();
+      stQueueSettle();
     }, 120);
   }
 
   stSplit(document);
   stStart(document);
   // internal scrollers scroll too, not only the window: capture catches both
-  document.addEventListener('scroll', stUpdateAll, { capture: true, passive: true });
-  window.addEventListener('resize', stUpdateAll);
+  document.addEventListener('scroll', () => { stUpdateAll(); stQueueSettle(); }, { capture: true, passive: true });
+  window.addEventListener('resize', () => { stUpdateAll(); stQueueSettle(); });
+  stQueueSettle();
   // anything drawn after boot (notes, quiz, session lists) gets the same treatment
   new MutationObserver(stQueue).observe(document.body, { childList: true, subtree: true });
 
