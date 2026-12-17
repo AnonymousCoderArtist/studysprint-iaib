@@ -607,7 +607,7 @@
     points: 'Syllabus Map', timer: 'Focus Timing', tools: 'Backup & Tools'
   };
 
-  function navigateTo(view) {
+  function applyView(view) {
     const target = document.getElementById(`view-${view}`);
     if (!target) return;
     document.querySelectorAll('.dash-view').forEach((v) => v.classList.toggle('active', v.id === `view-${view}`));
@@ -623,7 +623,100 @@
     }
     refreshIcons();
     if (view === 'history') requestAnimationFrame(updateHistoryCue);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  // =========================================================
+  // 5b. PAGE TRANSITION: expanding pebble rings
+  // One circle grows from the bottom edge, the layers behind it follow with a
+  // gap so the stack reads as ripples, the view swaps under cover, then the
+  // whole stack collapses back into the bottom edge.
+  // =========================================================
+  const PEBBLE_COLORS = ['#141415', '#C4D0C8', '#F3EFE3', '#BBEBFB', '#F76A56'];
+  let pebbleEl = null;
+  let pebbleRings = [];
+  const pebbleState = { p: 0 };
+  let pebbleBusy = false;
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function buildPebble() {
+    if (pebbleEl) return;
+    pebbleEl = document.createElement('div');
+    pebbleEl.className = 'pebble-transition';
+    pebbleEl.setAttribute('aria-hidden', 'true');
+    PEBBLE_COLORS.forEach((color) => {
+      const ring = document.createElement('span');
+      ring.className = 'pebble-ring';
+      ring.style.background = color;
+      pebbleEl.appendChild(ring);
+      pebbleRings.push(ring);
+    });
+    document.body.appendChild(pebbleEl);
+  }
+
+  function pebbleMetrics() {
+    const frame = document.querySelector('.app-frame');
+    const r = frame ? frame.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+    const left = Math.max(0, r.left);
+    const top = Math.max(0, r.top);
+    const right = Math.min(window.innerWidth, r.right);
+    const bottom = Math.min(window.innerHeight, r.bottom);
+    const width = Math.max(1, right - left);
+    const height = Math.max(1, bottom - top);
+    const spacing = Math.max(width * 0.06875, 48);
+    const fullCover = Math.hypot(width / 2, height) + 2;
+    const outerMax = fullCover + (pebbleRings.length - 1) * spacing;
+    return { left, top, width, height, spacing, fullCover, outerMax };
+  }
+
+  function paintPebble(p) {
+    const { outerMax, spacing } = pebbleMetrics();
+    pebbleRings.forEach((ring, i) => {
+      const scale = Math.max(0, p - (i * spacing) / outerMax);
+      ring.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    });
+  }
+
+  function playPebble(mid) {
+    buildPebble();
+    const m = pebbleMetrics();
+    pebbleEl.style.left = `${m.left}px`;
+    pebbleEl.style.top = `${m.top}px`;
+    pebbleEl.style.width = `${m.width}px`;
+    pebbleEl.style.height = `${m.height}px`;
+    pebbleRings.forEach((ring) => {
+      ring.style.width = `${m.outerMax * 2}px`;
+      ring.style.height = `${m.outerMax * 2}px`;
+    });
+    pebbleBusy = true;
+    pebbleState.p = 0;
+    paintPebble(0);
+    pebbleEl.classList.add('is-on');
+    gsap.timeline()
+      .to(pebbleState, {
+        p: 1, duration: 0.45, ease: 'power2.in',
+        onUpdate: () => paintPebble(pebbleState.p)
+      })
+      .add(() => { mid(); })
+      .to(pebbleState, {
+        p: 0, duration: 0.55, ease: 'power2.out',
+        onUpdate: () => paintPebble(pebbleState.p)
+      })
+      .add(() => {
+        pebbleEl.classList.remove('is-on');
+        pebbleBusy = false;
+      });
+  }
+
+  function navigateTo(view) {
+    if (!document.getElementById(`view-${view}`)) return;
+    const current = document.querySelector('.dash-view.active');
+    const same = current && current.id === `view-${view}`;
+    if (same || pebbleBusy || reducedMotion() || !window.gsap) {
+      applyView(view);
+      return;
+    }
+    playPebble(() => applyView(view));
   }
 
   document.querySelectorAll('[data-nav]').forEach((b) => {
