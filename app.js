@@ -412,6 +412,25 @@
     document.getElementById('today-time-pill').textContent = `${formatDuration(data.todayMinutes)} today`;
     document.getElementById('today-count-pill').textContent = `${data.todayCount} session(s)`;
 
+    // Today card: today's minutes against the daily slice of the weekly goal, then today's own list
+    const todayTarget = data.goalMinutes > 0 ? Math.round(data.goalMinutes / 7) : 90;
+    const todayPct = todayTarget > 0 ? Math.min(100, Math.round((data.todayMinutes / todayTarget) * 100)) : 0;
+    document.getElementById('today-plan-val').textContent = `${formatDuration(data.todayMinutes)} of ${formatDuration(todayTarget)}`;
+    const planFill = document.getElementById('today-plan-fill');
+    planFill.style.width = `${todayPct}%`;
+    planFill.classList.toggle('done', todayPct >= 100);
+    document.getElementById('today-plan-note').textContent = data.todayCount === 0
+      ? 'Nothing logged yet today'
+      : todayPct >= 100
+        ? `Plan done, ${formatDuration(data.todayMinutes - todayTarget)} past target`
+        : `${todayPct}% of today's plan, ${formatDuration(todayTarget - data.todayMinutes)} to go`;
+
+    const todaySessions = sessions
+      .filter((r) => r.date === getTodayStr())
+      .sort((a, b) => (String(a.savedAt) < String(b.savedAt) ? 1 : -1));
+    document.getElementById('today-session-list').innerHTML = todaySessions.length === 0
+      ? `<li class="empty">Log a session to fill today's list.</li>`
+      : todaySessions.map((r) => `<li><span class="ts-subj">${esc(r.subject)}</span><span class="ts-topic">${esc(r.topic || 'no topic')}</span><span class="ts-mins">${r.minutes}m</span></li>`).join('');
     document.getElementById('revise-today-list').innerHTML = data.reviseList.length === 0
       ? `<li>Log sessions to see revise list.</li>`
       : data.reviseList.map((s) => `<li><strong>${esc(s.name)}</strong> • ${s.daysSince >= 3 ? `${s.daysSince}d ago` : `${s.avgConfidence.toFixed(1)}/5 conf`}</li>`).join('');

@@ -12,7 +12,7 @@ No account, no login, no server, no database. Every session you enter stays in y
 
 The app is one page with nine views, reached from the sidebar on a laptop or the bottom bar on a phone.
 
-- **Dashboard.** Study hours in the last 7 days against your goal, with a progress bar and a day-by-day bar chart. Smart alerts and coach. Subject split with a weekly wave chart. Today and revise-today card with the exam countdown. Focus timing clock. Study assistant chat.
+- **Dashboard.** Study hours in the last 7 days against your goal, with a progress bar and a day-by-day bar chart. Smart alerts and coach. Subject split with a weekly wave chart. Today card with today's minutes against the daily plan, today's own session list, and the revise-today list. Focus timing clock. Study assistant chat.
 - **Daily Pace.** The 7-day chart with a daily target line, a pace banner that says whether you are ahead or slowing down, and a weekly recap table.
 - **Add Session.** The entry form. The same screen becomes Edit Session when you edit an existing entry.
 - **History.** Every saved session, newest first, with search, subject filter and a from/to date range. Each row has Edit and Delete.

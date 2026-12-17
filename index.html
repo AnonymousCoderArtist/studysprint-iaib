@@ -282,21 +282,22 @@
                 </button>
               </div>
 
-              <div class="pts-map-box">
-                <svg class="map-svg" viewBox="0 0 280 185" preserveAspectRatio="xMidYMid slice">
-                  <rect width="280" height="185" fill="#B6E5F4"/>
-                  <path d="M0 0 H125 L105 42 L78 58 L54 118 L34 148 L0 165 Z" fill="#89C9DE"/>
-                  <path d="M175 0 H280 V44 L245 48 L220 26 L192 22 Z" fill="#89C9DE"/>
-                  <g stroke="#4E8FA5" stroke-width="0.65" opacity="0.55">
-                    <path d="M108 18 L268 38 M96 36 L266 60 M84 56 L268 86 M72 78 L268 112 M60 100 L264 138 M46 125 L260 164"/>
-                    <path d="M126 12 L74 176 M148 16 L100 180 M170 20 L128 182 M194 24 L158 184 M218 28 L188 184"/>
-                  </g>
-                </svg>
-
+              <div class="pts-map-box today-box">
                 <div class="today-overlay-top">
                   <span class="callout-delta" id="today-time-pill">0m today</span>
                   <span class="callout-delta" id="today-count-pill">0 sessions</span>
                 </div>
+
+                <div class="today-plan">
+                  <div class="today-plan-head">
+                    <span class="today-plan-label">TODAY VS DAILY PLAN</span>
+                    <strong class="today-plan-val" id="today-plan-val">0m of 1h 26m</strong>
+                  </div>
+                  <div class="today-plan-track"><span class="today-plan-fill" id="today-plan-fill"></span></div>
+                  <span class="today-plan-note" id="today-plan-note">Nothing logged yet today</span>
+                </div>
+
+                <ul class="today-session-list" id="today-session-list" aria-label="Today's sessions"></ul>
 
                 <div class="revise-overlay-card">
                   <strong class="revise-title-mini">REVISE TODAY</strong>
