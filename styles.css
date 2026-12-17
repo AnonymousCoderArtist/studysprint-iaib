@@ -63,6 +63,13 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .asset-img[src]:not([src=""]) { display: block; }
 .asset-img[src]:not([src=""]) + .img-fallback-txt { display: none; }
 
+/* Sub-screen header pills + sheet-top pills read the same on every screen */
+.subview-pill { background: rgba(255, 255, 255, 0.14); color: #E7E7EC; font-family: var(--font-sans); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 5px 11px; border-radius: 999px; display: inline-flex; align-items: center; white-space: nowrap; }
+.sheet-top-sage .timing-pill, .sheet-top-sage .utc-pill, .sheet-top-coral .timing-pill, .sheet-top-coral .utc-pill { background: rgba(255, 255, 255, 0.45); color: var(--ink); font-size: 9.3px; font-weight: 700; letter-spacing: 0.02em; height: 18px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.sheet-top-sage .timing-footer, .sheet-top-coral .timing-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mobile-subheader { display: none; }
+.mobile-only-pill { display: none; }
+
 /* Hand-drawn panel illustrations: transparent PNGs, one per screen, tinted to the card they sit on */
 .panel-illo { display: block; flex: 0 1 auto; min-height: 0; width: 100%; object-fit: contain; object-position: center; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 1 1 0; max-height: 380px; }
@@ -563,6 +570,9 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 
   /* Mobile Header */
   .mobile-topbar { display: flex; flex-direction: column; gap: 10px; }
+  .mobile-subheader { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 2px; }
+  #view-operations .card-points .pts-header h1 { display: none; }
+  #view-operations .card-points .pts-header { justify-content: flex-start; }
   .m-top-row { display: flex; justify-content: space-between; align-items: center; }
   .m-greet { display: flex; align-items: center; gap: 10px; color: var(--white); font-size: 14px; font-weight: 600; }
   .m-av { width: 34px; height: 34px; background: var(--coral); color: var(--ink); border-color: rgba(255,255,255,0.4); }
@@ -592,7 +602,8 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 0 0 auto; height: 168px; max-height: none; margin: 4px 0; }
   .subj-view .panel-illo { height: 132px; }
   .recap-illo { height: 130px; }
-  .map-illo { width: 38%; max-width: 140px; }
+  .map-illo { width: 34%; max-width: 124px; }
+  .mobile-only-pill { display: inline-flex; }
 
   /* Mobile Two-Tone Split Sheets */
   .split-sheet-shell { margin: 0 -12px; border-radius: 22px; }

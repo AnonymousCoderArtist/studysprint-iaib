@@ -448,6 +448,7 @@
     paceEl.textContent = data.paceLabel;
     paceEl.className = `pace-status-badge ${data.paceClass}`;
     document.getElementById('ops-goal-pill').textContent = `${settings.weeklyGoalHours}h target`;
+    document.getElementById('ops-goal-pill-m').textContent = `${settings.weeklyGoalHours}h target`;
     document.getElementById('ops-streak-pill').textContent = `${data.streak}d streak`;
     document.getElementById('ops-bars-row').innerHTML = data.last7Days.map((d) => {
       const h = d.minutes > 0 ? Math.max(12, Math.round((d.minutes / peakVal) * 100)) : 4;
