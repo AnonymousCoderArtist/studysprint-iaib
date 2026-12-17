@@ -465,6 +465,8 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 @media (min-width: 1101px) {
   /* cards carry the full height of the view instead of floating in dead space */
   .tier-view-grid { align-content: stretch; align-items: stretch; }
+  .tier-view-grid .tier-card-body { align-items: flex-end; }
+  .tier-view-grid .tier-illo { width: auto; height: 76%; max-height: 460px; align-self: center; margin-left: auto; }
   .tier-view-grid .cat-stack { flex: 1; min-height: 0; }
   .tier-view-grid .cat-card-yellow { flex: 1; min-height: 240px; }
   .tier-view-grid .tier-subjects-list { flex: 1; max-height: none; }
