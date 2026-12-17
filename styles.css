@@ -1196,3 +1196,58 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   background: var(--ink); color: #FFFFFF;
 }
 .quiz-reveal-btn:hover { transform: translateY(-1px); }
+
+/* =========================================================
+   FOCUS: LockedIn's loop inside StudySprint
+   ========================================================= */
+.focus-shell { min-height: 0; max-height: 100%; overflow: hidden; }
+#view-focus.dash-view { height: 100%; min-height: 0; }
+.focus-panel { overflow-y: auto; min-height: 0; }
+.focus-guard-pill { border: 0; cursor: pointer; font-family: var(--font-sans); }
+.focus-guard-pill[aria-pressed="false"] { background: rgba(20, 20, 21, 0.12); color: var(--ink); }
+.focus-ring-wrap { position: relative; flex: 1; display: grid; place-items: center; width: 100%; min-height: 0; padding: 8px 0; }
+.focus-ring { width: min(240px, 52vh); height: auto; }
+.focus-ring-text { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; }
+.focus-state { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: rgba(20, 20, 21, 0.5); }
+.focus-lock {
+  display: flex; flex-direction: column; gap: 5px; align-items: flex-start; flex: 0 0 auto;
+  background: rgba(244, 95, 76, 0.16); border: 1px solid rgba(244, 95, 76, 0.5);
+  border-radius: 16px; padding: 13px 14px 16px; margin-bottom: 10px;
+}
+.focus-lock[hidden] { display: none; }
+.focus-lock-title { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: #F45F4C; }
+.focus-lock-time { font-family: var(--font-display); font-size: 22px; line-height: 1; }
+.focus-lock-sub { font-size: 12px; line-height: 1.4; color: rgba(20, 20, 21, 0.62); white-space: normal; display: block; }
+.focus-actions { display: flex; gap: 8px; margin-top: 10px; }
+.focus-actions .pill-cta[hidden] { display: none; }
+.focus-checks { display: flex; flex-direction: column; gap: 8px; }
+.focus-check {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px; padding: 10px 12px; color: inherit; font-family: var(--font-sans);
+}
+.focus-check.is-done { background: rgba(187, 235, 251, 0.18); border-color: rgba(187, 235, 251, 0.55); }
+.focus-box {
+  width: 20px; height: 20px; flex: 0 0 auto; border-radius: 7px; display: grid; place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.45); font-size: 12px; font-weight: 800;
+}
+.focus-check.is-done .focus-box { background: #BBEBFB; border-color: #BBEBFB; color: #141415; }
+.focus-check-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.focus-check-text b { font-size: 13px; font-weight: 700; }
+.focus-check-text small { font-size: 11px; color: rgba(255, 255, 255, 0.6); }
+.focus-check-xp { margin-left: auto; font-size: 11px; font-weight: 700; color: #BBEBFB; }
+.focus-stats { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 10px; align-items: stretch; flex: 0 0 auto; }
+.focus-stat {
+  flex: 1; display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+  background: rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 10px 12px;
+}
+.focus-stat b { font-family: var(--font-display); font-size: 24px; line-height: 1; }
+.focus-stat small { font-size: 10.5px; color: rgba(255, 255, 255, 0.6); }
+@media (max-width: 760px) {
+  .focus-ring { width: min(150px, 24vh); }
+  #view-focus.dash-view { height: 100%; }
+  .focus-panel { --sheet-pad: 16px; }
+  .focus-stat b { font-size: 20px; }
+  .focus-stats { gap: 8px; }
+  .focus-check-text b { font-size: 12.5px; }
+}

@@ -72,6 +72,9 @@
           <button class="nav-icon" data-nav="points" title="Syllabus Map" aria-label="Syllabus Map">
             <i data-lucide="map"></i>
           </button>
+          <button class="nav-icon" data-nav="focus" title="Focus" aria-label="Focus">
+            <i data-lucide="shield-check"></i>
+          </button>
           <button class="nav-icon" data-nav="timer" title="Focus Timer" aria-label="Focus Timer">
             <i data-lucide="clock"></i>
           </button>
@@ -734,6 +737,73 @@
         <!-- =====================================================
              8. FOCUS TIMER (MUCH BIGGER CLOCK + FULL-HEIGHT SHEET)
              ===================================================== -->
+        <!-- =====================================================
+             8b. FOCUS (LockedIn mechanics inside StudySprint)
+             ===================================================== -->
+        <section id="view-focus" class="dash-view" aria-labelledby="focus-heading">
+          <div class="split-sheet-shell full-h-sheet focus-shell">
+            <div class="sheet-top-sage" style="align-items:center;">
+              <div class="sheet-top-bar" style="width:100%;">
+                <div class="sub-title-left">
+                  <button class="arrow-circle soft-dark sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+                  <h1 id="focus-heading" class="display-title">FOCUS</h1>
+                </div>
+                <button type="button" class="utc-pill focus-guard-pill" id="focus-guard-pill" aria-pressed="true">GUARD ON</button>
+              </div>
+
+              <div class="focus-ring-wrap">
+                <svg class="focus-ring" viewBox="0 0 154 154" role="img" aria-label="Focus countdown">
+                  <circle cx="72" cy="72" r="58" fill="#FBFBF9"/>
+                  <circle cx="72" cy="72" r="58" fill="none" stroke="#DEE5E0" stroke-width="9"/>
+                  <circle id="focus-arc" cx="72" cy="72" r="58" fill="none" stroke="#F45F4C" stroke-width="9"
+                          stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="364.4" transform="rotate(-90 72 72)"/>
+                </svg>
+                <div class="focus-ring-text">
+                  <span class="live-clock big-readout" id="focus-readout">25:00</span>
+                  <span class="focus-state" id="focus-state">READY</span>
+                </div>
+              </div>
+
+              <div class="timing-footer" style="width:100%;">
+                <div class="timer-presets" id="focus-presets">
+                  <button type="button" class="preset-btn" data-mins="15">15m</button>
+                  <button type="button" class="preset-btn active" data-mins="25">25m</button>
+                  <button type="button" class="preset-btn" data-mins="45">45m</button>
+                  <button type="button" class="preset-btn" data-mins="60">60m</button>
+                </div>
+                <button type="button" class="pill-cta dark" id="focus-start">Start focus</button>
+              </div>
+            </div>
+
+            <div class="sheet-bottom-dark timer-panel focus-panel" style="--sheet-pad:24px;">
+              <div class="panel-section">
+                <h2 class="display-title-sm light panel-heading">PHONE STAYS DOWN</h2>
+                <div class="focus-lock" id="focus-lock" hidden>
+                  <span class="focus-lock-title">LOCKED</span>
+                  <span class="focus-lock-time" id="focus-lock-time">25:00 to go</span>
+                  <span class="focus-lock-sub" id="focus-lock-sub">This screen stays on the session until it ends.</span>
+                </div>
+                <p class="empty-inline-note" id="focus-guard-note">Guard on. While a session runs this screen holds the lock, and the clock keeps counting if you switch tabs.</p>
+                <div class="focus-actions">
+                  <button type="button" class="pill-cta ice" id="focus-pause" hidden>Pause</button>
+                  <button type="button" class="pill-cta dark" id="focus-end" hidden>End session</button>
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <h2 class="display-title-sm light panel-heading">TODAY'S CHECK-OFFS</h2>
+                <div class="focus-checks" id="focus-checks"></div>
+              </div>
+
+              <div class="panel-section focus-stats">
+                <div class="focus-stat"><b id="focus-streak">0</b><small>day streak</small></div>
+                <div class="focus-stat"><b id="focus-xp">0</b><small>XP · level <span id="focus-level">1</span></small></div>
+                <div class="focus-stat"><b id="focus-done">0/0</b><small>ticked today</small></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="view-timer" class="dash-view" aria-labelledby="timer-heading">
           <div class="split-sheet-shell full-h-sheet">
             <div class="sheet-top-sage" style="align-items:center;">

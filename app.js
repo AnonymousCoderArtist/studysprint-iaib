@@ -55,7 +55,8 @@
       studentName: 'Lokesh',
       weeklyGoalHours: 10,
       examName: 'Board Exams',
-      examDate: addDaysStr(getTodayStr(), 42)
+      examDate: addDaysStr(getTodayStr(), 42),
+      focusGuard: true
     };
   }
 
@@ -124,7 +125,8 @@
         studentName: typeof p.studentName === 'string' ? p.studentName.slice(0, 40) : '',
         weeklyGoalHours: Number.isFinite(Number(p.weeklyGoalHours)) && Number(p.weeklyGoalHours) > 0 ? Number(p.weeklyGoalHours) : 10,
         examName: typeof p.examName === 'string' ? p.examName.slice(0, 50) : '',
-        examDate: typeof p.examDate === 'string' && isRealDateString(p.examDate) ? p.examDate : ''
+        examDate: typeof p.examDate === 'string' && isRealDateString(p.examDate) ? p.examDate : '',
+        focusGuard: p.focusGuard !== false
       };
     } catch {
       return createDefaultSettings();
@@ -1053,7 +1055,7 @@
   const VIEW_TITLES = {
     dashboard: 'Dashboard', operations: 'Daily Pace', add: 'Add Session',
     history: 'History', subjects: 'Subjects', categories: 'Priority Tiers',
-    points: 'Syllabus Map', timer: 'Focus Timing', tools: 'Backup & Tools',
+    points: 'Syllabus Map', timer: 'Focus Timing', tools: 'Backup & Tools', focus: 'Focus',
     notes: 'Notes & Recall'
   };
 
@@ -1078,6 +1080,7 @@
     // The deck's stage is sized to the pane, which only has a height once the
     // view is on screen.
     if (view === 'notes') requestAnimationFrame(() => { sizeShortStage(); syncShortDeck(); });
+    if (view === 'focus') requestAnimationFrame(() => { renderFocus(); mirrorFocusClock(); });
     if (view !== 'subjects') closeSubjectDetail();
     if (opts && typeof opts.after === 'function') requestAnimationFrame(opts.after);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -1772,6 +1775,183 @@
     document.getElementById('timer-reset-btn').click();
     handOffTimer(mins);
   });
+
+  // =========================================================
+  // 6b. FOCUS: the LockedIn loop inside StudySprint
+  //     There is one timer in this app, not two. This section drives
+  //     the same countdown the Focus Timing screen owns: the clock
+  //     state lives here in timerTotalMs/timerRemainingMs/timerRunning,
+  //     the Focus screen mirrors it, and its buttons press the same
+  //     controls. XP, the streak and the check-offs are all read off
+  //     the sessions the rest of the app already stores.
+  // =========================================================
+  const FOCUS_SESSION_KEY = 'ss-focus-session-v1';
+  const FOCUS_XP_TICK = 10;      // one check-off
+  const FOCUS_XP_DAY = 40;       // a day with everything ticked
+  const FOCUS_LEVEL_XP = 150;    // next level
+
+  function focusDateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function focusStats() {
+    const byDay = {};
+    sessions.forEach((s) => {
+      const k = s.date;
+      if (!byDay[k]) byDay[k] = { total: 0, done: 0 };
+      byDay[k].total += 1;
+      if (s.focusDone) byDay[k].done += 1;
+    });
+    let xp = 0;
+    Object.values(byDay).forEach((d) => {
+      xp += d.done * FOCUS_XP_TICK;
+      if (d.total > 0 && d.done === d.total) xp += FOCUS_XP_DAY;
+    });
+    // The streak follows the days he actually studies: consecutive days with
+    // at least one logged session, counted back from today (from yesterday if
+    // nothing is logged yet today).
+    const today = getTodayStr();
+    let streak = 0;
+    const cursor = new Date(`${today}T00:00:00`);
+    if (!byDay[today]) cursor.setDate(cursor.getDate() - 1);
+    for (let i = 0; i < 400; i++) {
+      if (!byDay[focusDateKey(cursor)]) break;
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    const t = byDay[today] || { total: 0, done: 0 };
+    return { xp, level: Math.floor(xp / FOCUS_LEVEL_XP) + 1, streak, today: t };
+  }
+
+  function renderFocus() {
+    const list = document.getElementById('focus-checks');
+    if (!list) return;
+    // On phone the bottom tab bar floats over the pane, so the sheet keeps
+    // enough room under its last row to clear it.
+    const panel = document.querySelector('.focus-panel');
+    const nav = document.querySelector('.mobile-bottom-nav');
+    if (panel && window.innerWidth <= 760 && nav) {
+      panel.style.paddingBottom = `${nav.offsetHeight + 26}px`;
+    } else if (panel) {
+      panel.style.paddingBottom = '';
+    }
+    const today = getTodayStr();
+    const rows = sessions.filter((s) => s.date === today);
+    list.innerHTML = rows.length
+      ? rows.map((s) => `
+        <button type="button" class="focus-check${s.focusDone ? ' is-done' : ''}" data-focus-tick="${esc(s.id)}" aria-pressed="${s.focusDone ? 'true' : 'false'}">
+          <span class="focus-box">${s.focusDone ? '\u2713' : ''}</span>
+          <span class="focus-check-text"><b>${esc(s.subject)}</b><small>${esc(s.topic || 'No topic')} \u00b7 ${Number(s.minutes) || 0}m</small></span>
+          <span class="focus-check-xp">+${FOCUS_XP_TICK}</span>
+        </button>`).join('')
+      : '<p class="empty-inline-note">Nothing logged today yet. Add a session and it turns up here to tick off.</p>';
+    const st = focusStats();
+    document.getElementById('focus-streak').textContent = String(st.streak);
+    document.getElementById('focus-xp').textContent = String(st.xp);
+    document.getElementById('focus-level').textContent = String(st.level);
+    document.getElementById('focus-done').textContent = `${st.today.done}/${st.today.total}`;
+  }
+
+  function mirrorFocusClock() {
+    const read = document.getElementById('focus-readout');
+    if (!read) return;
+    const totalSecs = Math.ceil(timerRemainingMs / 1000);
+    const clock = `${String(Math.floor(totalSecs / 60)).padStart(2, '0')}:${String(totalSecs % 60).padStart(2, '0')}`;
+    read.textContent = clock;
+    const frac = timerTotalMs > 0 ? timerRemainingMs / timerTotalMs : 0;
+    const arc = document.getElementById('focus-arc');
+    if (arc) arc.setAttribute('stroke-dashoffset', (364.4 * frac).toFixed(2));
+    const partial = timerRemainingMs < timerTotalMs;
+    document.getElementById('focus-state').textContent = timerRunning ? 'RUNNING' : (partial ? 'PAUSED' : 'READY');
+    const guardOn = settings.focusGuard !== false;
+    const locked = timerRunning && guardOn;
+    const lock = document.getElementById('focus-lock');
+    lock.hidden = !locked;
+    document.getElementById('focus-lock-time').textContent = `${clock} to go`;
+    document.getElementById('focus-guard-note').hidden = locked;
+    document.getElementById('focus-guard-pill').textContent = guardOn ? 'GUARD ON' : 'GUARD OFF';
+    document.getElementById('focus-guard-pill').setAttribute('aria-pressed', guardOn ? 'true' : 'false');
+    const start = document.getElementById('focus-start');
+    start.hidden = timerRunning;
+    start.textContent = partial ? 'Resume focus' : 'Start focus';
+    document.getElementById('focus-pause').hidden = !timerRunning;
+    document.getElementById('focus-end').hidden = !(timerRunning || partial);
+    document.querySelectorAll('#focus-presets .preset-btn').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.mins) * 60000 === timerTotalMs);
+    });
+    focusPersistState();
+  }
+
+  // A running session survives a reload: the end time is kept and the same
+  // countdown picks it back up, so closing the tab does not end the lock.
+  let focusSavedSig = '';
+  function focusPersistState() {
+    const sig = timerRunning ? `run:${timerEndTime}:${timerTotalMs}` : 'idle';
+    if (sig === focusSavedSig) return;
+    focusSavedSig = sig;
+    try {
+      if (timerRunning) localStorage.setItem(FOCUS_SESSION_KEY, JSON.stringify({ endTime: timerEndTime, totalMs: timerTotalMs }));
+      else localStorage.removeItem(FOCUS_SESSION_KEY);
+    } catch {
+      /* storage blocked: the session just does not survive a reload */
+    }
+  }
+
+  document.getElementById('focus-checks').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-focus-tick]');
+    if (!btn) return;
+    const s = sessions.find((x) => String(x.id) === btn.dataset.focusTick);
+    if (!s) return;
+    s.focusDone = !s.focusDone;
+    saveSessions();
+    renderFocus();
+  });
+  document.getElementById('focus-start').addEventListener('click', () => {
+    document.getElementById('timer-start-btn').click();
+    mirrorFocusClock();
+  });
+  document.getElementById('focus-pause').addEventListener('click', () => {
+    document.getElementById('timer-pause-btn').click();
+    mirrorFocusClock();
+  });
+  document.getElementById('focus-end').addEventListener('click', () => {
+    document.getElementById('timer-finish-btn').click();
+  });
+  document.getElementById('focus-presets').addEventListener('click', (e) => {
+    const b = e.target.closest('.preset-btn');
+    if (b) setTimerMinutes(Number(b.dataset.mins));
+  });
+  document.getElementById('focus-guard-pill').addEventListener('click', () => {
+    settings.focusGuard = settings.focusGuard === false;
+    saveSettings();
+    mirrorFocusClock();
+  });
+
+  (function restoreFocusSession() {
+    try {
+      const raw = localStorage.getItem(FOCUS_SESSION_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (!p || !Number.isFinite(p.endTime) || p.endTime <= Date.now()) {
+        localStorage.removeItem(FOCUS_SESSION_KEY);
+        return;
+      }
+      timerTotalMs = Math.max(60000, Number(p.totalMs) || 25 * 60000);
+      timerRemainingMs = Math.max(0, p.endTime - Date.now());
+      timerRunning = true;
+      timerEndTime = p.endTime;
+      focusSavedSig = `run:${timerEndTime}:${timerTotalMs}`;
+      document.getElementById('timer-start-btn').hidden = true;
+      document.getElementById('timer-pause-btn').hidden = false;
+      document.getElementById('timer-finish-btn').hidden = false;
+      document.getElementById('timer-state-pill').textContent = 'RUNNING';
+      clearInterval(timerInterval);
+      timerInterval = setInterval(tickTimer, 250);
+      updateTimerUI();
+    } catch {
+      /* nothing stored or unreadable: start clean */
+    }
+  })();
 
   // =========================================================
   // 10. RULE-BASED STUDY ASSISTANT
