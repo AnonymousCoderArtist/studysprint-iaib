@@ -1561,6 +1561,51 @@
   });
 
   // =========================================================
+  // 11b. SCROLL TEXT: paragraph grey pills se asli shabdon mein khulta hai
+  // =========================================================
+  const scrollTextItems = [];
+
+  function initScrollText() {
+    const nodes = document.querySelectorAll('p, .ai-bubble');
+    nodes.forEach((el) => {
+      if (el.dataset.stReady) return;
+      if (el.children.length) return;
+      const text = el.textContent.trim();
+      if (!text || text.split(/\s+/).length < 6) return;
+      el.dataset.stReady = '1';
+      el.innerHTML = text.split(/\s+/)
+        .map((w) => `<span class="st-word">${esc(w)}</span>`)
+        .join(' ');
+      scrollTextItems.push({ el, words: [...el.querySelectorAll('.st-word')] });
+    });
+  }
+
+  let stTicking = false;
+  function updateScrollText() {
+    stTicking = false;
+    const vh = window.innerHeight;
+    scrollTextItems.forEach(({ el, words }) => {
+      const r = el.getBoundingClientRect();
+      const start = vh * 0.92;
+      const end = vh * 0.42;
+      let p = (start - r.top) / (start - end);
+      p = Math.max(0, Math.min(1, p));
+      const n = Math.round(p * words.length);
+      words.forEach((w, i) => w.classList.toggle('st-on', i < n));
+    });
+  }
+  function queueScrollText() {
+    if (stTicking) return;
+    stTicking = true;
+    requestAnimationFrame(updateScrollText);
+  }
+
+  initScrollText();
+  updateScrollText();
+  window.addEventListener('scroll', queueScrollText, { passive: true });
+  window.addEventListener('resize', queueScrollText);
+
+  // =========================================================
   // 12. BOOT + GSAP ENTRANCE
   // =========================================================
   resetSessionForm();
