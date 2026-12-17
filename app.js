@@ -2374,15 +2374,27 @@
     const tail = document.querySelector('.note-tail');
     if (!stage || !pane || !pin) return;
 
-    // The stage fills the pane, so while the deck is pinned the pane reads as
-    // the deck instead of leaving a block of empty card underneath it.
-    // Leave the pane's own padding clear so the deck's head and hint are not
-    // clipped, and on phone keep the whole card above the bottom tab bar.
+    // The stage is sized to what the deck actually holds (head + card + hint),
+    // then stuck in the middle of the pane on desktop: the whole card is on
+    // screen before the deck pins, and while it is pinned it sits centred with
+    // the same air above and below instead of one big empty block.
     const phone = window.innerWidth <= 760;
     const nav = document.querySelector('.mobile-bottom-nav');
     const navH = phone && nav ? nav.offsetHeight + 26 : 0;
-    const h = pane.clientHeight - 44 - navH;
-    if (h > 140) stage.style.height = `${h}px`;
+    const head = stage.querySelector('.sn-stage-head');
+    const card = stage.querySelector('.sn-card');
+    const headH = head ? head.offsetHeight : 16;
+    const cardH = card ? card.offsetHeight : 320;
+    const cardTop = headH + 20;
+    stage.style.setProperty('--sn-card-top', `${cardTop}px`);
+    const h = cardTop + cardH + 34;
+    stage.style.height = `${h}px`;
+    // Phone keeps the deck at the top of its pane (the pane is short and the
+    // tab bar takes the bottom); desktop centres it in the pane.
+    const maxH = pane.clientHeight - 44 - navH;
+    const stickTop = phone ? 0 : Math.max(0, Math.round((Math.min(maxH, pane.clientHeight) - h) / 2));
+    stage.style.top = `${stickTop}px`;
+    stage.dataset.stickTop = String(stickTop);
 
     // The pin is the scroll track the deck travels over: one step per card
     // that actually leaves (the last card stays, so the deck never ends blank).
@@ -2446,8 +2458,12 @@
     const pinR = pin.getBoundingClientRect();
     const total = Math.max(1, pin.offsetHeight - stage.offsetHeight);
     // How far the pinned stage has travelled over the pin: 0 at the start,
-    // 1 when the deck has played out.
-    const p = Math.min(1, Math.max(0, (stage.getBoundingClientRect().top - pinR.top) / total));
+    // 1 when the deck has played out. Measured from the pane's scroll position
+    // so the stage's own sticky offset (it is stuck mid-pane on desktop) does
+    // not read as travel.
+    const stickTop = Number(stage.dataset.stickTop || 0);
+    const pinTop = pinR.top - paneR.top + pane.scrollTop;
+    const p = Math.min(1, Math.max(0, (pane.scrollTop - pinTop + stickTop) / total));
 
     // 1. enter: the cards rise into place
     const enter = Math.min(1, Math.max(0, p / 0.12));
@@ -2482,25 +2498,46 @@
       return Math.min(1, Math.max(0, (p - start) / step));
     });
 
+    // A card arrives from the right as the one above it leaves and settles
+    // into the deck; the front card does the same on first scroll.
+    const settle = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+    const clamp01 = (t) => Math.min(1, Math.max(0, t));
+    // Each card's arrival window starts when the card above it starts to go.
+    const startOf = (j) => (j <= 0 ? 0 : 0.3 + (j - 1) * step);
+
+    const opac = cards.map(() => 1);
     cards.forEach((c, i) => {
-      if (i === 0) {
-        if (window.gsap && !reducedMotion()) gsap.set(c, { y: (1 - enter) * 26 });
-        return;
-      }
+      if (i === 0) return;   // the front card sits still; it only flips
       const local = locals[i];
-      const lift = -local * 140;
-      c.style.opacity = String(1 - local);
-      if (window.gsap && !reducedMotion()) gsap.set(c, { y: lift + (1 - enter) * 26, x: local * 10, rotate: tiltOf(i - 1) + local * 18 });
-      else c.style.transform = `translateY(${lift}px)`;
+      const lift = -local * 60;
+      // The card that is leaving drifts up and to the left, so the one sliding
+      // in from the right is not hidden behind it.
+      const outX = -local * 50;
+      // The card slides in from the right over the first stretch of its
+      // arrival window, then sits at 0 for the rest of the deck's life.
+      const arrive = clamp01((p - startOf(i - 1)) / step);
+      const ease = (t) => t * t * (3 - 2 * t);
+      const inX = (1 - ease(arrive)) * 70;
+      const op = Math.min(1, arrive * 1.5, Math.max(0, 1 - local * 1.8));
+      opac[i] = op;
+      c.style.opacity = String(op);
+      if (window.gsap && !reducedMotion()) gsap.set(c, { y: lift, x: inX + outX, rotate: tiltOf(i - 1) + local * 18 });
+      else c.style.transform = `translateX(${inX + outX}px) translateY(${lift}px)`;
     });
 
     // Only the card on top carries text; the ones behind it read as edges.
+    // The card carrying the text is the one that has arrived and not yet left,
+    // so the words travel with the card sliding in instead of staying on the
+    // one that is fading out.
     let top = 0;
     if (wantFlip) {
-      top = cards.length - 1;
+      // The brightest card behind the front one carries the text, so the words
+      // come in with the card that is arriving and fade out with the one going.
+      let best = -1;
       for (let i = 1; i < cards.length; i++) {
-        if (locals[i] < 0.5) { top = i; break; }
+        if (opac[i] > best) { best = opac[i]; top = i; }
       }
+      if (best <= 0.05) top = cards.length - 1;
     }
     cards.forEach((c, i) => c.classList.toggle('is-top', i === top));
   }
@@ -2648,7 +2685,7 @@
 
   function initScratch() {
     const cover = document.getElementById('scratch-cover');
-    if (!cover || !quiz || quiz.scratched) return;
+    if (!cover || !quiz || quiz.scratched || !quiz.scratchOn) return;
     const svg = cover.querySelector('.scratch-svg');
     const sheet = cover.querySelector('.scratch-sheet');
     const blobs = cover.querySelector('.scratch-blobs');
@@ -2823,7 +2860,11 @@
             }).join('')}
           </div>
         </div>
-        ${quiz.revealed ? `
+        ${quiz.revealed && !quiz.scratchOn ? `
+          <div class="quiz-answer-card is-locked">
+            <button type="button" class="quiz-reveal-btn" data-quiz-reveal>Reveal answer</button>
+          </div>` : ''}
+        ${quiz.revealed && quiz.scratchOn ? `
           ${quiz.scratched ? '' : '<span class="scratch-caption" id="scratch-caption">Scratch to reveal the answer</span>'}
           <div class="quiz-answer-card${quiz.scratched ? ' is-scratched' : ' is-covered'}">
             <span class="quiz-answer-tag">${quiz.picked === item.a ? 'Correct' : `Correct answer: ${letters[item.a]}`}</span>
@@ -2903,12 +2944,19 @@
         if (bank.length) {
           const restarting = !!(quiz && quiz.done);
           const start = () => {
-            quiz = { topic: activeNoteTopic, idx: 0, score: 0, picked: null, revealed: false, scratched: false, done: false };
+            quiz = { topic: activeNoteTopic, idx: 0, score: 0, picked: null, revealed: false, scratchOn: false, scratched: false, done: false };
             renderNotes();
           };
           if (restarting) noteWipe(start);
           else { start(); playQuizIn(); }
         }
+        return;
+      }
+
+      if (e.target.closest('[data-quiz-reveal]') && quiz && quiz.revealed && !quiz.scratchOn) {
+        quiz.scratchOn = true;
+        renderNotes();
+        playAnswerReveal();
         return;
       }
 
@@ -2931,6 +2979,8 @@
           quiz.idx++;
           quiz.picked = null;
           quiz.revealed = false;
+          quiz.scratchOn = false;
+          quiz.scratched = false;
           renderNotes();
           playQuizIn();
         } else {

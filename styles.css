@@ -860,17 +860,17 @@ input[aria-invalid="true"] { border-color: var(--coral); }
    ========================================================= */
 .note-detail-card { overflow-y: auto; }
 .quiz-start-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.quiz-start-meta { font-size: 11px; color: rgba(20, 20, 21, 0.6); }
-.quiz-none { font-size: 11.5px; line-height: 1.45; color: rgba(20, 20, 21, 0.62); margin: 0 0 8px; }
+.quiz-start-meta { font-size: 12px; color: rgba(20, 20, 21, 0.6); }
+.quiz-none { font-size: 12.5px; line-height: 1.45; color: rgba(20, 20, 21, 0.62); margin: 0 0 8px; }
 .quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.quiz-count { font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(20, 20, 21, 0.62); }
-.quiz-score { font-size: 11px; color: rgba(20, 20, 21, 0.6); }
-.quiz-q { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--ink); margin: 8px 0 10px; }
+.quiz-count { font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(20, 20, 21, 0.62); }
+.quiz-score { font-size: 12px; color: rgba(20, 20, 21, 0.6); }
+.quiz-q { font-size: 16.5px; font-weight: 600; line-height: 1.38; color: var(--ink); margin: 9px 0 11px; }
 .quiz-opts { display: flex; flex-direction: column; gap: 7px; }
 .quiz-opt {
   display: flex; align-items: flex-start; gap: 9px; text-align: left; width: 100%;
   border: 1.5px solid transparent; background: rgba(255, 255, 255, 0.8); border-radius: 12px;
-  padding: 10px 12px; font-family: var(--font-sans); font-size: 13px; line-height: 1.35; color: var(--ink);
+  padding: 11px 13px; font-family: var(--font-sans); font-size: 15px; line-height: 1.35; color: var(--ink);
   cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease;
 }
 .quiz-opt:hover:not(:disabled) { background: #fff; border-color: rgba(20, 20, 21, 0.18); }
@@ -884,8 +884,8 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   position: relative; margin-top: 10px; background: #FFFFFF; border-radius: 14px;
   padding: 12px 14px; box-shadow: 0 10px 20px rgba(20, 20, 21, 0.14);
 }
-.quiz-answer-tag { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 5px; }
-.quiz-answer-card p { font-size: 12px; line-height: 1.5; color: rgba(20, 20, 21, 0.8); margin: 0; }
+.quiz-answer-tag { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 5px; }
+.quiz-answer-card p { font-size: 13.5px; line-height: 1.5; color: rgba(20, 20, 21, 0.8); margin: 0; }
 .quiz-next { margin-top: 10px; align-self: flex-start; }
 .quiz-summary { display: flex; flex-direction: column; gap: 6px; }
 .quiz-summary strong { font-family: var(--font-display); font-size: 22px; line-height: 1; }
@@ -979,7 +979,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .note-hint { font-size: 11px; color: rgba(20,20,21,0.55); }
 .recall-check { background: rgba(255,255,255,0.5); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
 .recall-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.recall-last { font-size: 11px; color: rgba(20,20,21,0.6); }
+.recall-last { font-size: 12px; color: rgba(20,20,21,0.6); }
 .recall-btns { display: flex; gap: 8px; }
 .recall-btn {
   flex: 1; border: none; cursor: pointer; font-family: var(--font-sans); font-size: 14px; font-weight: 700;
@@ -987,7 +987,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   transition: background 0.16s ease, transform 0.16s ease;
 }
 .recall-btn:hover { background: var(--coral); transform: translateY(-1px); }
-.recall-note { font-size: 11px; line-height: 1.45; color: rgba(20,20,21,0.62); margin: 0; }
+.recall-note { font-size: 12px; line-height: 1.45; color: rgba(20,20,21,0.62); margin: 0; }
 @media (max-width: 760px) {
   .notes-list { max-height: 260px; }
   .note-editor textarea { min-height: 96px; }
@@ -1092,7 +1092,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .sn-pin { position: relative; height: 860px; }
 .sn-stage { position: sticky; top: 0; height: 280px; perspective: 1400px; }
 .sn-card {
-  position: absolute; left: 0; right: 0; top: calc(50% - 131px); margin: 0 auto;
+  position: absolute; left: 0; right: 0; top: var(--sn-card-top, 40px); margin: 0 auto;
   width: 100%; max-width: 520px; height: 320px;
   display: flex; flex-direction: column; gap: 10px; padding: 20px 24px 18px;
   background: #FFFFFF; border-radius: 18px; border: 1px solid rgba(20, 20, 21, 0.06);
@@ -1106,12 +1106,12 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .sn-card > * { transition: opacity 0.18s ease; }
 .sn-card:not(.is-top) > * { opacity: 0; }
 .sn-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: rgba(20, 20, 21, 0.5); }
-.sn-title { font-family: var(--font-display); font-size: 26px; line-height: 1.06; margin: 0; letter-spacing: -0.01em; }
-.sn-body { font-size: 15px; line-height: 1.55; color: rgba(20, 20, 21, 0.78); margin: 0; }
+.sn-title { font-family: var(--font-display); font-size: 34px; line-height: 1.04; margin: 0; letter-spacing: -0.015em; }
+.sn-body { font-size: 19px; line-height: 1.45; color: rgba(20, 20, 21, 0.8); margin: 0; }
 .sn-body sup { font-size: 0.7em; line-height: 0; vertical-align: 0.42em; }
 .sn-edit {
   margin-top: auto; align-self: flex-start; border: 0; cursor: pointer;
-  font-family: var(--font-sans); font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+  font-family: var(--font-sans); font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
   text-transform: uppercase; padding: 6px 11px; border-radius: 999px;
   background: rgba(20, 20, 21, 0.08); color: var(--ink);
 }
@@ -1119,7 +1119,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 /* The editor sits flat on top of the deck: a textarea never goes on a
    rotated face, it blurs and stops taking clicks there. */
 .sn-editor {
-  position: absolute; left: 0; right: 0; top: 0; margin: 0 auto; z-index: 30;
+  position: absolute; left: 0; right: 0; top: var(--sn-card-top, 40px); margin: 0 auto; z-index: 30;
   width: 100%; max-width: 430px; height: 262px;
   display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;
   background: #FFFFFF; border-radius: 18px; box-shadow: 0 18px 34px rgba(20, 20, 21, 0.22);
@@ -1135,11 +1135,14 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 @media (max-width: 760px) {
   /* phone: the deck sits just under its head, so the whole card is inside the
      pane and above the tab bar as soon as the deck is on screen */
-  .sn-card { max-width: none; height: 200px; padding: 12px 14px 11px; top: 30px; }
-  .sn-title { font-size: 17px; }
-  .sn-body { font-size: 12px; line-height: 1.45; }
+  .sn-card { max-width: none; height: 258px; padding: 14px 15px 12px; top: var(--sn-card-top, 40px); }
+  .sn-stage-head { align-items: baseline; }
+  .sn-stage-head .rev-stat-label { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sn-tag { font-size: 9px; white-space: nowrap; flex: 0 0 auto; }
+  .sn-title { font-size: 21px; line-height: 1.06; }
+  .sn-body { font-size: 14px; line-height: 1.4; }
   .sn-kicker { font-size: 9px; }
-  .sn-editor { max-width: none; height: 200px; top: 30px; }
+  .sn-editor { max-width: none; height: 258px; top: var(--sn-card-top, 40px); }
   .quiz-answer-card { min-height: 112px; padding: 14px 14px 16px; }
 }
 
@@ -1174,3 +1177,13 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 /* While a recall check is running the deck's own labels step out of the way */
 .sn-block.is-quiz .sn-stage-head,
 .sn-block.is-quiz .sn-hint { opacity: 0; transition: opacity 0.2s ease; }
+
+/* The answer block starts locked behind one button; tapping it turns the
+   block into a solid sheet that is then scratched away */
+.quiz-answer-card.is-locked { display: flex; align-items: center; justify-content: center; min-height: 78px; padding: 14px; }
+.quiz-reveal-btn {
+  border: 0; cursor: pointer; font-family: var(--font-sans); font-size: 13px; font-weight: 800;
+  letter-spacing: 0.02em; padding: 12px 22px; border-radius: 999px;
+  background: var(--ink); color: #FFFFFF;
+}
+.quiz-reveal-btn:hover { transform: translateY(-1px); }
