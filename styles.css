@@ -417,7 +417,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .tier-btn { text-align: left; border: none; font-family: inherit; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
 .tier-btn:hover { transform: translateY(-2px); }
 .tier-btn.active-tier { box-shadow: 0 0 0 3px var(--white); }
-.cat-tab { border-radius: 18px 18px 0 0; padding: 14px 16px 22px; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-display); font-size: 20px; font-weight: 600; margin-bottom: -10px; width: 100%; }
+.cat-tab { flex: 0 0 auto; border-radius: 18px 18px 0 0; padding: 14px 16px 22px; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-display); font-size: 20px; font-weight: 600; margin-bottom: -10px; width: 100%; }
 .cat-tab small { font-family: var(--font-sans); font-size: 11px; font-weight: 500; }
 .cat-tab.coral { background: var(--coral); color: var(--ink); }
 .cat-tab.dark { background: #1D1D1F; color: var(--white); }
@@ -466,7 +466,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 
 /* Priority tiers detail card */
 .tier-detail-card { gap: 14px; }
-.tier-detail-card .tier-subjects-list { flex: 1; gap: 10px; padding: 10px; border-radius: 18px; background: rgba(255, 255, 255, 0.34); }
+.tier-detail-card .tier-subjects-list { flex: 1; justify-content: center; gap: 10px; padding: 10px; border-radius: 18px; background: rgba(255, 255, 255, 0.34); }
 .tier-detail-card .tier-subj-row { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.7); }
 .tier-detail-card .cat-card-coral { padding: 20px 22px; border-radius: 20px; }
 .tier-detail-card #cat-weakest-title { font-size: 30px; line-height: 1.05; margin-top: 2px; }
