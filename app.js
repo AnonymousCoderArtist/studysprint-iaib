@@ -2410,6 +2410,7 @@
     if (!row) { block.hidden = true; return; }
     const cards = shortCards(row.topic);
     block.hidden = cards.length === 0;
+    block.classList.remove('is-hidden');
     if (!cards.length) return;
 
     stage.innerHTML = `
@@ -2606,6 +2607,8 @@
 
     if (quiz && quiz.topic !== row.topic) quiz = null;
     renderShortDeck(row);
+    const deckBlock = document.getElementById('sn-block');
+    if (deckBlock) deckBlock.classList.toggle('is-hidden', !!quiz);
     renderRecallBody(row);
   }
 
@@ -2722,6 +2725,8 @@
       cover.hidden = true;
     }
     cover.closest('.quiz-answer-card')?.classList.add('is-scratched');
+    const cap = document.getElementById('scratch-caption');
+    if (cap) cap.hidden = true;
   }
 
   // A question card arrives on the stack the way the reference video's cards
@@ -2819,6 +2824,7 @@
           </div>
         </div>
         ${quiz.revealed ? `
+          ${quiz.scratched ? '' : '<span class="scratch-caption" id="scratch-caption">Scratch to reveal the answer</span>'}
           <div class="quiz-answer-card${quiz.scratched ? ' is-scratched' : ' is-covered'}">
             <span class="quiz-answer-tag">${quiz.picked === item.a ? 'Correct' : `Correct answer: ${letters[item.a]}`}</span>
             <p>${fmtMath(item.why)}</p>
@@ -2836,7 +2842,6 @@
                 </defs>
                 <rect class="scratch-sheet" x="0" y="0" width="100%" height="100%" fill="#F1EEE3" mask="url(#scratch-mask)" />
               </svg>
-              <span class="scratch-hint">Scratch to reveal the answer</span>
             </div>`}
           </div>
           <button type="button" class="pill-cta dark quiz-next" data-quiz-next>${quiz.idx + 1 === bank.length ? 'See score' : 'Next question'}</button>` : ''}

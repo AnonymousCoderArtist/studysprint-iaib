@@ -1078,7 +1078,10 @@ input[aria-invalid="true"] { border-color: var(--coral); }
    scroll progress inside the pane flips the deck and peels the
    cards off one at a time.
    ========================================================= */
-.sn-block { display: flex; flex-direction: column; gap: 8px; }
+.sn-block { display: flex; flex-direction: column; gap: 8px; margin: 20px 0 4px; }
+/* While a recall check is running the deck is out of the pane entirely, not
+   half cut at its top edge */
+.sn-block.is-hidden { display: none; }
 .sn-stage-head { position: absolute; left: 0; right: 0; top: 0; z-index: 25; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
 .sn-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: rgba(20, 20, 21, 0.5); }
 .sn-hint {
@@ -1137,6 +1140,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .sn-body { font-size: 12px; line-height: 1.45; }
   .sn-kicker { font-size: 9px; }
   .sn-editor { max-width: none; height: 200px; top: 30px; }
+  .quiz-answer-card { min-height: 112px; padding: 14px 14px 16px; }
 }
 
 /* Room for the deck's own scroll travel inside the pane */
@@ -1156,11 +1160,14 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   background: transparent;
 }
 .scratch-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.scratch-hint {
-  position: absolute; left: 0; right: 0; bottom: 9px; text-align: center;
+/* The label sits above the answer block, outside the sheet, so it never
+   crosses what the scratch is revealing */
+.scratch-caption {
+  display: block; margin: 12px 0 0;
   font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-  color: rgba(20, 20, 21, 0.38); pointer-events: none;
+  color: rgba(20, 20, 21, 0.42);
 }
+.scratch-caption[hidden] { display: none; }
 .quiz-answer-card.is-covered .quiz-answer-tag,
 .quiz-answer-card.is-covered p { user-select: none; }
 
