@@ -591,17 +591,19 @@
     const moderate = data.subjectList.filter((s) => s.avgConfidence > 2.5 && s.avgConfidence < 4);
     const weak = data.subjectList.filter((s) => s.avgConfidence <= 2.5);
 
-    document.getElementById('tier-strong-count').textContent = `${strong.length} subjects`;
-    document.getElementById('tier-mod-count').textContent = `${moderate.length} subjects`;
-    document.getElementById('tier-weak-count').textContent = `${weak.length} weak`;
-    document.getElementById('tier-untouched-count').textContent = `${data.untouchedSubjects.length} untouched 3d+`;
+    const plural = (n) => `${n} subject${n === 1 ? '' : 's'}`;
+    document.getElementById('tier-strong-count').textContent = plural(strong.length);
+    document.getElementById('tier-mod-count').textContent = plural(moderate.length);
+    document.getElementById('tier-weak-count').textContent = `${weak.length} weak • ${data.untouchedSubjects.length} untouched`;
     document.getElementById('cat-streak-badge').textContent = `${data.streak}d streak`;
     document.getElementById('cat-weakest-title').textContent = data.weakestSubject
       ? `${data.weakestSubject.name.toUpperCase()} (${data.weakestSubject.avgConfidence.toFixed(1)}/5)`
       : 'NO SESSIONS YET';
 
     document.querySelectorAll('.tier-btn').forEach((btn) => {
-      btn.classList.toggle('active-tier', btn.dataset.tier === activeTier);
+      const isActive = btn.dataset.tier === activeTier;
+      btn.classList.toggle('active-tier', isActive);
+      btn.classList.toggle('tier-open', isActive);
     });
 
     const map = {
@@ -686,7 +688,7 @@
     el.dataset.tier = btn.dataset.tier;
     el.style.left = `${r.left - stackRect.left + r.width / 2}px`;
     // Top row ke liye fan neeche, warna upar — warna card ke bahar clip ho jaata hai.
-    const nearTop = (r.top - stackRect.top) < 96;
+    const nearTop = (r.top - stackRect.top) < 52;
     el.classList.toggle('fan-below', nearTop);
     el.style.top = `${(nearTop ? r.bottom : r.top) - stackRect.top}px`;
     names.forEach((n) => {

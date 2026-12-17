@@ -828,6 +828,9 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 @media (max-width: 760px) {
   /* let the notes view take its own height so the last card clears the bottom nav */
   #view-notes { flex: 0 0 auto; padding-bottom: 44px; }
+  /* same for Priority Tiers: the exam readiness card must clear the bottom nav */
+  #view-categories { flex: 0 0 auto; padding-bottom: 44px; }
+  #view-categories .tier-view-grid { flex: 0 0 auto; }
   #view-notes .notes-grid { flex: 0 0 auto; }
   #view-notes .note-detail-card { height: auto; }
   .note-detail-card .recall-check { margin-top: 0; }
@@ -852,3 +855,38 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .subj-detail-empty { font-size: 12px; color: rgba(255,255,255,0.5); padding: 2px 2px 6px; }
 .paint-cover { position: absolute; inset: 0; background: var(--coral); pointer-events: none; z-index: 6; will-change: clip-path; border-radius: 24px 24px 0 0; }
 .paint-cover[hidden] { display: none; }
+
+/* =========================================================
+   PRIORITY TIERS: folder stack (shape + stacking from the ref)
+   ========================================================= */
+.folder-stack { position: relative; display: flex; flex-direction: column; justify-content: flex-end; flex: 1; margin-top: 14px; padding-bottom: 6px; }
+.folder-row {
+  position: relative; display: block; width: 100%; border: none; cursor: pointer; text-align: left;
+  font-family: var(--font-display); color: var(--ink); background: #E9E9EE;
+  height: 88px; padding: 0;
+  clip-path: polygon(0 0, var(--tab, 46%) 0, calc(var(--tab, 46%) + 30px) 30px, 100% 30px, 100% 100%, 0 100%);
+  margin-bottom: -10px;
+  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease, filter 0.22s ease;
+}
+.folder-row:nth-child(1) { --tab: 44%; z-index: 1; }
+.folder-row:nth-child(2) { --tab: 38%; margin-left: 30%; width: 70%; z-index: 2; }
+.folder-row:nth-child(3) { --tab: 46%; z-index: 3; }
+.folder-row:last-child { margin-bottom: 0; }
+.folder-grey { background: #E9E9EE; }
+.folder-mid { background: #B9B9C2; }
+.folder-yellow { background: #F6CF4B; }
+.folder-num { position: absolute; top: 12px; left: 17px; font-family: var(--font-sans); font-size: 9px; font-weight: 700; letter-spacing: 0.1em; opacity: 0.5; }
+.folder-label { position: absolute; left: 17px; bottom: 22px; font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
+.folder-count { position: absolute; right: 17px; top: 40px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; opacity: 0.6; }
+.folder-row.tier-open { transform: translateY(-4px); z-index: 6; }
+.folder-row.tier-hot { transform: translateY(-12px); z-index: 8; filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.28)); }
+.folder-stack.tier-hovering .folder-row { opacity: 0.4; filter: grayscale(1) brightness(1.05); }
+.folder-stack.tier-hovering .folder-row.tier-hot { opacity: 1; filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.28)); }
+.folder-stack.tier-hovering .folder-row.tier-open:not(.tier-hot) { opacity: 0.4; }
+@media (max-width: 760px) {
+  .folder-row { height: 78px; clip-path: polygon(0 0, var(--tab, 46%) 0, calc(var(--tab, 46%) + 24px) 24px, 100% 24px, 100% 100%, 0 100%); margin-bottom: -9px; }
+  .folder-row:nth-child(2) { margin-left: 16%; width: 84%; }
+  .folder-num { top: 10px; left: 14px; }
+  .folder-label { font-size: 20px; left: 14px; bottom: 20px; }
+  .folder-count { right: 14px; top: 36px; font-size: 10px; }
+}
