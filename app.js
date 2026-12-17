@@ -2131,6 +2131,15 @@
   //     topics; every numeric answer below was worked out, not
   //     recalled. Topics without a bank fall back to a self rating.
   // =========================================================
+  // Maths in the question bank is written in plain text (x^2, +/-, sin^-1),
+  // so it is turned into real marks before it reaches the screen: exponents
+  // become superscripts and +/- becomes the plus-minus sign.
+  function fmtMath(str) {
+    return esc(String(str))
+      .replace(/\+\/-/g, '\u00b1')
+      .replace(/\^(-?\d+|[a-zA-Z])/g, '<sup>$1</sup>');
+  }
+
   const QUIZ_BANK = {
     'Algebra & Quadratics': [
       {
@@ -2437,7 +2446,7 @@
             <span class="quiz-count">Question ${quiz.idx + 1} of ${bank.length}</span>
             <span class="quiz-score">${quiz.score} correct</span>
           </div>
-          <p class="quiz-q">${esc(item.q)}</p>
+          <p class="quiz-q">${fmtMath(item.q)}</p>
           <div class="quiz-opts">
             ${item.o.map((opt, i) => {
               let cls = 'quiz-opt';
@@ -2446,14 +2455,14 @@
                 else if (i === quiz.picked) cls += ' is-wrong';
               }
               return `<button type="button" class="${cls}" data-quiz-opt="${i}"${quiz.revealed ? ' disabled' : ''}>
-                <span class="quiz-key">${letters[i]}</span><span>${esc(opt)}</span></button>`;
+                <span class="quiz-key">${letters[i]}</span><span>${fmtMath(opt)}</span></button>`;
             }).join('')}
           </div>
         </div>
         ${quiz.revealed ? `
           <div class="quiz-answer-card">
             <span class="quiz-answer-tag">${quiz.picked === item.a ? 'Correct' : `Correct answer: ${letters[item.a]}`}</span>
-            <p>${esc(item.why)}</p>
+            <p>${fmtMath(item.why)}</p>
           </div>
           <button type="button" class="pill-cta dark quiz-next" data-quiz-next>${quiz.idx + 1 === bank.length ? 'See score' : 'Next question'}</button>` : ''}
       `;

@@ -1065,3 +1065,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .note-card { padding: 12px 13px 13px; border-radius: 16px; }
   .recall-card { margin: -10px 7px 0; padding: 20px 12px 12px; border-radius: 14px; }
 }
+
+/* Exponents in the question bank sit as real superscripts without pushing
+   the line height around */
+.quiz-q sup, .quiz-opt sup, .quiz-answer-card sup { font-size: 0.7em; line-height: 0; vertical-align: 0.42em; }
