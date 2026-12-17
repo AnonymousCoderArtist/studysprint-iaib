@@ -1654,7 +1654,88 @@
   window.addEventListener('resize', queueScrollText);
 
   // =========================================================
-  // 12. NOTES & RECALL
+  // 12. RECALL CHECK: real questions, one right answer each.
+  //     Written from the CBSE Class 12 syllabus for these two
+  //     topics; every numeric answer below was worked out, not
+  //     recalled. Topics without a bank fall back to a self rating.
+  // =========================================================
+  const QUIZ_BANK = {
+    'Algebra & Quadratics': [
+      {
+        q: 'The roots of x^2 - 5x + 6 = 0 are',
+        o: ['2 and 3', '-2 and -3', '1 and 6', '-1 and -6'],
+        a: 0,
+        why: 'Factorise: two numbers that multiply to 6 and add to 5 are 2 and 3, so (x - 2)(x - 3) = 0, giving x = 2 or x = 3.'
+      },
+      {
+        q: 'If a and b are the roots of 2x^2 - 7x + 3 = 0, then a + b equals',
+        o: ['7/2', '-7/2', '3/2', '7/3'],
+        a: 0,
+        why: 'For ax^2 + bx + c = 0 the sum of roots is -b/a. Here a = 2, b = -7, so a + b = -(-7)/2 = 7/2.'
+      },
+      {
+        q: 'The equation x^2 + kx + 9 = 0 has equal roots. The value of k is',
+        o: ['+/-6', '+/-3', '+/-9', '+/-12'],
+        a: 0,
+        why: 'Equal roots means the discriminant is zero: k^2 - 4(1)(9) = 0, so k^2 = 36 and k = +/-6.'
+      },
+      {
+        q: 'The nature of the roots of 3x^2 - 4x + 5 = 0 is',
+        o: ['Two distinct real roots', 'Two equal real roots', 'No real roots', 'Exactly one real root'],
+        a: 2,
+        why: 'Discriminant = b^2 - 4ac = (-4)^2 - 4(3)(5) = 16 - 60 = -44. A negative discriminant means no real roots.'
+      },
+      {
+        q: 'One root of x^2 - 6x + c = 0 is twice the other. Then c equals',
+        o: ['8', '4', '12', '16'],
+        a: 0,
+        why: 'Let the roots be r and 2r. Sum = 3r = 6, so r = 2 and the roots are 2 and 4. Product = c = 2 x 4 = 8.'
+      }
+    ],
+    'Optics & Lenses': [
+      {
+        q: 'An object is 30 cm in front of a concave mirror of focal length 15 cm. The image is formed',
+        o: ['30 cm in front of the mirror, same size and inverted',
+            '15 cm in front of the mirror, magnified and inverted',
+            '30 cm behind the mirror, virtual and erect',
+            '60 cm in front of the mirror, magnified and inverted'],
+        a: 0,
+        why: 'Mirror formula 1/v + 1/u = 1/f with u = -30 cm and f = -15 cm gives 1/v = 1/(-15) - 1/(-30) = -1/30, so v = -30 cm: the image is 30 cm in front of the mirror. Magnification m = -v/u = -(-30)/(-30) = -1, so it is the same size and inverted.'
+      },
+      {
+        q: 'A convex lens of focal length 20 cm forms a real image at 60 cm. The object distance is',
+        o: ['30 cm', '20 cm', '15 cm', '40 cm'],
+        a: 0,
+        why: '1/v - 1/u = 1/f with v = +60 cm and f = +20 cm gives 1/u = 1/60 - 1/20 = -2/60 = -1/30, so u = -30 cm: the object is 30 cm in front of the lens.'
+      },
+      {
+        q: 'The power of a concave lens of focal length 25 cm is',
+        o: ['-4 D', '+4 D', '-0.25 D', '+0.25 D'],
+        a: 0,
+        why: 'P = 1/f in metres. f = -25 cm = -0.25 m, so P = 1/(-0.25) = -4 D. A concave (diverging) lens always has negative power.'
+      },
+      {
+        q: 'The critical angle for a glass-air interface with refractive index 1.5 is about',
+        o: ['41.8 degrees', '48.6 degrees', '30.0 degrees', '60.0 degrees'],
+        a: 0,
+        why: 'sin C = 1/n = 1/1.5 = 0.667, so C = sin^-1(0.667) which is about 41.8 degrees.'
+      },
+      {
+        q: 'An object is 5 cm from a convex lens of focal length 10 cm. The image is',
+        o: ['10 cm on the same side as the object, virtual and erect, twice the size',
+            '10 cm on the other side, real and inverted, twice the size',
+            '20 cm on the same side, virtual and erect, four times the size',
+            '30 cm on the other side, real and inverted, six times the size'],
+        a: 0,
+        why: '1/v - 1/u = 1/f with u = -5 cm and f = +10 cm gives 1/v = 1/10 + 1/(-5) = -1/10, so v = -10 cm: the image is 10 cm on the same side, virtual. m = v/u = -10/-5 = +2, so it is erect and twice the size.'
+      }
+    ]
+  };
+
+  let quiz = null;
+
+  // =========================================================
+  // 13. NOTES & RECALL
   //     Everything on this screen comes from the saved sessions:
   //     the topic list, the minutes, the confidence. The only
   //     thing the user adds is their own note and their own
@@ -1749,13 +1830,88 @@
     }
     updateNoteHint(row.topic);
 
-    const rated = recallStore[row.topic];
-    document.getElementById('recall-last').textContent = rated && Number.isFinite(rated.value)
-      ? `last rated ${rated.value.toFixed(1)} / 5`
-      : 'not rated yet';
-    document.querySelectorAll('#recall-btns .recall-btn').forEach((btn) => {
-      btn.classList.toggle('is-on', !!rated && Number(rated.value) === Number(btn.dataset.recall));
-    });
+    if (quiz && quiz.topic !== row.topic) quiz = null;
+    renderRecallBody(row);
+  }
+
+  function quizConfidence(score, total) {
+    return 1 + (score / total) * 4;
+  }
+
+  function renderRecallBody(row) {
+    const body = document.getElementById('recall-body');
+    const lastEl = document.getElementById('recall-last');
+    if (!body || !row) return;
+
+    const topic = row.topic;
+    const bank = QUIZ_BANK[topic] || [];
+    const rated = recallStore[topic];
+
+    if (lastEl) {
+      lastEl.textContent = rated && rated.score != null
+        ? `last scored ${rated.score}/${rated.total} • ${rated.value.toFixed(1)} / 5`
+        : rated && Number.isFinite(rated.value)
+          ? `last rated ${rated.value.toFixed(1)} / 5`
+          : 'not attempted';
+    }
+
+    if (bank.length === 0) {
+      body.innerHTML = `
+        <p class="quiz-none">Questions for this topic are not written yet. Rate yourself for now.</p>
+        <div class="recall-btns">
+          ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="recall-btn${rated && Number(rated.value) === n ? ' is-on' : ''}" data-recall="${n}">${n}</button>`).join('')}
+        </div>`;
+      return;
+    }
+
+    if (quiz && quiz.topic === topic && quiz.done) {
+      body.innerHTML = `
+        <div class="quiz-summary">
+          <strong>${quiz.score} / ${bank.length} correct</strong>
+          <span>Confidence set to ${quizConfidence(quiz.score, bank.length).toFixed(1)} / 5</span>
+          <div class="quiz-actions">
+            <button type="button" class="pill-cta dark" data-quiz-start>Try again</button>
+            <button type="button" class="pill-cta ghost" data-quiz-close>Done</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    if (quiz && quiz.topic === topic) {
+      const item = bank[quiz.idx];
+      const letters = ['A', 'B', 'C', 'D'];
+      body.innerHTML = `
+        <div class="quiz-head">
+          <span class="quiz-count">Question ${quiz.idx + 1} of ${bank.length}</span>
+          <span class="quiz-score">${quiz.score} correct</span>
+        </div>
+        <p class="quiz-q">${esc(item.q)}</p>
+        <div class="quiz-opts">
+          ${item.o.map((opt, i) => {
+            let cls = 'quiz-opt';
+            if (quiz.revealed) {
+              if (i === item.a) cls += ' is-right';
+              else if (i === quiz.picked) cls += ' is-wrong';
+            }
+            return `<button type="button" class="${cls}" data-quiz-opt="${i}"${quiz.revealed ? ' disabled' : ''}>
+              <span class="quiz-key">${letters[i]}</span><span>${esc(opt)}</span></button>`;
+          }).join('')}
+        </div>
+        ${quiz.revealed ? `
+          <div class="quiz-why">
+            <strong>${quiz.picked === item.a ? 'Correct' : `Correct answer: ${letters[item.a]}`}</strong>
+            <p>${esc(item.why)}</p>
+          </div>
+          <button type="button" class="pill-cta dark quiz-next" data-quiz-next>${quiz.idx + 1 === bank.length ? 'See score' : 'Next question'}</button>` : ''}
+      `;
+      return;
+    }
+
+    body.innerHTML = `
+      <div class="quiz-start-row">
+        <button type="button" class="pill-cta dark" data-quiz-start>Start recall check</button>
+        <span class="quiz-start-meta">${bank.length} questions</span>
+      </div>`;
   }
 
   function updateNoteHint(topic) {
@@ -1788,6 +1944,54 @@
       const rowBtn = e.target.closest('.note-row');
       if (rowBtn) {
         activeNoteTopic = rowBtn.dataset.topic;
+        renderNotes();
+        return;
+      }
+
+      if (e.target.closest('[data-quiz-start]') && activeNoteTopic) {
+        const bank = QUIZ_BANK[activeNoteTopic] || [];
+        if (bank.length) {
+          quiz = { topic: activeNoteTopic, idx: 0, score: 0, picked: null, revealed: false, done: false };
+          renderNotes();
+        }
+        return;
+      }
+
+      const optBtn = e.target.closest('[data-quiz-opt]');
+      if (optBtn && quiz && !quiz.revealed) {
+        const picked = Number(optBtn.dataset.quizOpt);
+        const item = (QUIZ_BANK[quiz.topic] || [])[quiz.idx];
+        if (!item) return;
+        quiz.picked = picked;
+        quiz.revealed = true;
+        if (picked === item.a) quiz.score++;
+        renderNotes();
+        return;
+      }
+
+      if (e.target.closest('[data-quiz-next]') && quiz) {
+        const bank = QUIZ_BANK[quiz.topic] || [];
+        if (quiz.idx + 1 < bank.length) {
+          quiz.idx++;
+          quiz.picked = null;
+          quiz.revealed = false;
+          renderNotes();
+        } else {
+          quiz.done = true;
+          recallStore[quiz.topic] = {
+            value: quizConfidence(quiz.score, bank.length),
+            at: new Date().toISOString(),
+            score: quiz.score,
+            total: bank.length
+          };
+          writeStores();
+          renderAll(true);
+        }
+        return;
+      }
+
+      if (e.target.closest('[data-quiz-close]')) {
+        quiz = null;
         renderNotes();
         return;
       }

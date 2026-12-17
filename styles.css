@@ -890,3 +890,36 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .folder-label { font-size: 20px; left: 14px; bottom: 20px; }
   .folder-count { right: 14px; top: 36px; font-size: 10px; }
 }
+
+/* =========================================================
+   RECALL CHECK: real questions
+   ========================================================= */
+.note-detail-card { overflow-y: auto; }
+.quiz-start-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.quiz-start-meta { font-size: 11px; color: rgba(20, 20, 21, 0.6); }
+.quiz-none { font-size: 11.5px; line-height: 1.45; color: rgba(20, 20, 21, 0.62); margin: 0 0 8px; }
+.quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.quiz-count { font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(20, 20, 21, 0.62); }
+.quiz-score { font-size: 11px; color: rgba(20, 20, 21, 0.6); }
+.quiz-q { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--ink); margin: 8px 0 10px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 7px; }
+.quiz-opt {
+  display: flex; align-items: flex-start; gap: 9px; text-align: left; width: 100%;
+  border: 1.5px solid transparent; background: rgba(255, 255, 255, 0.8); border-radius: 12px;
+  padding: 10px 12px; font-family: var(--font-sans); font-size: 13px; line-height: 1.35; color: var(--ink);
+  cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease;
+}
+.quiz-opt:hover:not(:disabled) { background: #fff; border-color: rgba(20, 20, 21, 0.18); }
+.quiz-opt:disabled { cursor: default; }
+.quiz-key { font-size: 11px; font-weight: 700; opacity: 0.55; flex: 0 0 auto; padding-top: 1px; }
+.quiz-opt.is-right { background: #CFEBD8; border-color: #4C9C6A; }
+.quiz-opt.is-wrong { background: #F8C9C1; border-color: #C4453A; }
+.quiz-why { margin-top: 10px; background: rgba(255, 255, 255, 0.62); border-radius: 12px; padding: 10px 12px; }
+.quiz-why strong { display: block; font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 4px; }
+.quiz-why p { font-size: 12px; line-height: 1.5; color: rgba(20, 20, 21, 0.78); margin: 0; }
+.quiz-next { margin-top: 10px; align-self: flex-start; }
+.quiz-summary { display: flex; flex-direction: column; gap: 6px; }
+.quiz-summary strong { font-family: var(--font-display); font-size: 22px; line-height: 1; }
+.quiz-summary span { font-size: 12px; color: rgba(20, 20, 21, 0.7); }
+.quiz-actions { display: flex; gap: 8px; margin-top: 6px; }
+.pill-cta.ghost { background: rgba(20, 20, 21, 0.1); color: var(--ink); }
