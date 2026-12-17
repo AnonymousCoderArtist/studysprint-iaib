@@ -854,7 +854,7 @@
   // =========================================================
   // DASHBOARD DIAL (FOCUS TIMING CARD)
   // =========================================================
-  const DIAL = { c: 72, tickInner: 24, tickOuter: 56, gapDeg: 55, coralR: 21, paleR: 27.5, needleR: 40, handR: 50 };
+  const DIAL = { c: 72, tickInner: 24, tickOuter: 56, gapDeg: 55, coralR: 21, paleR: 32.2, needleR: 40, handR: 50 };
   const DIAL_SWEEP = 360 - DIAL.gapDeg;
   let dialBaseMins = 0;
   let dialGoalMins = 0;
