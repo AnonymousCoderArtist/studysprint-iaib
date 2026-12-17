@@ -646,6 +646,9 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .bento-grid > .card-timing { order: 3; grid-column: span 24; min-height: 330px; }
   .bento-grid > .card-points { order: 4; grid-column: span 24; }
   .bento-grid > .card-ai { order: 5; }
+  /* Feed apna scroll container hai: thread kitna bhi lamba ho,
+     chips aur input bar bottom nav ke upar hi rehte hain. */
+  .card-ai .ai-chat-feed { flex: 0 1 auto; height: 210px; max-height: 32vh; overflow-y: auto; overscroll-behavior: contain; }
 
   .rev-header { flex-wrap: wrap; }
   .rev-body-mobile-flip { flex-direction: column-reverse; align-items: stretch; }

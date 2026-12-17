@@ -633,6 +633,7 @@
   // whole stack collapses back into the bottom edge.
   // =========================================================
   const PEBBLE_COLORS = ['#141415', '#C4D0C8', '#F3EFE3', '#BBEBFB', '#F76A56'];
+  const PEBBLE_RING_COUNT = 9;
   let pebbleEl = null;
   let pebbleRings = [];
   const pebbleState = { p: 0 };
@@ -644,13 +645,13 @@
     pebbleEl = document.createElement('div');
     pebbleEl.className = 'pebble-transition';
     pebbleEl.setAttribute('aria-hidden', 'true');
-    PEBBLE_COLORS.forEach((color) => {
+    for (let i = 0; i < PEBBLE_RING_COUNT; i++) {
       const ring = document.createElement('span');
       ring.className = 'pebble-ring';
-      ring.style.background = color;
+      ring.style.background = PEBBLE_COLORS[i % PEBBLE_COLORS.length];
       pebbleEl.appendChild(ring);
       pebbleRings.push(ring);
-    });
+    }
     document.body.appendChild(pebbleEl);
   }
 
@@ -663,7 +664,7 @@
     const bottom = Math.min(window.innerHeight, r.bottom);
     const width = Math.max(1, right - left);
     const height = Math.max(1, bottom - top);
-    const spacing = Math.max(width * 0.06875, 48);
+    const spacing = Math.max(width * 0.032, 22);
     const fullCover = Math.hypot(width / 2, height) + 2;
     const outerMax = fullCover + (pebbleRings.length - 1) * spacing;
     return { left, top, width, height, spacing, fullCover, outerMax };
