@@ -28,6 +28,19 @@
         />
         <feComposite in="SourceGraphic" in2="goo" operator="atop" />
       </filter>
+      <!-- The same road-map art the Today card uses, tiled as a quiet watermark for the split-sheet panels -->
+      <pattern id="mapArtLight" width="280" height="185" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="0.9">
+          <path d="M108 18 L268 38 M96 36 L266 60 M84 56 L268 86 M72 78 L268 112 M60 100 L264 138 M46 125 L260 164" />
+          <path d="M126 12 L74 176 M148 16 L100 180 M170 20 L128 182 M194 24 L158 184 M218 28 L188 184" />
+        </g>
+      </pattern>
+      <pattern id="mapArtDark" width="280" height="185" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="rgba(20,20,21,0.11)" stroke-width="0.9">
+          <path d="M108 18 L268 38 M96 36 L266 60 M84 56 L268 86 M72 78 L268 112 M60 100 L264 138 M46 125 L260 164" />
+          <path d="M126 12 L74 176 M148 16 L100 180 M170 20 L128 182 M194 24 L158 184 M218 28 L188 184" />
+        </g>
+      </pattern>
     </defs>
   </svg>
 
@@ -434,19 +447,14 @@
               <div class="cap-legend" id="ops-summary-pills"></div>
             </article>
 
-            <!-- Right: Weekly Recap + Illustration Space -->
-            <article class="card card-revenue full-card" style="justify-content:space-between;">
+            <!-- Right: Weekly Recap -->
+            <article class="card card-revenue full-card recap-card">
               <div class="rev-header">
                 <h2 class="display-title">WEEKLY RECAP</h2>
                 <span class="coral-pill" id="ops-streak-pill">0d streak</span>
               </div>
 
-              <div class="illustration-slot light-slot" style="flex:1; min-height: 150px; margin: 12px 0;">
-                <img src="" alt="Weekly Pace Illustration" class="asset-img" />
-                <span class="slot-label">Daily Pace Illustration</span>
-              </div>
-
-              <div class="sub-table" id="ops-recap-table"></div>
+              <div class="sub-table" id="ops-recap-table" style="margin-top:14px;"></div>
             </article>
           </div>
         </section>
@@ -457,6 +465,7 @@
         <section id="view-add" class="dash-view" aria-labelledby="add-heading">
           <div class="split-sheet-shell full-h-sheet">
             <div class="sheet-top-coral">
+              <svg class="panel-art" aria-hidden="true"><rect width="100%" height="100%" /></svg>
               <div class="sheet-top-bar">
                 <div class="sub-title-left">
                   <button class="arrow-circle soft-dark sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
@@ -465,17 +474,14 @@
                 <span class="coral-pill" id="add-mode-badge">new entry</span>
               </div>
 
-              <div class="illustration-slot light-slot" style="flex:1; min-height: 180px;">
-                <img src="" alt="Add Session Illustration" class="asset-img" />
-                <span class="slot-label">Add Session Illustration</span>
-              </div>
-
               <div class="rev-stat-box">
                 <span class="rev-stat-label" id="add-empty-note">Fill in all required fields to log a session.</span>
               </div>
             </div>
 
-            <div class="sheet-bottom-dark" style="justify-content:center; padding-bottom:24px;">
+            <div class="sheet-bottom-dark sheet-form-panel" style="--sheet-pad:24px;">
+              <h2 class="display-title-sm light panel-heading">SESSION DETAILS</h2>
+              <div class="panel-section">
               <form id="session-form" class="study-form" novalidate>
                 <input type="hidden" id="edit-session-id" value="" />
 
@@ -526,6 +532,7 @@
                 </div>
                 <div class="form-status-msg" id="form-status-msg" aria-live="polite"></div>
               </form>
+              </div>
             </div>
           </div>
         </section>
@@ -536,17 +543,13 @@
         <section id="view-history" class="dash-view" aria-labelledby="history-heading">
           <div class="split-sheet-shell full-h-sheet">
             <div class="sheet-top-sage">
+              <svg class="panel-art" aria-hidden="true"><rect width="100%" height="100%" /></svg>
               <div class="sheet-top-bar">
                 <div class="sub-title-left">
                   <button class="arrow-circle soft-dark sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
                   <h1 id="history-heading" class="display-title">HISTORY</h1>
                 </div>
                 <span class="utc-pill" id="history-count-pill">0 sessions</span>
-              </div>
-
-              <div class="illustration-slot light-slot" style="flex:1; min-height: 195px;">
-                <img src="" alt="History Illustration" class="asset-img" />
-                <span class="slot-label">History Illustration Image</span>
               </div>
 
               <div class="timing-footer">
@@ -574,6 +577,8 @@
 
               <div class="report-cards scroll-area" id="history-list"></div>
 
+              <div class="scroll-cue" id="history-scroll-cue" aria-hidden="true" hidden><span>Scroll for more</span></div>
+
               <button type="button" class="fab-btn yellow" data-nav="add" title="Add Session" aria-label="Add Session">
                 <i data-lucide="plus"></i>
               </button>
@@ -587,6 +592,7 @@
         <section id="view-subjects" class="dash-view" aria-labelledby="subjects-heading">
           <div class="split-sheet-shell full-h-sheet">
             <div class="sheet-top-coral">
+              <svg class="panel-art" aria-hidden="true"><rect width="100%" height="100%" /></svg>
               <div class="sheet-top-bar">
                 <div class="sub-title-left">
                   <button class="arrow-circle soft-dark sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
@@ -595,19 +601,14 @@
                 <span class="coral-pill" id="subj-view-count">0 active</span>
               </div>
 
-              <div class="illustration-slot light-slot" style="flex:1; min-height: 145px;">
-                <img src="" alt="Subjects Illustration" class="asset-img" />
-                <span class="slot-label">Subjects Illustration Image</span>
-              </div>
-
-              <div class="rev-metrics" style="flex-direction: row; gap:12px;">
-                <div class="rev-stat-box" style="flex:1; padding:16px;">
+              <div class="subj-stats">
+                <div class="subj-stat">
                   <span class="rev-stat-label">TOTAL LOGGED</span>
-                  <div class="rev-stat-val hero-num" id="sv-total-hours">0h 0m</div>
+                  <div class="rev-stat-val" id="sv-total-hours">0h 0m</div>
                 </div>
-                <div class="rev-stat-box" style="flex:1; padding:16px;">
+                <div class="subj-stat">
                   <span class="rev-stat-label">AVG CONFIDENCE</span>
-                  <div class="rev-stat-val hero-num" id="sv-avg-conf">—</div>
+                  <div class="rev-stat-val" id="sv-avg-conf">—</div>
                 </div>
               </div>
             </div>
@@ -653,16 +654,12 @@
                     </div>
                     <span class="arrow-circle dark"><i data-lucide="arrow-up-right"></i></span>
                   </div>
-                  <div class="illustration-slot light-slot" style="height: 120px; margin-top: 12px;">
-                    <img src="" alt="Priority Illustration" class="asset-img" />
-                    <span class="slot-label">Priority Illustration</span>
-                  </div>
                 </button>
               </div>
             </article>
 
             <!-- Right Card: Live Tier Details & Exam Readiness -->
-            <article class="card card-timing full-card" style="justify-content: space-between;">
+            <article class="card card-timing full-card tier-detail-card">
               <div>
                 <div class="timing-header">
                   <span class="utc-pill" id="tier-detail-badge">NEEDS REVISION</span>
@@ -688,7 +685,7 @@
              7. SYLLABUS MAP (FULL-HEIGHT POINTS VIEW)
              ===================================================== -->
         <section id="view-points" class="dash-view">
-          <div class="sub-grid-2 full-h-grid">
+          <div class="sub-grid-2 full-h-grid map-grid">
             <article class="card card-dark-list full-card" style="padding:14px;">
               <div class="pts-header" style="margin-bottom:10px;">
                 <div class="sub-title-left">
@@ -711,16 +708,12 @@
               </div>
             </article>
 
-            <article class="card card-points full-card" style="justify-content:space-between;">
+            <article class="card card-points full-card map-priority-card">
               <div>
                 <h2 class="display-title">REVISION PRIORITY</h2>
                 <p style="font-size:12.5px; margin-top:6px; opacity:0.8;">Subjects ordered from lowest average confidence to highest.</p>
               </div>
-              <div class="illustration-slot light-slot" style="height:140px; margin:10px 0;">
-                <img src="" alt="Syllabus Map Illustration" class="asset-img" />
-                <span class="slot-label">Syllabus Map Illustration</span>
-              </div>
-              <div class="report-cards scroll-area" id="map-priority-list"></div>
+              <div class="report-cards scroll-area" id="map-priority-list" style="margin-top:14px;"></div>
             </article>
           </div>
         </section>
@@ -784,32 +777,39 @@
               </div>
             </div>
 
-            <div class="sheet-bottom-dark" style="justify-content:center; padding-bottom:24px;">
-              <p class="empty-inline-note" id="timer-empty-note">Start a sprint — finished sessions go straight to Add Session.</p>
-              <div class="form-grid-2">
-                <div class="field-group">
-                  <label for="t-subject">Subject (optional)</label>
-                  <input type="text" id="t-subject" maxlength="40" list="known-subjects" placeholder="e.g. Science" />
+            <div class="sheet-bottom-dark timer-panel" style="--sheet-pad:24px;">
+              <div class="panel-section">
+                <h2 class="display-title-sm light panel-heading">SESSION SETUP</h2>
+                <p class="empty-inline-note" id="timer-empty-note">Start a sprint — finished sessions go straight to Add Session.</p>
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="t-subject">Subject (optional)</label>
+                    <input type="text" id="t-subject" maxlength="40" list="known-subjects" placeholder="e.g. Science" />
+                  </div>
+                  <div class="field-group">
+                    <label for="t-topic">Topic (optional)</label>
+                    <input type="text" id="t-topic" maxlength="80" placeholder="e.g. Kinematics" />
+                  </div>
                 </div>
                 <div class="field-group">
-                  <label for="t-topic">Topic (optional)</label>
-                  <input type="text" id="t-topic" maxlength="80" placeholder="e.g. Kinematics" />
+                  <label for="t-custom-mins">Custom Minutes (1–180)</label>
+                  <div style="display:flex; gap:8px;">
+                    <input type="number" id="t-custom-mins" min="1" max="180" value="25" />
+                    <button type="button" class="pill-cta ice" id="t-apply-mins">Set</button>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="button" class="pill-cta coral" id="timer-start-btn">Start Sprint</button>
+                  <button type="button" class="pill-cta yellow" id="timer-pause-btn" hidden>Pause</button>
+                  <button type="button" class="pill-cta ghost" id="timer-reset-btn">Reset</button>
+                  <button type="button" class="pill-cta ice" id="timer-finish-btn" hidden>Finish &amp; Log</button>
                 </div>
               </div>
-              <div class="field-group">
-                <label for="t-custom-mins">Custom Minutes (1–180)</label>
-                <div style="display:flex; gap:8px;">
-                  <input type="number" id="t-custom-mins" min="1" max="180" value="25" />
-                  <button type="button" class="pill-cta ice" id="t-apply-mins">Set</button>
-                </div>
+
+              <div class="panel-section grow">
+                <h2 class="display-title-sm light panel-heading">TODAY'S LOG</h2>
+                <div class="timeline-list scroll-area" id="timer-today-timeline"></div>
               </div>
-              <div class="form-actions">
-                <button type="button" class="pill-cta coral" id="timer-start-btn">Start Sprint</button>
-                <button type="button" class="pill-cta yellow" id="timer-pause-btn" hidden>Pause</button>
-                <button type="button" class="pill-cta ghost" id="timer-reset-btn">Reset</button>
-                <button type="button" class="pill-cta ice" id="timer-finish-btn" hidden>Finish &amp; Log</button>
-              </div>
-              <div class="timeline-list scroll-area" id="timer-today-timeline"></div>
             </div>
           </div>
         </section>

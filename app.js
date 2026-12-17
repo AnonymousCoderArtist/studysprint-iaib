@@ -439,10 +439,24 @@
       <span class="legend-pill">Active: ${data.weekActiveDaysCount}/7 days</span>
       <span class="legend-pill">Daily avg: ${formatDuration(data.weekMinutes / 7)}</span>
     `;
+    const topSubj = data.topWeekSubject;
+    const weakSubj = data.weakestSubject;
     document.getElementById('ops-recap-table').innerHTML = `
-      <div class="sub-row"><span>Today Logged</span><strong>${formatDuration(data.todayMinutes)} (${data.todayCount})</strong></div>
-      <div class="sub-row"><span>Top Subject (7d)</span><strong>${data.topWeekSubject ? esc(data.topWeekSubject.name) : '—'}</strong></div>
-      <div class="sub-row"><span>Weakest Confidence</span><strong>${data.weakestSubject ? `${esc(data.weakestSubject.name)} (${data.weakestSubject.avgConfidence.toFixed(1)}/5)` : '—'}</strong></div>
+      <div class="sub-row">
+        <span>Today Logged</span>
+        <strong>${formatDuration(data.todayMinutes)}</strong>
+        <span class="recap-sub">${data.todayCount} session(s) logged today</span>
+      </div>
+      <div class="sub-row">
+        <span>Top Subject (7d)</span>
+        <strong>${topSubj ? esc(topSubj.name) : '—'}</strong>
+        <span class="recap-sub">${topSubj ? `${formatDuration(topSubj.weekMinutes)} this week` : 'No sessions this week yet'}</span>
+      </div>
+      <div class="sub-row">
+        <span>Weakest Confidence</span>
+        <strong>${weakSubj ? esc(weakSubj.name) : '—'}</strong>
+        <span class="recap-sub">${weakSubj ? `${weakSubj.avgConfidence.toFixed(1)}/5 across ${weakSubj.count} session(s)` : 'Nothing logged yet'}</span>
+      </div>
     `;
 
     // Subjects Page (Bigger Numbers!)
@@ -504,6 +518,7 @@
     hSubj.value = prev;
 
     renderHistory();
+    requestAnimationFrame(updateHistoryCue);
     refreshIcons();
   }
 
@@ -535,10 +550,14 @@
 
     const listEl = document.getElementById('tier-subjects-list');
     listEl.innerHTML = current.items.length === 0
-      ? `<div class="tier-subj-row"><span>No subjects in this tier right now.</span></div>`
+      ? `<div class="tier-subj-row empty"><span>No subjects in this tier right now.</span></div>`
       : current.items.map((s) => `
           <div class="tier-subj-row">
-            <div><strong>${esc(s.name)}</strong><br/><small>${formatDuration(s.totalMinutes)} • ${s.avgConfidence.toFixed(1)}/5 conf</small></div>
+            <div class="tier-subj-main">
+              <strong class="tier-subj-name">${esc(s.name)}</strong>
+              <span class="tier-subj-meta">${formatDuration(s.totalMinutes)} • ${s.count} session(s) • ${s.daysSince === 0 ? 'studied today' : `${s.daysSince}d ago`}</span>
+            </div>
+            <span class="tier-subj-conf">${s.avgConfidence.toFixed(1)}<small>/5</small></span>
             <button type="button" class="pill-cta dark" data-tier-sprint="${esc(s.name)}">Sprint</button>
           </div>
         `).join('');
@@ -582,6 +601,7 @@
       );
     }
     refreshIcons();
+    if (view === 'history') requestAnimationFrame(updateHistoryCue);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -823,6 +843,17 @@
       renderAll(true);
     }));
   }
+
+  // The history list scrolls behind a floating add button, so show a fade + hint
+  // whenever there are more rows below the fold.
+  function updateHistoryCue() {
+    const listEl = document.getElementById('history-list');
+    const cue = document.getElementById('history-scroll-cue');
+    if (!listEl || !cue) return;
+    cue.hidden = listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight <= 4;
+  }
+  document.getElementById('history-list').addEventListener('scroll', updateHistoryCue, { passive: true });
+  window.addEventListener('resize', updateHistoryCue);
 
   function clearHistoryFilters() {
     hSearch.value = ''; hSubj.value = ''; hFrom.value = ''; hTo.value = '';
