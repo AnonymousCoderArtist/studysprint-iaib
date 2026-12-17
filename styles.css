@@ -516,12 +516,12 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .tl-time { font-family: var(--font-mono); font-size: 11px; color: #8A8A94; width: 58px; flex-shrink: 0; }
 .tl-card { flex: 1; background: #2D2D32; border-radius: 14px; padding: 10px 12px; font-size: 12px; }
 
-.integrations-deck { flex: 0 0 auto; display: flex; flex-direction: column; gap: 26px; align-items: stretch; padding: 6px 22px 10px; }
+.integrations-deck { flex: 0 0 auto; display: flex; flex-direction: column; gap: 26px; align-items: stretch; padding: 6px 4px 10px; }
 /* Fanned arc stack: three rows curve like a fan instead of sitting flat */
 .integrations-deck .int-card { transform: rotate(var(--rot, 0deg)) translateX(var(--dx, 0px)); }
-.integrations-deck .int-card:nth-child(1) { --rot: -2.2deg; --dx: -14px; }
-.integrations-deck .int-card:nth-child(2) { --rot: 0deg; --dx: 16px; }
-.integrations-deck .int-card:nth-child(3) { --rot: 2.2deg; --dx: -14px; }
+.integrations-deck .int-card:nth-child(1) { --rot: -2.2deg; --dx: 0px; }
+.integrations-deck .int-card:nth-child(2) { --rot: 0deg; --dx: 0px; }
+.integrations-deck .int-card:nth-child(3) { --rot: 2.2deg; --dx: 0px; }
 .integrations-deck .int-card:hover { transform: rotate(var(--rot, 0deg)) translate(var(--dx, 0px), -4px); }
 .int-card { border-radius: 999px; padding: 16px 20px 16px 28px; min-height: 0; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 18px; cursor: pointer; transition: transform 0.25s ease; }
 .int-card .int-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
