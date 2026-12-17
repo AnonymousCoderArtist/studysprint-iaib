@@ -76,6 +76,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 /* Weekly Recap: illustration left, the three stat blocks right and full height */
 .recap-body { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 16px; margin-top: 12px; }
 .recap-illo { flex: 0 0 46%; width: 46%; height: auto; max-height: 100%; object-fit: contain; object-position: center; align-self: center; margin: 0; }
+.recap-illo-wide { display: none; }
 .map-wide-band { flex: 0 0 auto; background: transparent; padding: 0; margin-bottom: 10px; }
 .map-wide-band img { display: block; width: 100%; height: auto; max-height: 200px; object-fit: contain; }
 .map-card-top { display: flex; align-items: center; gap: 14px; }
@@ -618,7 +619,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .rev-header { flex-wrap: wrap; }
   .rev-body-mobile-flip { flex-direction: column-reverse; align-items: stretch; }
   .rev-metrics { flex-direction: column; }
-  .rev-chart { height: 170px; gap: 6px; }
+  .rev-chart { flex: 0 0 170px; height: 170px; gap: 6px; }
   .cap-circle { width: 28px; height: 28px; font-size: 9px; }
   .timer-dial { width: 300px; max-width: 88%; }
   .form-grid-2, .integrations-deck { grid-template-columns: 1fr; }
@@ -636,8 +637,14 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .cat-card-yellow .display-title { font-size: 32px; }
   .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 0 0 auto; height: 200px; max-height: none; margin: 4px 0; }
   .subj-view .panel-illo { height: 132px; }
-  .recap-body { flex-direction: column; }
-  .recap-illo { flex: 0 0 auto; width: 100%; max-height: 140px; }
+  .recap-body { flex-direction: column; gap: 10px; }
+  .recap-illo { display: none; }
+  .recap-illo-wide { display: block; width: 100%; height: auto; max-height: 120px; object-fit: contain; margin: 2px 0 4px; }
+  /* Priority Tiers: size the detail card to its content so no subject row is clipped */
+  .tier-view-grid .full-card { height: auto; }
+  .tier-view-grid .tier-subjects-list { max-height: none; }
+  .cat-card-coral .display-title { font-size: 24px; }
+  .cat-card-coral .pill-cta { white-space: nowrap; }
   .map-wide-band { padding: 6px 8px; margin-bottom: 8px; }
   .map-wide-band img { max-height: 120px; }
   .map-illo { width: 34%; max-width: 124px; }
