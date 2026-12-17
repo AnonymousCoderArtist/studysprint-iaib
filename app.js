@@ -957,8 +957,10 @@
     const overlap = phone ? 4 : 6;
     const avail = fr.width - popLeft - 16;
     const cardW = Math.max(76, Math.min(base, Math.floor((avail + overlap * (subs.length - 1)) / subs.length)));
-    const tuck = phone ? 44 : 52;
-    const artH = Math.round(cardW * (phone ? 1.12 : 1.1));
+    // Phone cards are narrow, so they run taller: the picture needs real height
+    // above the folder line or the illustration is just a sliver.
+    const tuck = phone ? 30 : 52;
+    const artH = Math.round(cardW * (phone ? 1.7 : 1.1));
     el.style.setProperty('--cardw', `${cardW}px`);
     el.style.setProperty('--arth', `${artH}px`);
     el.style.setProperty('--tuck', `${tuck}px`);

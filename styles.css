@@ -865,13 +865,13 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   }
   .frow .fnum { top: 6px; font-size: 9px; left: var(--pad, 18px); }
   .frow .flabel { left: var(--pad, 18px); top: 26px; height: 58px; font-size: 24px; }
-  .tier-pop { gap: 0; transform: translateY(calc(-100% + var(--tuck, 44px))); }
+  .tier-pop { gap: 0; transform: translateY(calc(-100% + var(--tuck, 30px))); }
   .tier-pop-card { width: var(--cardw, 118px); height: var(--arth, 132px); padding: 0; border-radius: 14px; }
   .tier-pop-card + .tier-pop-card { margin-left: -4px; }
   .tier-pop-card .pop-art { inset: 0; }
   .tier-pop-card .pop-fallback svg { height: 60px; }
-  .tier-pop-card .pop-txt { bottom: var(--tuck, 44px); padding: 24px 8px 5px; }
-  .tier-pop-card .pop-name { font-size: 11.5px; line-height: 1.06; }
+  .tier-pop-card .pop-txt { bottom: var(--tuck, 30px); padding: 18px 7px 5px; }
+  .tier-pop-card .pop-name { font-size: 11px; line-height: 1.04; }
   .tier-pop.is-narrow .pop-name { font-size: 10px; }
   .tier-pop.is-narrow .pop-meta { font-size: 8px; }
   .tier-pop-card .pop-meta { font-size: 8.5px; }
