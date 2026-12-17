@@ -74,7 +74,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .panel-illo { display: block; flex: 0 1 auto; min-height: 0; width: 100%; object-fit: contain; object-position: center; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; max-height: none; margin: 2px 0; }
 .recap-illo { flex: 0 0 auto; align-self: stretch; width: 100%; height: auto; max-height: 200px; object-fit: contain; margin: 8px 0 6px; }
-.map-wide-band { flex: 0 0 auto; background: #F4EBDC; border-radius: 18px; padding: 8px 12px; margin-bottom: 10px; }
+.map-wide-band { flex: 0 0 auto; background: transparent; padding: 0; margin-bottom: 10px; }
 .map-wide-band img { display: block; width: 100%; height: auto; max-height: 200px; object-fit: contain; }
 .map-card-top { display: flex; align-items: center; gap: 14px; }
 .map-card-top > div { flex: 1; min-width: 0; }
