@@ -73,7 +73,9 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 /* Hand-drawn panel illustrations: transparent PNGs, one per screen, tinted to the card they sit on */
 .panel-illo { display: block; flex: 0 1 auto; min-height: 0; width: 100%; object-fit: contain; object-position: center; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; max-height: none; margin: 2px 0; }
-.recap-illo { flex: 0 0 auto; align-self: center; width: auto; height: 190px; margin: 10px 0 8px; }
+.recap-illo { flex: 0 0 auto; align-self: stretch; width: 100%; height: auto; max-height: 200px; object-fit: contain; margin: 8px 0 6px; }
+.map-wide-band { flex: 0 0 auto; background: #F4EBDC; border-radius: 18px; padding: 8px 12px; margin-bottom: 10px; }
+.map-wide-band img { display: block; width: 100%; height: auto; max-height: 200px; object-fit: contain; }
 .map-card-top { display: flex; align-items: center; gap: 14px; }
 .map-card-top > div { flex: 1; min-width: 0; }
 .map-illo { flex: 0 0 auto; width: 46%; max-width: 268px; height: auto; }
@@ -614,7 +616,9 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .cat-card-yellow .display-title { font-size: 32px; }
   .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 0 0 auto; height: 200px; max-height: none; margin: 4px 0; }
   .subj-view .panel-illo { height: 132px; }
-  .recap-illo { height: 130px; }
+  .recap-illo { max-height: 140px; }
+  .map-wide-band { padding: 6px 8px; margin-bottom: 8px; }
+  .map-wide-band img { max-height: 120px; }
   .map-illo { width: 34%; max-width: 124px; }
   .mobile-only-pill { display: inline-flex; }
 
