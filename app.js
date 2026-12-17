@@ -1018,15 +1018,7 @@
     requestAnimationFrame(() => el.classList.add('is-in'));
   }
 
-  function renderPriorityTiers(data) {
-    const weakValue = document.getElementById('tier-readiness-value');
-    if (weakValue) {
-      const rated = tierSubjectRows().filter((s) => s.conf !== null)
-        .sort((x, y) => x.conf - y.conf || y.minutes - x.minutes);
-      weakValue.textContent = rated.length ? `${rated[0].name} ${rated[0].conf.toFixed(1)}/5` : 'No sessions yet';
-    }
-    const streakEl = document.getElementById('tier-readiness-streak');
-    if (streakEl) streakEl.textContent = `${data.streak}d streak`;
+  function renderPriorityTiers() {
     syncTierRows();
   }
 
