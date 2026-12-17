@@ -2141,9 +2141,23 @@
   // so it is turned into real marks before it reaches the screen: exponents
   // become superscripts and +/- becomes the plus-minus sign.
   function fmtMath(str) {
-    return esc(String(str))
+    let s = esc(String(str));
+    // \sqrt{..} and \frac{..}{..} are turned into real marks: a radical with a
+    // bar over what it covers, and a stacked fraction with a rule between the
+    // two parts, the way a textbook prints them. Roots are unwrapped first so
+    // a root inside a fraction has no braces left when the fraction is read.
+    for (let pass = 0; pass < 6; pass++) {
+      const before = s;
+      s = s.replace(/\\sqrt\{([^{}]*)\}/g, (m, r) =>
+        `<span class="msqrt"><span class="mroot">\u221a</span><span class="mrad">${r}</span></span>`);
+      s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (m, n, d) =>
+        `<span class="mfrac"><span class="mnum">${n}</span><span class="mden">${d}</span></span>`);
+      if (s === before) break;
+    }
+    return s
       .replace(/\+\/-/g, '\u00b1')
-      .replace(/\^(-?\d+|[a-zA-Z])/g, '<sup>$1</sup>');
+      .replace(/\^(-?\d+|[a-zA-Z])/g, '<sup>$1</sup>')
+      .replace(/_([0-9a-zA-Z])/g, '<sub>$1</sub>');
   }
 
   const QUIZ_BANK = {
@@ -2158,7 +2172,7 @@
         q: 'If a and b are the roots of 2x^2 - 7x + 3 = 0, then a + b equals',
         o: ['7/2', '-7/2', '3/2', '7/3'],
         a: 0,
-        why: 'For ax^2 + bx + c = 0 the sum of roots is -b/a. Here a = 2, b = -7, so a + b = -(-7)/2 = 7/2.'
+        why: 'For ax^2 + bx + c = 0 the sum of roots is \\frac{-b}{a}. Here a = 2, b = -7, so a + b = \\frac{-(-7)}{2} = \\frac{7}{2}.'
       },
       {
         q: 'The equation x^2 + kx + 9 = 0 has equal roots. The value of k is',
@@ -2205,7 +2219,7 @@
         q: 'The critical angle for a glass-air interface with refractive index 1.5 is about',
         o: ['41.8 degrees', '48.6 degrees', '30.0 degrees', '60.0 degrees'],
         a: 0,
-        why: 'sin C = 1/n = 1/1.5 = 0.667, so C = sin^-1(0.667) which is about 41.8 degrees.'
+        why: 'sin C = \\frac{1}{n} = \\frac{1}{1.5} = 0.667, so C = sin^-1(0.667) which is about 41.8 degrees.'
       },
       {
         q: 'An object is 5 cm from a convex lens of focal length 10 cm. The image is',
@@ -2308,16 +2322,16 @@
   // card. Every card is editable and every edited card wins over the seed.
   const SHORT_NOTES = {
     'Algebra & Quadratics': [
-      { t: 'The quadratic formula', b: 'x = (-b +/- sqrt(b^2 - 4ac)) / 2a solves any ax^2 + bx + c = 0 with a not 0.' },
+      { t: 'The quadratic formula', b: 'x = \\frac{-b +/- \\sqrt{b^2 - 4ac}}{2a} solves any ax^2 + bx + c = 0 with a not 0.' },
       { t: 'Discriminant tells the nature', b: 'D = b^2 - 4ac. D > 0 two distinct real roots, D = 0 equal roots, D < 0 no real roots.' },
-      { t: 'Sum and product of roots', b: 'For ax^2 + bx + c = 0, sum of roots = -b/a and product = c/a.' },
+      { t: 'Sum and product of roots', b: 'For ax^2 + bx + c = 0, sum of roots = \\frac{-b}{a} and product = \\frac{c}{a}.' },
       { t: 'Factorising by splitting', b: 'Split the middle term into two numbers that multiply to a x c and add to b, then group.' }
     ],
     'Optics & Lenses': [
-      { t: 'Mirror formula', b: '1/v + 1/u = 1/f. All distances are measured from the pole, with the sign convention applied.' },
-      { t: 'Lens formula', b: '1/v - 1/u = 1/f for a thin lens; f is positive for convex, negative for concave.' },
-      { t: 'Magnification', b: 'm = h\'/h = -v/u for a mirror and m = v/u for a lens. Negative m means the image is inverted.' },
-      { t: 'Power of a lens', b: 'P = 1/f with f in metres. Unit is the dioptre; a concave lens has negative power.' }
+      { t: 'Mirror formula', b: '\\frac{1}{v} + \\frac{1}{u} = \\frac{1}{f}. All distances are measured from the pole, with the sign convention applied.' },
+      { t: 'Lens formula', b: '\\frac{1}{v} - \\frac{1}{u} = \\frac{1}{f} for a thin lens; f is positive for convex, negative for concave.' },
+      { t: 'Magnification', b: 'm = \\frac{h\'}{h} = -\\frac{v}{u} for a mirror and m = \\frac{v}{u} for a lens. Negative m means the image is inverted.' },
+      { t: 'Power of a lens', b: 'P = \\frac{1}{f} with f in metres. Unit is the dioptre; a concave lens has negative power.' }
     ],
     'Grammar & Comprehension': [
       { t: 'Subject and verb must agree', b: 'A singular subject takes a singular verb. Phrases between them do not change the number.' },
@@ -2326,8 +2340,8 @@
       { t: 'Tone and purpose', b: 'Ask why the writer wrote it and how they feel about it: the tone words sit in the adjectives they choose.' }
     ],
     'Trigonometry Practice': [
-      { t: 'The three basic ratios', b: 'sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.' },
-      { t: 'Standard angles', b: 'sin 30 = 1/2, sin 45 = 1/sqrt(2), sin 60 = sqrt(3)/2; cos runs the other way round.' },
+      { t: 'The three basic ratios', b: 'sin = \\frac{opposite}{hypotenuse}, cos = \\frac{adjacent}{hypotenuse}, tan = \\frac{opposite}{adjacent}.' },
+      { t: 'Standard angles', b: 'sin 30 = \\frac{1}{2}, sin 45 = \\frac{1}{\\sqrt{2}}, sin 60 = \\frac{\\sqrt{3}}{2}; cos runs the other way round.' },
       { t: 'The Pythagorean identity', b: 'sin^2 A + cos^2 A = 1, and 1 + tan^2 A = sec^2 A.' },
       { t: 'Heights and distances', b: 'Angle of elevation is measured up from the horizontal, depression down. Draw the right triangle first.' }
     ],
@@ -2345,15 +2359,15 @@
     ],
     'Electricity Numericals': [
       { t: "Ohm's law", b: 'V = IR. Current rises with voltage and falls as resistance rises, at constant temperature.' },
-      { t: 'Series and parallel', b: 'Series adds resistances. In parallel the reciprocal adds: 1/R = 1/R1 + 1/R2.' },
-      { t: 'Power and energy', b: 'P = VI = I^2 R = V^2/R. Energy in kWh is power in kW times hours.' },
+      { t: 'Series and parallel', b: 'Series adds resistances. In parallel the reciprocal adds: \\frac{1}{R} = \\frac{1}{R_1} + \\frac{1}{R_2}.' },
+      { t: 'Power and energy', b: 'P = VI = I^2 R = \\frac{V^2}{R}. Energy in kWh is power in kW times hours.' },
       { t: "Heating effect", b: 'Heat produced is H = I^2 R t, which is why a fuse wire with high resistance melts first.' }
     ],
     'Coordinate Geometry': [
-      { t: 'Distance formula', b: 'Distance between two points = sqrt((x2 - x1)^2 + (y2 - y1)^2).' },
-      { t: 'Section formula', b: 'A point dividing a segment in ratio m:n has x = (mx2 + nx1)/(m + n), and the same for y.' },
+      { t: 'Distance formula', b: 'Distance between two points = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}.' },
+      { t: 'Section formula', b: 'A point dividing a segment in ratio m:n has x = \\frac{m x_2 + n x_1}{m + n}, and the same for y.' },
       { t: 'Midpoint', b: 'The midpoint is the average of the two x values and the two y values.' },
-      { t: 'Slope and collinearity', b: 'Slope = (y2 - y1)/(x2 - x1). Three points are collinear when two slopes between them are equal.' }
+      { t: 'Slope and collinearity', b: 'Slope = \\frac{y_2 - y_1}{x_2 - x_1}. Three points are collinear when two slopes between them are equal.' }
     ]
   };
 
@@ -2382,9 +2396,12 @@
     const nav = document.querySelector('.mobile-bottom-nav');
     const navH = phone && nav ? nav.offsetHeight + 26 : 0;
     const head = stage.querySelector('.sn-stage-head');
-    const card = stage.querySelector('.sn-card');
+    const all = [...stage.querySelectorAll('.sn-card')];
     const headH = head ? head.offsetHeight : 16;
-    const cardH = card ? card.offsetHeight : 320;
+    // Every card is as tall as its own text, so the deck is measured against
+    // the tallest one in this topic; a short card then has normal padding
+    // instead of a block of white space under the words.
+    const cardH = all.length ? Math.max(...all.map((c) => c.offsetHeight)) : 320;
     const cardTop = headH + 20;
     stage.style.setProperty('--sn-card-top', `${cardTop}px`);
     const h = cardTop + cardH + 34;

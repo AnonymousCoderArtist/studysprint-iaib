@@ -1093,7 +1093,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .sn-stage { position: sticky; top: 0; height: 280px; perspective: 1400px; }
 .sn-card {
   position: absolute; left: 0; right: 0; top: var(--sn-card-top, 40px); margin: 0 auto;
-  width: 100%; max-width: 520px; height: 320px;
+  width: 100%; max-width: 520px;
   display: flex; flex-direction: column; gap: 10px; padding: 20px 24px 18px;
   background: #FFFFFF; border-radius: 18px; border: 1px solid rgba(20, 20, 21, 0.06);
   box-shadow: 0 16px 30px rgba(20, 20, 21, 0.16);
@@ -1106,9 +1106,18 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .sn-card > * { transition: opacity 0.18s ease; }
 .sn-card:not(.is-top) > * { opacity: 0; }
 .sn-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: rgba(20, 20, 21, 0.5); }
-.sn-title { font-family: var(--font-display); font-size: 34px; line-height: 1.04; margin: 0; letter-spacing: -0.015em; }
-.sn-body { font-size: 19px; line-height: 1.45; color: rgba(20, 20, 21, 0.8); margin: 0; }
+.sn-title { font-family: var(--font-display); font-size: 36px; line-height: 1.04; margin: 0; letter-spacing: -0.015em; }
+.sn-body { font-size: 20px; line-height: 1.45; color: rgba(20, 20, 21, 0.8); margin: 0; }
 .sn-body sup { font-size: 0.7em; line-height: 0; vertical-align: 0.42em; }
+/* Maths marks: a radical with a bar over its radicand, and a stacked
+   fraction with a rule between the two parts. */
+.msqrt { display: inline-block; white-space: nowrap; }
+.mroot { font-size: 1.12em; line-height: 0; }
+.mrad { border-top: 1.5px solid currentColor; padding: 1px 3px 0 2px; margin-left: 1px; }
+.mfrac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 3px; }
+.mnum { padding: 0 4px 2px; }
+.mden { border-top: 1.5px solid currentColor; padding: 2px 4px 0; }
+.sn-body sub, .quiz-q sub, .quiz-opt sub, .quiz-answer-card sub { font-size: 0.72em; line-height: 0; vertical-align: -0.22em; }
 .sn-edit {
   margin-top: auto; align-self: flex-start; border: 0; cursor: pointer;
   font-family: var(--font-sans); font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
@@ -1135,12 +1144,12 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 @media (max-width: 760px) {
   /* phone: the deck sits just under its head, so the whole card is inside the
      pane and above the tab bar as soon as the deck is on screen */
-  .sn-card { max-width: none; height: 258px; padding: 14px 15px 12px; top: var(--sn-card-top, 40px); }
+  .sn-card { max-width: none; padding: 14px 15px 12px; top: var(--sn-card-top, 40px); }
   .sn-stage-head { align-items: baseline; }
   .sn-stage-head .rev-stat-label { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sn-tag { font-size: 9px; white-space: nowrap; flex: 0 0 auto; }
-  .sn-title { font-size: 21px; line-height: 1.06; }
-  .sn-body { font-size: 14px; line-height: 1.4; }
+  .sn-title { font-size: 22px; line-height: 1.06; }
+  .sn-body { font-size: 15px; line-height: 1.42; }
   .sn-kicker { font-size: 9px; }
   .sn-editor { max-width: none; height: 258px; top: var(--sn-card-top, 40px); }
   .quiz-answer-card { min-height: 112px; padding: 14px 14px 16px; }
