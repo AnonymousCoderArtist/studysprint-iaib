@@ -671,9 +671,11 @@
   }
 
   function paintPebble(p) {
-    const { outerMax, spacing } = pebbleMetrics();
+    // Har ring apne fixed hisse par: p=1 par poori screen rangon ki
+    // concentric bands se bhari hoti hai, ek flat colour se nahi.
+    const n = pebbleRings.length;
     pebbleRings.forEach((ring, i) => {
-      const scale = Math.max(0, p - (i * spacing) / outerMax);
+      const scale = Math.max(0, p * ((n - i) / n));
       ring.style.transform = `translate(-50%, -50%) scale(${scale})`;
     });
   }
@@ -686,8 +688,9 @@
     pebbleEl.style.width = `${m.width}px`;
     pebbleEl.style.height = `${m.height}px`;
     pebbleRings.forEach((ring) => {
-      ring.style.width = `${m.outerMax * 2}px`;
-      ring.style.height = `${m.outerMax * 2}px`;
+      const base = (m.fullCover + 140) * 2;
+      ring.style.width = `${base}px`;
+      ring.style.height = `${base}px`;
     });
     pebbleBusy = true;
     pebbleState.p = 0;
@@ -717,6 +720,7 @@
   let noodleEl = null;
   const noodles = [];
   let noodleBusy = false;
+  let lastTransition = null;
 
   function buildNoodles() {
     if (noodleEl) return;
@@ -814,7 +818,11 @@
     if (!document.getElementById(`view-${view}`)) return;
     const current = document.querySelector('.dash-view.active');
     const same = current && current.id === `view-${view}`;
-    const style = (opts && opts.style) || 'pebble';
+    let style = opts && opts.style;
+    if (!style) {
+      style = lastTransition === 'pebble' ? 'noodle' : lastTransition === 'noodle' ? 'pebble' : (Math.random() < 0.5 ? 'pebble' : 'noodle');
+      lastTransition = style;
+    }
     if (same || pebbleBusy || noodleBusy || reducedMotion() || !window.gsap) {
       applyView(view);
       return;
@@ -828,8 +836,7 @@
       if (b.dataset.nav === 'add' && !document.getElementById('edit-session-id').value && !document.getElementById('f-date').value) {
         document.getElementById('f-date').value = getTodayStr();
       }
-      const isTab = !!b.closest('.sidebar, .mobile-bottom-nav');
-      navigateTo(b.dataset.nav, { style: isTab ? 'pebble' : 'noodle' });
+      navigateTo(b.dataset.nav);
     });
   });
 
