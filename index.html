@@ -638,6 +638,21 @@
 
             <div class="sheet-bottom-dark" style="position:relative;">
               <div class="worker-list scroll-area" id="subjects-detail-list"></div>
+
+              <div class="subject-detail" id="subject-detail" hidden>
+                <div class="subj-detail-head">
+                  <button class="arrow-circle soft-dark sm" type="button" id="subj-detail-back" aria-label="Back to subjects"><i data-lucide="arrow-left"></i></button>
+                  <h2 class="display-title light" id="subj-detail-name">SUBJECT</h2>
+                  <span class="tag-pill dark-gold" id="subj-detail-conf">--</span>
+                </div>
+                <div class="subj-detail-stats" id="subj-detail-stats"></div>
+                <span class="rev-stat-label">TOPICS IN THIS SUBJECT</span>
+                <div class="subj-detail-list" id="subj-detail-topics"></div>
+                <span class="rev-stat-label">RECENT SESSIONS</span>
+                <div class="subj-detail-list" id="subj-detail-recent"></div>
+                <div class="paint-cover" id="subj-paint" hidden aria-hidden="true"></div>
+              </div>
+
               <button type="button" class="fab-btn coral" data-nav="add" title="Add Session"><i data-lucide="plus"></i></button>
             </div>
           </div>

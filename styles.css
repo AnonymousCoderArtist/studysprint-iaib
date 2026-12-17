@@ -832,3 +832,23 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   #view-notes .note-detail-card { height: auto; }
   .note-detail-card .recall-check { margin-top: 0; }
 }
+
+/* Subject detail: opens over the dark sheet, wiped in by the paint reveal */
+.worker-row[data-subj] { cursor: pointer; transition: background 0.16s ease, transform 0.16s ease; }
+.worker-row[data-subj]:hover { background: #32323A; transform: translateY(-1px); }
+.subject-detail { position: absolute; inset: 0; background: #1C1C1E; border-radius: 24px 24px 0 0; padding: 18px 20px 30px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; overscroll-behavior: contain; z-index: 4; }
+.subject-detail[hidden] { display: none; }
+.subj-detail-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.subj-detail-head .display-title { font-size: 22px; }
+.subj-detail-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.subj-detail-stat { background: #2A2A2F; border-radius: 14px; padding: 10px 13px; flex: 1 1 0; min-width: 96px; }
+.subj-detail-stat strong { display: block; font-family: var(--font-display); font-size: 20px; line-height: 1.1; color: var(--white); }
+.subj-detail-stat span { font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+.subj-detail-list { display: flex; flex-direction: column; gap: 8px; }
+.subj-detail-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #2A2A2F; border-radius: 14px; padding: 11px 13px; color: var(--white); }
+.subj-detail-row strong { font-size: 13.5px; display: block; }
+.subj-detail-row small { font-size: 11px; color: rgba(255,255,255,0.55); }
+.subj-detail-row .sd-conf { font-family: var(--font-display); font-size: 15px; color: var(--ice); }
+.subj-detail-empty { font-size: 12px; color: rgba(255,255,255,0.5); padding: 2px 2px 6px; }
+.paint-cover { position: absolute; inset: 0; background: var(--coral); pointer-events: none; z-index: 6; will-change: clip-path; border-radius: 24px 24px 0 0; }
+.paint-cover[hidden] { display: none; }

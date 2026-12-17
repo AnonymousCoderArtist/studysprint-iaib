@@ -517,7 +517,7 @@
     document.getElementById('subjects-detail-list').innerHTML = data.subjectList.length === 0
       ? `<div class="card-empty-line">No subjects logged yet. Add your first study session.</div>`
       : data.subjectList.map((s) => `
-          <div class="worker-row">
+          <div class="worker-row" data-subj="${esc(s.name)}" role="button" tabindex="0" aria-label="Open ${esc(s.name)} details">
             <div class="w-info">
               <strong>${esc(s.name)}</strong> <span class="tag-pill dark-gold">Conf ${s.avgConfidence.toFixed(1)}/5</span>
               <p>${formatDuration(s.totalMinutes)} total • ${s.count} session(s) • ${s.daysSince === 0 ? 'Today' : `${s.daysSince}d ago`}</p>
@@ -531,6 +531,19 @@
         navigateTo('timer');
       })
     );
+
+    document.querySelectorAll('#subjects-detail-list .worker-row[data-subj]').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('[data-sprint-subj]')) return;
+        openSubjectDetail(row.dataset.subj);
+      });
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openSubjectDetail(row.dataset.subj);
+        }
+      });
+    });
 
     // Interactive Priority Tiers
     renderPriorityTiers(data);
@@ -731,6 +744,7 @@
     }
     refreshIcons();
     if (view === 'history') requestAnimationFrame(updateHistoryCue);
+    if (view !== 'subjects') closeSubjectDetail();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -1795,7 +1809,145 @@
   }
 
   // =========================================================
-  // 13. BOOT + GSAP ENTRANCE
+  // 13. SUBJECT DETAIL + PAINT-AWAY REVEAL
+  //     Clicking a subject wipes the surface off and the detail
+  //     underneath is what the wipe uncovers. Every row on it
+  //     comes from the saved sessions.
+  // =========================================================
+  function subjectSessions(name) {
+    const key = String(name).toLowerCase();
+    return sessions.filter((s) => String(s.subject).toLowerCase() === key);
+  }
+
+  function openSubjectDetail(name) {
+    const panel = document.getElementById('subject-detail');
+    if (!panel || !name) return;
+
+    const rows = subjectSessions(name);
+    if (rows.length === 0) return;
+
+    const totalMinutes = rows.reduce((sum, s) => sum + s.minutes, 0);
+    const confOf = (s) => (s.topic && recallStore[s.topic] && Number.isFinite(recallStore[s.topic].value)
+      ? recallStore[s.topic].value
+      : s.confidence);
+    const avgConf = rows.reduce((sum, s) => sum + confOf(s), 0) / rows.length;
+    const today = getTodayStr();
+    const lastDate = rows.reduce((max, s) => (s.date > max ? s.date : max), rows[0].date);
+    const daysSince = diffDays(lastDate, today);
+
+    document.getElementById('subj-detail-name').textContent = String(name).toUpperCase();
+    document.getElementById('subj-detail-conf').textContent = `Conf ${avgConf.toFixed(1)}/5`;
+
+    document.getElementById('subj-detail-stats').innerHTML = `
+      <div class="subj-detail-stat"><strong>${formatDuration(totalMinutes)}</strong><span>Total logged</span></div>
+      <div class="subj-detail-stat"><strong>${rows.length}</strong><span>Session${rows.length === 1 ? '' : 's'}</span></div>
+      <div class="subj-detail-stat"><strong>${daysSince === 0 ? 'Today' : `${daysSince}d`}</strong><span>Last studied</span></div>
+    `;
+
+    // topics inside this subject
+    const topicMap = new Map();
+    rows.forEach((s) => {
+      const topic = (s.topic || '').trim();
+      if (!topic) return;
+      const row = topicMap.get(topic) || { topic, minutes: 0, count: 0, confSum: 0 };
+      row.minutes += s.minutes;
+      row.count++;
+      row.confSum += confOf(s);
+      topicMap.set(topic, row);
+    });
+    const topics = [...topicMap.values()].sort((a, b) => b.minutes - a.minutes);
+    document.getElementById('subj-detail-topics').innerHTML = topics.length === 0
+      ? '<p class="subj-detail-empty">No topics logged under this subject yet.</p>'
+      : topics.map((t) => {
+        const note = noteStore[t.topic];
+        const hasNote = !!(note && note.body && note.body.trim());
+        return `
+          <div class="subj-detail-row">
+            <div><strong>${esc(t.topic)}</strong><small>${t.minutes}m • ${t.count} session${t.count === 1 ? '' : 's'}${hasNote ? ' • note' : ''}</small></div>
+            <span class="sd-conf">${(t.confSum / t.count).toFixed(1)}</span>
+          </div>`;
+      }).join('');
+
+    // recent sessions
+    const recent = [...rows].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 4);
+    document.getElementById('subj-detail-recent').innerHTML = recent.map((s) => `
+      <div class="subj-detail-row">
+        <div><strong>${esc(s.topic || s.subject)}</strong><small>${s.date} • ${formatDuration(s.minutes)}</small></div>
+        <span class="sd-conf">${confOf(s).toFixed(1)}</span>
+      </div>`).join('');
+
+    panel.hidden = false;
+    panel.scrollTop = 0;
+    playPaintAway(panel);
+    refreshIcons();
+  }
+
+  function closeSubjectDetail() {
+    const panel = document.getElementById('subject-detail');
+    if (!panel || panel.hidden) return;
+    panel.hidden = true;
+    const cover = document.getElementById('subj-paint');
+    if (cover) {
+      cover.hidden = true;
+      cover.style.clipPath = '';
+      cover.style.filter = '';
+    }
+    if (window.gsap) gsap.killTweensOf(paintState);
+  }
+
+  // The wipe: a lobed boundary sweeping off to the left. clip-path only,
+  // a short blur on the cover so the edge reads as wet paint, nothing
+  // on the content underneath.
+  const paintState = { p: 1 };
+
+  function paintPolygon(el, p) {
+    const w = el.clientWidth || 1;
+    const h = el.clientHeight || 1;
+    const pad = 60;
+    const edge = -pad + p * (w + pad * 2);
+    const steps = 16;
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const y = (h * i) / steps;
+      const wob = Math.sin(i * 1.55 + p * 6.2) * 30 + Math.sin(i * 0.72 - p * 3.4) * 16;
+      pts.push(`${(edge + wob).toFixed(1)}px ${y.toFixed(1)}px`);
+    }
+    return `polygon(${pts.join(',')}, ${w + pad}px ${h + pad}px, ${w + pad}px ${-pad}px)`;
+  }
+
+  function playPaintAway(panel) {
+    const cover = document.getElementById('subj-paint');
+    if (!cover) return;
+    cover.hidden = false;
+    cover.style.filter = 'blur(6px)';
+    cover.style.clipPath = paintPolygon(cover, 0);
+
+    if (!window.gsap) {
+      cover.hidden = true;
+      cover.style.filter = '';
+      return;
+    }
+
+    paintState.p = 0;
+    gsap.killTweensOf(paintState);
+    gsap.to(paintState, {
+      p: 1,
+      duration: 0.72,
+      ease: 'power2.inOut',
+      onUpdate: () => { cover.style.clipPath = paintPolygon(cover, paintState.p); },
+      onComplete: () => {
+        cover.hidden = true;
+        cover.style.filter = '';
+        cover.style.clipPath = '';
+      }
+    });
+  }
+
+  const subjBack = document.getElementById('subj-detail-back');
+  if (subjBack) subjBack.addEventListener('click', closeSubjectDetail);
+
+  // =========================================================
+  // 14. BOOT + GSAP ENTRANCE
   // =========================================================
   resetSessionForm();
   updateTimerUI();
