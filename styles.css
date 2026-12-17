@@ -1005,7 +1005,9 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   #view-categories { flex: 0 0 auto; padding-bottom: 44px; }
   #view-categories .tier-view-grid { flex: 0 0 auto; }
   #view-notes .notes-grid { flex: 0 0 auto; }
-  #view-notes .note-detail-card { height: auto; }
+  /* the pane keeps its own scroller on phone too, so the deck pins and the
+     page itself never has to scroll for it */
+  #view-notes .note-detail-card { height: 560px; }
   .note-detail-card .recall-check { margin-top: 0; }
 }
 
@@ -1069,3 +1071,72 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 /* Exponents in the question bank sit as real superscripts without pushing
    the line height around */
 .quiz-q sup, .quiz-opt sup, .quiz-answer-card sup { font-size: 0.7em; line-height: 0; vertical-align: 0.42em; }
+
+/* =========================================================
+   SHORT NOTES: a pinned deck inside the pane's own scroller.
+   The pane scrolls (not the app shell), the stage sticks, and
+   scroll progress inside the pane flips the deck and peels the
+   cards off one at a time.
+   ========================================================= */
+.sn-block { display: flex; flex-direction: column; gap: 8px; }
+.sn-stage-head { position: absolute; left: 0; right: 0; top: 0; z-index: 25; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+.sn-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: rgba(20, 20, 21, 0.5); }
+.sn-hint {
+  position: absolute; left: 0; right: 0; bottom: 2px; z-index: 25;
+  text-align: center; font-size: 11px; color: rgba(20, 20, 21, 0.5); margin: 0;
+  pointer-events: none;
+}
+.sn-pin { position: relative; height: 860px; }
+.sn-stage { position: sticky; top: 0; height: 280px; perspective: 1400px; }
+.sn-card {
+  position: absolute; left: 0; right: 0; top: calc(50% - 131px); margin: 0 auto;
+  width: 100%; max-width: 430px; height: 262px;
+  display: flex; flex-direction: column; gap: 8px; padding: 15px 18px 14px;
+  background: #FFFFFF; border-radius: 18px; border: 1px solid rgba(20, 20, 21, 0.06);
+  box-shadow: 0 16px 30px rgba(20, 20, 21, 0.16);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transform-style: preserve-3d; will-change: transform;
+  transform: rotateY(-180deg);
+}
+.sn-card.is-front { transform: rotateY(0deg); }
+/* Only the top card carries text; the ones behind it read as card edges */
+.sn-card > * { transition: opacity 0.18s ease; }
+.sn-card:not(.is-top) > * { opacity: 0; }
+.sn-kicker { font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; color: rgba(20, 20, 21, 0.5); }
+.sn-title { font-family: var(--font-display); font-size: 21px; line-height: 1.08; margin: 0; letter-spacing: -0.01em; }
+.sn-body { font-size: 13px; line-height: 1.5; color: rgba(20, 20, 21, 0.78); margin: 0; }
+.sn-body sup { font-size: 0.7em; line-height: 0; vertical-align: 0.42em; }
+.sn-edit {
+  margin-top: auto; align-self: flex-start; border: 0; cursor: pointer;
+  font-family: var(--font-sans); font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 6px 11px; border-radius: 999px;
+  background: rgba(20, 20, 21, 0.08); color: var(--ink);
+}
+.sn-edit:hover { background: rgba(20, 20, 21, 0.16); }
+/* The editor sits flat on top of the deck: a textarea never goes on a
+   rotated face, it blurs and stops taking clicks there. */
+.sn-editor {
+  position: absolute; left: 0; right: 0; top: 0; margin: 0 auto; z-index: 30;
+  width: 100%; max-width: 430px; height: 262px;
+  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;
+  background: #FFFFFF; border-radius: 18px; box-shadow: 0 18px 34px rgba(20, 20, 21, 0.22);
+}
+.sn-editor[hidden] { display: none; }
+.sn-editor input, .sn-editor textarea {
+  width: 100%; border: 0; outline: 0; font-family: var(--font-sans);
+  background: rgba(20, 20, 21, 0.05); border-radius: 10px; padding: 8px 10px; color: var(--ink);
+}
+.sn-editor input { font-size: 13px; font-weight: 700; }
+.sn-editor textarea { flex: 1; resize: none; font-size: 12.5px; line-height: 1.5; }
+.sn-ed-actions { display: flex; gap: 8px; }
+@media (max-width: 760px) {
+  .sn-card { max-width: none; height: 236px; padding: 13px 15px 12px; top: calc(50% - 118px); }
+  .sn-stage { height: 256px; }
+  .sn-title { font-size: 18px; }
+  .sn-body { font-size: 12.5px; }
+  .sn-editor { max-width: none; height: 236px; }
+}
+
+/* Room for the deck's own scroll travel inside the pane */
+.note-tail { height: 150px; flex: 0 0 auto; }
+@media (max-width: 760px) { .note-tail { height: 130px; } }

@@ -908,6 +908,15 @@
                   </div>
                 </section>
 
+                <!-- Short notes: a pinned deck. The pane scrolls, the stage
+                     sticks, and scroll progress inside the pane flips the deck
+                     open and peels the cards off one at a time. -->
+                <section class="sn-block" id="sn-block">
+                  <div class="sn-pin" id="sn-pin">
+                    <div class="sn-stage" id="sn-stage"></div>
+                  </div>
+                </section>
+
                 <section class="recall-card">
                   <div class="recall-head">
                     <span class="rev-stat-label">RECALL CHECK</span>
@@ -917,6 +926,7 @@
                   <p class="recall-note" id="recall-note">The score from this check sets the topic's confidence, so Priority Tiers and Weakest Subject stay true.</p>
                 </section>
 
+                <div class="note-tail" aria-hidden="true"></div>
                 <div class="paint-cover note-paint" id="note-paint" hidden aria-hidden="true"></div>
               </div>
             </article>

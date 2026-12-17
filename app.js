@@ -70,6 +70,8 @@
   const RECALL_KEY = 'studysprint.recall';
   let noteStore = readStore(NOTES_KEY);
   let recallStore = readStore(RECALL_KEY);
+  const SHORT_KEY = 'ss-short-notes-v1';
+  let shortStore = readStore(SHORT_KEY);
   let activeNoteTopic = null;
 
   function readStore(key) {
@@ -86,6 +88,7 @@
     try {
       localStorage.setItem(NOTES_KEY, JSON.stringify(noteStore));
       localStorage.setItem(RECALL_KEY, JSON.stringify(recallStore));
+      localStorage.setItem(SHORT_KEY, JSON.stringify(shortStore));
     } catch {
       /* storage full or blocked: the note stays in the box on screen */
     }
@@ -1072,6 +1075,9 @@
     if (view === 'history') requestAnimationFrame(updateHistoryCue);
     // Field rows are sized to the card, which only has a height once the view is shown.
     if (view === 'categories') requestAnimationFrame(() => renderFolderField());
+    // The deck's stage is sized to the pane, which only has a height once the
+    // view is on screen.
+    if (view === 'notes') requestAnimationFrame(() => { sizeShortStage(); syncShortDeck(); });
     if (view !== 'subjects') closeSubjectDetail();
     if (opts && typeof opts.after === 'function') requestAnimationFrame(opts.after);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -2296,6 +2302,247 @@
     return `c${band}`;
   }
 
+
+  // Short notes: written ahead of time and shipped as static data, so the
+  // build needs no key and no network. Class 12 CBSE level, one idea per
+  // card. Every card is editable and every edited card wins over the seed.
+  const SHORT_NOTES = {
+    'Algebra & Quadratics': [
+      { t: 'The quadratic formula', b: 'x = (-b +/- sqrt(b^2 - 4ac)) / 2a solves any ax^2 + bx + c = 0 with a not 0.' },
+      { t: 'Discriminant tells the nature', b: 'D = b^2 - 4ac. D > 0 two distinct real roots, D = 0 equal roots, D < 0 no real roots.' },
+      { t: 'Sum and product of roots', b: 'For ax^2 + bx + c = 0, sum of roots = -b/a and product = c/a.' },
+      { t: 'Factorising by splitting', b: 'Split the middle term into two numbers that multiply to a x c and add to b, then group.' }
+    ],
+    'Optics & Lenses': [
+      { t: 'Mirror formula', b: '1/v + 1/u = 1/f. All distances are measured from the pole, with the sign convention applied.' },
+      { t: 'Lens formula', b: '1/v - 1/u = 1/f for a thin lens; f is positive for convex, negative for concave.' },
+      { t: 'Magnification', b: 'm = h\'/h = -v/u for a mirror and m = v/u for a lens. Negative m means the image is inverted.' },
+      { t: 'Power of a lens', b: 'P = 1/f with f in metres. Unit is the dioptre; a concave lens has negative power.' }
+    ],
+    'Grammar & Comprehension': [
+      { t: 'Subject and verb must agree', b: 'A singular subject takes a singular verb. Phrases between them do not change the number.' },
+      { t: 'Tense consistency', b: 'Keep one tense across a sentence unless the time actually changes; reported speech shifts back one step.' },
+      { t: 'Inference questions', b: 'The answer is implied by the passage, not stated word for word. Reject options the passage never supports.' },
+      { t: 'Tone and purpose', b: 'Ask why the writer wrote it and how they feel about it: the tone words sit in the adjectives they choose.' }
+    ],
+    'Trigonometry Practice': [
+      { t: 'The three basic ratios', b: 'sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.' },
+      { t: 'Standard angles', b: 'sin 30 = 1/2, sin 45 = 1/sqrt(2), sin 60 = sqrt(3)/2; cos runs the other way round.' },
+      { t: 'The Pythagorean identity', b: 'sin^2 A + cos^2 A = 1, and 1 + tan^2 A = sec^2 A.' },
+      { t: 'Heights and distances', b: 'Angle of elevation is measured up from the horizontal, depression down. Draw the right triangle first.' }
+    ],
+    'Chemical Reactions': [
+      { t: 'Balancing an equation', b: 'Atoms of each element must match on both sides. Change coefficients only, never the formulae.' },
+      { t: 'Combination and decomposition', b: 'Combination joins two or more reactants into one product; decomposition breaks one compound into two or more.' },
+      { t: 'Displacement reactions', b: 'A more reactive metal displaces a less reactive metal from its salt solution.' },
+      { t: 'Oxidation and reduction', b: 'Oxidation is loss of electrons, reduction is gain. Both always happen together.' }
+    ],
+    'Modern World Notes': [
+      { t: 'Causes of the First World War', b: 'Militarism, alliances, imperialism and nationalism, set off by the assassination at Sarajevo in 1914.' },
+      { t: 'The Russian Revolution', b: '1917: food shortages and war losses brought down the Tsar, and the Bolsheviks took power under Lenin.' },
+      { t: 'Rise of dictatorships', b: 'The Depression and weak democracies let Mussolini, Hitler and others build one-party states in the 1930s.' },
+      { t: 'Causes of the Second World War', b: 'The Treaty of Versailles, expansionism and the failure of the League of Nations, opened by the invasion of Poland in 1939.' }
+    ],
+    'Electricity Numericals': [
+      { t: "Ohm's law", b: 'V = IR. Current rises with voltage and falls as resistance rises, at constant temperature.' },
+      { t: 'Series and parallel', b: 'Series adds resistances. In parallel the reciprocal adds: 1/R = 1/R1 + 1/R2.' },
+      { t: 'Power and energy', b: 'P = VI = I^2 R = V^2/R. Energy in kWh is power in kW times hours.' },
+      { t: "Heating effect", b: 'Heat produced is H = I^2 R t, which is why a fuse wire with high resistance melts first.' }
+    ],
+    'Coordinate Geometry': [
+      { t: 'Distance formula', b: 'Distance between two points = sqrt((x2 - x1)^2 + (y2 - y1)^2).' },
+      { t: 'Section formula', b: 'A point dividing a segment in ratio m:n has x = (mx2 + nx1)/(m + n), and the same for y.' },
+      { t: 'Midpoint', b: 'The midpoint is the average of the two x values and the two y values.' },
+      { t: 'Slope and collinearity', b: 'Slope = (y2 - y1)/(x2 - x1). Three points are collinear when two slopes between them are equal.' }
+    ]
+  };
+
+  function shortCards(topic) {
+    const seed = SHORT_NOTES[topic] || [];
+    const saved = shortStore[topic] || {};
+    return seed.map((c, i) => ({
+      title: saved[i] && saved[i].title != null ? saved[i].title : c.t,
+      body: saved[i] && saved[i].body != null ? saved[i].body : c.b,
+      edited: !!(saved[i] && (saved[i].body != null || saved[i].title != null))
+    }));
+  }
+
+  function sizeShortStage() {
+    const stage = document.getElementById('sn-stage');
+    const pane = document.getElementById('note-detail');
+    const pin = document.getElementById('sn-pin');
+    const tail = document.querySelector('.note-tail');
+    if (!stage || !pane || !pin) return;
+
+    // The stage fills the pane, so while the deck is pinned the pane reads as
+    // the deck instead of leaving a block of empty card underneath it.
+    // leave the pane's own padding clear so the deck's head and hint are not
+    // clipped by the pane's edge
+    const h = pane.clientHeight - 44;
+    if (h > 140) stage.style.height = `${h}px`;
+
+    // The pin is the scroll track the deck travels over: one step per card
+    // that actually leaves (the last card stays, so the deck never ends blank).
+    const n = stage.querySelectorAll('.sn-card').length || 1;
+    const steps = Math.max(0, n - 2);
+    const per = 150;
+    pin.style.height = `${stage.offsetHeight + steps * per}px`;
+
+    // The pane has to be able to scroll far enough for the deck to finish.
+    if (tail) {
+      tail.style.height = '120px';
+      const total = pin.offsetHeight - stage.offsetHeight;
+      const pinTopInPane = pin.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+      const needed = pinTopInPane + total + 24;
+      const have = pane.scrollHeight - pane.clientHeight;
+      if (needed > have) tail.style.height = `${120 + (needed - have)}px`;
+    }
+  }
+
+  function renderShortDeck(row) {
+    const stage = document.getElementById('sn-stage');
+    const block = document.getElementById('sn-block');
+    const pin = document.getElementById('sn-pin');
+    if (!stage || !block || !pin) return;
+    if (!row) { block.hidden = true; return; }
+    const cards = shortCards(row.topic);
+    block.hidden = cards.length === 0;
+    if (!cards.length) return;
+
+    stage.innerHTML = `
+      <div class="sn-stage-head">
+        <span class="rev-stat-label">SHORT NOTES · ${esc(String(row.topic).toUpperCase())}</span>
+        <span class="sn-tag">AI generated · editable</span>
+      </div>` + cards.map((c, i) => `
+      <article class="sn-card${i === 0 ? ' is-front is-top' : ''}" data-sn="${i}" style="z-index:${20 - i}">
+        <span class="sn-kicker">CARD ${i + 1} OF ${cards.length}${c.edited ? ' · EDITED' : ''}</span>
+        <h3 class="sn-title">${esc(c.title)}</h3>
+        <p class="sn-body">${fmtMath(c.body)}</p>
+        <button type="button" class="sn-edit" data-sn-edit="${i}">Edit</button>
+      </article>`).join('') + '<p class="sn-hint">Scroll to flip through the cards</p>';
+
+    sizeShortStage();
+    const stageH = stage.offsetHeight || 280;
+    pin.style.height = `${stageH + (cards.length - 1) * 200}px`;
+    deckState = { flipped: false, cards: [...stage.querySelectorAll('.sn-card')], stage, pin };
+    syncShortDeck();
+  }
+
+  let deckState = null;
+  let deckRaf = 0;
+
+  function syncShortDeck() {
+    if (!deckState) return;
+    const { cards, stage, pin } = deckState;
+    if (!cards.length) return;
+    const pane = document.getElementById('note-detail');
+    const paneR = pane.getBoundingClientRect();
+    const pinR = pin.getBoundingClientRect();
+    const total = Math.max(1, pin.offsetHeight - stage.offsetHeight);
+    // How far the pinned stage has travelled over the pin: 0 at the start,
+    // 1 when the deck has played out.
+    const p = Math.min(1, Math.max(0, (stage.getBoundingClientRect().top - pinR.top) / total));
+
+    // 1. enter: the cards rise into place
+    const enter = Math.min(1, Math.max(0, p / 0.12));
+    // 2. flip at 18%: the front card turns away, the rest fan out facing us
+    const wantFlip = p > 0.18;
+    if (wantFlip !== deckState.flipped) {
+      deckState.flipped = wantFlip;
+      if (window.gsap && !reducedMotion()) {
+        gsap.to(cards[0], { rotateY: wantFlip ? 180 : 0, duration: 1.05, ease: 'elastic.out(1, 0.62)', overwrite: true });
+        cards.slice(1).forEach((c, k) => {
+          gsap.to(c, {
+            rotateY: wantFlip ? 0 : -180,
+            rotate: wantFlip ? tiltOf(k) : 0,
+            duration: 1.05,
+            delay: wantFlip ? k * 0.05 : 0,
+            ease: 'elastic.out(1, 0.62)',
+            overwrite: true
+          });
+        });
+      } else {
+        cards[0].style.transform = `rotateY(${wantFlip ? 180 : 0}deg)`;
+        cards.slice(1).forEach((c, k) => { c.style.transform = `rotateY(${wantFlip ? 0 : -180}deg) rotate(${wantFlip ? tiltOf(k) : 0}deg)`; });
+      }
+    }
+
+    // 3. dismiss: the card on top leaves first, so the notes read 1, 2, 3, 4
+    const leaves = Math.max(0, cards.length - 2);   // the last card stays
+    const step = leaves ? 0.62 / leaves : 1;
+    const locals = cards.map((c, i) => {
+      if (i === 0 || i > leaves) return 0;
+      const start = 0.3 + (i - 1) * step;
+      return Math.min(1, Math.max(0, (p - start) / step));
+    });
+
+    cards.forEach((c, i) => {
+      if (i === 0) {
+        if (window.gsap && !reducedMotion()) gsap.set(c, { y: (1 - enter) * 26 });
+        return;
+      }
+      const local = locals[i];
+      const lift = -local * 140;
+      c.style.opacity = String(1 - local);
+      if (window.gsap && !reducedMotion()) gsap.set(c, { y: lift + (1 - enter) * 26, x: local * 10, rotate: tiltOf(i - 1) + local * 18 });
+      else c.style.transform = `translateY(${lift}px)`;
+    });
+
+    // Only the card on top carries text; the ones behind it read as edges.
+    let top = 0;
+    if (wantFlip) {
+      top = cards.length - 1;
+      for (let i = 1; i < cards.length; i++) {
+        if (locals[i] < 0.5) { top = i; break; }
+      }
+    }
+    cards.forEach((c, i) => c.classList.toggle('is-top', i === top));
+  }
+
+  function tiltOf(k) {
+    return [-5, 3, -2, 6][k % 4];
+  }
+
+  function openShortEditor(i) {
+    const stage = document.getElementById('sn-stage');
+    const topic = activeNoteTopic;
+    if (!stage || !topic) return;
+    const cards = shortCards(topic);
+    const card = cards[i];
+    if (!card) return;
+    let ed = document.getElementById('sn-editor');
+    if (!ed) {
+      ed = document.createElement('div');
+      ed.id = 'sn-editor';
+      ed.className = 'sn-editor';
+      stage.appendChild(ed);
+    }
+    ed.hidden = false;
+    ed.innerHTML = `
+      <span class="rev-stat-label">EDIT CARD ${i + 1}</span>
+      <input type="text" id="sn-ed-title" value="${esc(card.title)}">
+      <textarea id="sn-ed-body">${esc(card.body)}</textarea>
+      <div class="note-save-row">
+        <span class="note-hint">Generated note, edit as you like</span>
+        <span class="sn-ed-actions">
+          <button type="button" class="pill-cta ghost" data-sn-cancel>Cancel</button>
+          <button type="button" class="pill-cta dark" data-sn-save="${i}">Save</button>
+        </span>
+      </div>`;
+  }
+
+  function saveShortEditor(i) {
+    const ed = document.getElementById('sn-editor');
+    if (!ed || !activeNoteTopic) return;
+    const title = document.getElementById('sn-ed-title').value.trim();
+    const body = document.getElementById('sn-ed-body').value.trim();
+    if (!shortStore[activeNoteTopic]) shortStore[activeNoteTopic] = {};
+    shortStore[activeNoteTopic][i] = { title, body };
+    writeStores();
+    ed.hidden = true;
+    renderShortDeck(topicRows().find((r) => r.topic === activeNoteTopic));
+  }
+
   function renderNotes() {
     const listEl = document.getElementById('notes-list');
     if (!listEl) return;
@@ -2337,6 +2584,7 @@
       empty.hidden = false;
       return;
     }
+
     body.hidden = false;
     empty.hidden = true;
 
@@ -2352,6 +2600,7 @@
     updateNoteHint(row.topic);
 
     if (quiz && quiz.topic !== row.topic) quiz = null;
+    renderShortDeck(row);
     renderRecallBody(row);
   }
 
@@ -2503,6 +2752,12 @@
   const notesView = document.getElementById('view-notes');
   if (notesView) {
     notesView.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-sn-edit]');
+      if (editBtn) { openShortEditor(Number(editBtn.dataset.snEdit)); return; }
+      if (e.target.closest('[data-sn-cancel]')) { const ed = document.getElementById('sn-editor'); if (ed) ed.hidden = true; return; }
+      const saveBtn = e.target.closest('[data-sn-save]');
+      if (saveBtn) { saveShortEditor(Number(saveBtn.dataset.snSave)); return; }
+
       const rowBtn = e.target.closest('.note-row');
       if (rowBtn) {
         const next = rowBtn.dataset.topic;
@@ -2582,6 +2837,13 @@
 
     const noteBodyEl = document.getElementById('note-body');
     if (noteBodyEl) noteBodyEl.addEventListener('input', () => updateNoteHint(activeNoteTopic));
+
+    const notePane = document.getElementById('note-detail');
+    if (notePane) notePane.addEventListener('scroll', () => {
+      if (deckRaf) return;
+      deckRaf = requestAnimationFrame(() => { deckRaf = 0; syncShortDeck(); });
+    });
+    window.addEventListener('resize', () => { sizeShortStage(); syncShortDeck(); });
   }
 
   // =========================================================
