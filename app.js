@@ -1349,12 +1349,53 @@
       : `<div class="avatar-slot"><img src="" alt="Assistant" class="asset-img" /><span class="img-fallback-txt">SS</span></div><div class="ai-bubble">${esc(text)}</div>`;
     assistantFeed.appendChild(row);
     assistantFeed.scrollTop = assistantFeed.scrollHeight;
+    return row;
+  }
+
+  // =========================================================
+  // 10b. CHAT REVEAL: bubble pops in, typing indicator, answer expands
+  // =========================================================
+  function bubbleIn(row) {
+    if (!window.gsap || reducedMotion()) return;
+    const bubble = row.querySelector('.ai-bubble');
+    gsap.from(row, { opacity: 0, y: 10, scale: 0.94, duration: 0.3, ease: 'power2.out', clearProps: 'transform' });
+    if (bubble) {
+      gsap.from(bubble, {
+        height: 0,
+        paddingTop: 0,
+        paddingBottom: 0,
+        opacity: 0,
+        duration: 0.34,
+        delay: 0.06,
+        ease: 'power2.out',
+        onComplete: () => { bubble.style.height = ''; bubble.style.paddingTop = ''; bubble.style.paddingBottom = ''; }
+      });
+    }
+  }
+
+  function typingRow() {
+    const row = document.createElement('div');
+    row.className = 'ai-msg-row ai-typing-row';
+    row.innerHTML = '<div class="avatar-slot"><img src="" alt="Assistant" class="asset-img" /><span class="img-fallback-txt">SS</span></div>'
+      + '<div class="ai-bubble ai-typing"><span></span><span></span><span></span></div>';
+    assistantFeed.appendChild(row);
+    assistantFeed.scrollTop = assistantFeed.scrollHeight;
+    return row;
   }
 
   function askAssistant(q) {
     if (!q.trim()) return;
-    pushMsg(q, true);
-    pushMsg(answerQuestion(q), false);
+    bubbleIn(pushMsg(q, true));
+    const answer = answerQuestion(q);
+    if (!window.gsap || reducedMotion()) {
+      bubbleIn(pushMsg(answer, false));
+      return;
+    }
+    const typing = typingRow();
+    setTimeout(() => {
+      typing.remove();
+      bubbleIn(pushMsg(answer, false));
+    }, 460);
   }
   document.querySelectorAll('[data-ask]').forEach((b) => b.addEventListener('click', () => askAssistant(b.dataset.ask)));
   document.getElementById('assistant-form').addEventListener('submit', (e) => { e.preventDefault(); askAssistant(assistantInput.value); assistantInput.value = ''; });

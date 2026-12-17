@@ -703,3 +703,22 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 /* Add Session caption: wrap instead of clipping */
 #add-empty-note { white-space: normal; line-height: 1.35; font-size: 12.5px; }
 .sheet-top-coral .rev-stat-box { overflow: visible; }
+
+/* =========================================================
+   STUDY ASSISTANT: typing indicator
+   ========================================================= */
+.ai-typing { display: inline-flex; align-items: center; gap: 4px; padding: 11px 13px; }
+.ai-typing span {
+  width: 5px; height: 5px; border-radius: 50%; background: #9A9AA5;
+  animation: aiDot 0.9s ease-in-out infinite;
+}
+.ai-typing span:nth-child(2) { animation-delay: 0.14s; }
+.ai-typing span:nth-child(3) { animation-delay: 0.28s; }
+@keyframes aiDot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+.ai-bubble { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .ai-typing span { animation: none; opacity: 0.7; }
+}
