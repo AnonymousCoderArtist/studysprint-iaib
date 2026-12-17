@@ -936,15 +936,16 @@
   }
 
   (function buildDialTicks() {
-    const layer = document.getElementById('dial-ticks');
-    if (!layer) return;
     let out = '';
     for (let i = 0; i < 80; i++) {
       const [x1, y1] = dialPt(DIAL.tickInner, i * 4.5);
       const [x2, y2] = dialPt(DIAL.tickOuter, i * 4.5);
       out += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>`;
     }
-    layer.innerHTML = out;
+    ['dial-ticks', 'timer-dial-ticks'].forEach((id) => {
+      const layer = document.getElementById(id);
+      if (layer) layer.innerHTML = out;
+    });
   })();
 
   function renderDial() {
@@ -993,7 +994,7 @@
   setInterval(updateRealClock, 1000);
   updateRealClock();
 
-  const TIMER_CIRC = 2 * Math.PI * 28.5;
+  const TIMER_CIRC = 2 * Math.PI * 58;
   let timerTotalMs = 25 * 60 * 1000;
   let timerRemainingMs = timerTotalMs;
   let timerEndTime = null;
@@ -1009,8 +1010,8 @@
     document.getElementById('timer-arc').setAttribute('stroke-dashoffset', (TIMER_CIRC * (1 - frac)).toFixed(2));
     const handAngle = ((1 - frac) * 360 - 90) * (Math.PI / 180);
     const hand = document.getElementById('timer-sec-hand');
-    hand.setAttribute('x2', (110 + 62 * Math.cos(handAngle)).toFixed(1));
-    hand.setAttribute('y2', (110 + 62 * Math.sin(handAngle)).toFixed(1));
+    hand.setAttribute('x2', (72 + 44 * Math.cos(handAngle)).toFixed(1));
+    hand.setAttribute('y2', (72 + 44 * Math.sin(handAngle)).toFixed(1));
     renderDial();
   }
 

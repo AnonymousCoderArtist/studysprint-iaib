@@ -315,7 +315,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .dial-svg { width: 66.5%; height: auto; aspect-ratio: 1 / 1; max-height: 100%; max-width: 100%; overflow: visible; display: block; }
 .dial-num { font-family: var(--font-sans); font-size: 7.4px; font-weight: 600; letter-spacing: 0.02em; fill: #33423A; }
 .clock-svg { width: 168px; height: 168px; max-height: 100%; }
-.big-timer-clock { width: 265px; height: 265px; }
+.timer-dial { width: 400px; max-width: 92%; height: auto; aspect-ratio: 1 / 1; max-height: 100%; }
 .big-readout { font-size: 16px !important; padding: 6px 14px !important; }
 .card-timing .timing-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; position: relative; z-index: 2; }
 .card-timing .timing-tags { display: flex; flex-direction: column; gap: 12px; }
@@ -367,6 +367,14 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .sheet-form-panel .conf-btn { padding: 12px 4px; }
 .sheet-form-panel .rev-stat-box { flex: 0 0 auto; }
 .timer-panel { gap: 14px; }
+/* Session Setup: a touch bigger so it is easier to use */
+.timer-panel .panel-heading { font-size: 20px; }
+.timer-panel .field-group { gap: 7px; }
+.timer-panel .field-group label { font-size: 13.5px; }
+.timer-panel input[type="text"], .timer-panel input[type="number"] { font-size: 15.5px; padding: 13px 15px; border-radius: 14px; }
+.timer-panel .pill-cta { font-size: 13.5px; padding: 12px 22px; }
+.timer-panel .empty-inline-note { font-size: 13px; }
+.timer-panel .form-grid-2 { gap: 14px; }
 .split-sheet-shell { border-radius: 24px; overflow: hidden; display: grid; grid-template-columns: 0.92fr 1.08fr; background: var(--card-dark); }
 .sheet-top-sage { background: linear-gradient(155deg, #CDD9D1 0%, #BAC8BF 100%); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; position: relative; overflow: hidden; }
 .sheet-top-coral { background: linear-gradient(145deg, #FF7965 0%, #F4604B 100%); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; position: relative; overflow: hidden; }
@@ -604,7 +612,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .rev-metrics { flex-direction: column; }
   .rev-chart { height: 170px; gap: 6px; }
   .cap-circle { width: 28px; height: 28px; font-size: 9px; }
-  .big-timer-clock { width: 215px; height: 215px; }
+  .timer-dial { width: 300px; max-width: 88%; }
   .form-grid-2, .integrations-deck { grid-template-columns: 1fr; }
   .int-card { border-radius: 22px; flex-direction: row; padding: 16px 18px; }
   .int-card .display-title { font-size: 20px; }
