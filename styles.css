@@ -725,3 +725,33 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 @media (prefers-reduced-motion: reduce) {
   .ai-typing span { animation: none; opacity: 0.7; }
 }
+
+/* =========================================================
+   PRIORITY TIERS: hover / press fan (layout untouched)
+   ========================================================= */
+.cat-stack { position: relative; }
+.tier-btn { transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.22s ease; }
+.cat-stack.tier-hovering .tier-btn { filter: grayscale(0.62) brightness(0.9); }
+.cat-stack.tier-hovering .tier-btn.tier-hot { filter: none; }
+.tier-btn.tier-hot { box-shadow: 0 0 0 3px var(--white), 0 10px 24px rgba(0,0,0,0.18); }
+.tier-fan {
+  position: absolute; transform: translate(-50%, -100%);
+  display: flex; align-items: flex-end; gap: 6px;
+  padding-bottom: 10px; pointer-events: none; z-index: 6;
+}
+.tier-fan-chip {
+  background: var(--white); color: var(--ink);
+  font-family: var(--font-sans); font-size: 11px; font-weight: 700;
+  padding: 5px 9px; border-radius: 999px; white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+  transform-origin: 50% 100%;
+}
+.tier-fan-chip:nth-child(1) { transform: rotate(-7deg) translateY(2px); }
+.tier-fan-chip:nth-child(2) { transform: rotate(0deg); }
+.tier-fan-chip:nth-child(3) { transform: rotate(7deg) translateY(2px); }
+.tier-fan.fan-below { transform: translate(-50%, 0); padding-bottom: 0; padding-top: 10px; align-items: flex-start; }
+.tier-fan.fan-below .tier-fan-chip:nth-child(1) { transform: rotate(-7deg) translateY(-2px); }
+.tier-fan.fan-below .tier-fan-chip:nth-child(3) { transform: rotate(7deg) translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .tier-btn { transition: none; }
+}

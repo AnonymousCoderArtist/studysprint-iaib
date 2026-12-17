@@ -599,6 +599,83 @@
   });
 
   // =========================================================
+  // 5b. TIER HOVER / PRESS: ek tier ubrega, baaki dim,
+  // aur us tier ke asli subjects ka chhota fan khulta hai
+  // =========================================================
+  const tierStack = document.getElementById('priority-tier-stack');
+  let tierFanEl = null;
+
+  function tierNames(tier) {
+    const list = computeAnalytics().subjectList;
+    const pick = tier === 'strong'
+      ? list.filter((s) => s.avgConfidence >= 4)
+      : tier === 'moderate'
+        ? list.filter((s) => s.avgConfidence > 2.5 && s.avgConfidence < 4)
+        : list.filter((s) => s.avgConfidence <= 2.5);
+    return pick.slice(0, 3).map((s) => s.name);
+  }
+
+  function hideTierFan() {
+    if (!tierFanEl) return;
+    const el = tierFanEl;
+    tierFanEl = null;
+    tierStack.classList.remove('tier-hovering');
+    tierStack.querySelectorAll('.tier-btn').forEach((b) => b.classList.remove('tier-hot'));
+    if (window.gsap && !reducedMotion()) {
+      gsap.to(el.querySelectorAll('.tier-fan-chip'), {
+        opacity: 0, y: 8, duration: 0.18, ease: 'power2.in', onComplete: () => el.remove()
+      });
+    } else {
+      el.remove();
+    }
+  }
+
+  function showTierFan(btn) {
+    if (!btn || !tierStack) return;
+    if (tierFanEl && tierFanEl.dataset.tier === btn.dataset.tier) return;
+    hideTierFan();
+    const names = tierNames(btn.dataset.tier);
+    if (!names.length) return;
+    const stackRect = tierStack.getBoundingClientRect();
+    const r = btn.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'tier-fan';
+    el.dataset.tier = btn.dataset.tier;
+    el.style.left = `${r.left - stackRect.left + r.width / 2}px`;
+    // Top row ke liye fan neeche, warna upar — warna card ke bahar clip ho jaata hai.
+    const nearTop = (r.top - stackRect.top) < 96;
+    el.classList.toggle('fan-below', nearTop);
+    el.style.top = `${(nearTop ? r.bottom : r.top) - stackRect.top}px`;
+    names.forEach((n) => {
+      const chip = document.createElement('span');
+      chip.className = 'tier-fan-chip';
+      chip.textContent = n;
+      el.appendChild(chip);
+    });
+    tierStack.appendChild(el);
+    tierFanEl = el;
+    tierStack.classList.add('tier-hovering');
+    btn.classList.add('tier-hot');
+    if (window.gsap && !reducedMotion()) {
+      gsap.from(el.querySelectorAll('.tier-fan-chip'), {
+        opacity: 0, y: 12, scale: 0.82, duration: 0.28, stagger: 0.05, ease: 'power2.out'
+      });
+    }
+  }
+
+  if (tierStack) {
+    tierStack.querySelectorAll('.tier-btn').forEach((btn) => {
+      btn.addEventListener('pointerenter', () => showTierFan(btn));
+      btn.addEventListener('pointerdown', () => showTierFan(btn));
+      btn.addEventListener('focus', () => showTierFan(btn));
+    });
+    tierStack.addEventListener('pointerleave', hideTierFan);
+    document.addEventListener('pointerdown', (e) => {
+      if (tierFanEl && !tierStack.contains(e.target)) hideTierFan();
+    });
+  }
+
+  // =========================================================
   // 5. NAVIGATION (WITH GSAP TRANSITIONS)
   // =========================================================
   const VIEW_TITLES = {
