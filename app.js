@@ -1007,7 +1007,8 @@
     const ss = String(totalSecs % 60).padStart(2, '0');
     document.getElementById('timer-readout').textContent = `${mm}:${ss}`;
     const frac = timerTotalMs > 0 ? timerRemainingMs / timerTotalMs : 0;
-    document.getElementById('timer-arc').setAttribute('stroke-dashoffset', (TIMER_CIRC * (1 - frac)).toFixed(2));
+    // Arc grows with elapsed time: empty at the start, full circle at zero.
+    document.getElementById('timer-arc').setAttribute('stroke-dashoffset', (TIMER_CIRC * frac).toFixed(2));
     const handAngle = ((1 - frac) * 360 - 90) * (Math.PI / 180);
     const hand = document.getElementById('timer-sec-hand');
     hand.setAttribute('x2', (72 + 44 * Math.cos(handAngle)).toFixed(1));
