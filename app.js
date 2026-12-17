@@ -2632,6 +2632,81 @@
     }
   }
 
+  // Scratch to reveal (link 4): the answer sits under a sheet whose SVG mask
+  // is eaten away by stamped blobs that the goo filter melts together. The
+  // video has no end state, so this adds one: once enough of the card is
+  // scratched the rest of the sheet fades out and the answer is fully open.
+  let scratchState = null;
+
+  function initScratch() {
+    const cover = document.getElementById('scratch-cover');
+    if (!cover || !quiz || quiz.scratched) return;
+    const svg = cover.querySelector('.scratch-svg');
+    const sheet = cover.querySelector('.scratch-sheet');
+    const blobs = cover.querySelector('.scratch-blobs');
+    if (!svg || !sheet || !blobs) return;
+
+    const rect = cover.getBoundingClientRect();
+    const W = Math.round(rect.width), H = Math.round(rect.height);
+    if (!W || !H) return;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    const cols = 10;
+    const rows = Math.max(3, Math.round(H / 22));
+    const cells = new Set();
+    const need = Math.ceil(cols * rows * 0.7);
+    const R = Math.max(16, Math.min(30, Math.round(H * 0.3)));
+    scratchState = { cells, need, cols, rows, W, H, R, last: null, done: false, cover };
+
+    const stamp = (x, y) => {
+      const st = scratchState;
+      if (!st || st.done) return;
+      if (st.last && Math.abs(x - st.last[0]) + Math.abs(y - st.last[1]) < 9) return;
+      st.last = [x, y];
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', x.toFixed(1));
+      c.setAttribute('cy', y.toFixed(1));
+      c.setAttribute('r', '0');
+      blobs.appendChild(c);
+      if (window.gsap && !reducedMotion()) {
+        gsap.to(c, { attr: { r: st.R }, duration: 0.24, ease: 'power2.out' });
+      } else {
+        c.setAttribute('r', String(st.R));
+      }
+      const gx = Math.min(cols - 1, Math.floor(x / (W / cols)));
+      const gy = Math.min(rows - 1, Math.floor(y / (H / rows)));
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          const cx2 = gx + dx, cy2 = gy + dy;
+          if (cx2 >= 0 && cx2 < cols && cy2 >= 0 && cy2 < rows) cells.add(`${cx2}:${cy2}`);
+        }
+      }
+      if (cells.size >= need) finishScratch();
+    };
+
+    const point = (ev) => {
+      const r = cover.getBoundingClientRect();
+      stamp(ev.clientX - r.left, ev.clientY - r.top);
+    };
+    cover.addEventListener('pointerdown', (ev) => { cover.setPointerCapture?.(ev.pointerId); point(ev); });
+    cover.addEventListener('pointermove', point);
+  }
+
+  function finishScratch() {
+    const st = scratchState;
+    if (!st || st.done) return;
+    st.done = true;
+    if (quiz) quiz.scratched = true;
+    const cover = st.cover;
+    cover.classList.add('is-done');
+    if (window.gsap && !reducedMotion()) {
+      gsap.to(cover, { opacity: 0, duration: 0.42, ease: 'power2.out', onComplete: () => { cover.hidden = true; } });
+    } else {
+      cover.hidden = true;
+    }
+    cover.closest('.quiz-answer-card')?.classList.add('is-scratched');
+  }
+
   // A question card arrives on the stack the way the reference video's cards
   // do: from below, once, and it lands flat.
   function playQuizIn() {
@@ -2641,6 +2716,24 @@
     const card = body.querySelector('.quiz-card, .quiz-summary, .quiz-none, .quiz-start-row');
     if (!card) return;
     gsap.from(card, { y: 18, opacity: 0, duration: 0.34, ease: 'power3.out', clearProps: 'transform,opacity' });
+    const opts = card.querySelectorAll('.quiz-opt');
+    if (opts.length) {
+      gsap.from(opts, { y: 12, opacity: 0, duration: 0.3, delay: 0.12, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' });
+    }
+  }
+
+  // The question card and its options arrive when the card scrolls into the
+  // pane's view, not before.
+  function maybePlayQuizIn() {
+    const pane = document.getElementById('note-detail');
+    const card = document.querySelector('.quiz-card');
+    if (!pane || !card || card.dataset.played === '1') return;
+    const pr = pane.getBoundingClientRect();
+    const cr = card.getBoundingClientRect();
+    if (cr.top < pr.bottom - 40 && cr.bottom > pr.top + 20) {
+      card.dataset.played = '1';
+      playQuizIn();
+    }
   }
 
   function quizConfidence(score, total) {
@@ -2709,12 +2802,29 @@
           </div>
         </div>
         ${quiz.revealed ? `
-          <div class="quiz-answer-card">
+          <div class="quiz-answer-card${quiz.scratched ? ' is-scratched' : ' is-covered'}">
             <span class="quiz-answer-tag">${quiz.picked === item.a ? 'Correct' : `Correct answer: ${letters[item.a]}`}</span>
             <p>${fmtMath(item.why)}</p>
+            ${quiz.scratched ? '' : `<div class="scratch-cover" id="scratch-cover">
+              <svg class="scratch-svg" aria-hidden="true">
+                <defs>
+                  <filter id="scratch-goo" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />
+                    <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
+                  </filter>
+                  <mask id="scratch-mask">
+                    <rect x="0" y="0" width="100%" height="100%" fill="white" />
+                    <g class="scratch-blobs" fill="black" filter="url(#scratch-goo)"></g>
+                  </mask>
+                </defs>
+                <rect class="scratch-sheet" x="0" y="0" width="100%" height="100%" fill="#F1EEE3" mask="url(#scratch-mask)" />
+              </svg>
+              <span class="scratch-hint">Scratch to reveal the answer</span>
+            </div>`}
           </div>
           <button type="button" class="pill-cta dark quiz-next" data-quiz-next>${quiz.idx + 1 === bank.length ? 'See score' : 'Next question'}</button>` : ''}
       `;
+      initScratch();
       return;
     }
 
@@ -2771,7 +2881,7 @@
         if (bank.length) {
           const restarting = !!(quiz && quiz.done);
           const start = () => {
-            quiz = { topic: activeNoteTopic, idx: 0, score: 0, picked: null, revealed: false, done: false };
+            quiz = { topic: activeNoteTopic, idx: 0, score: 0, picked: null, revealed: false, scratched: false, done: false };
             renderNotes();
           };
           if (restarting) noteWipe(start);
@@ -2841,7 +2951,11 @@
     const notePane = document.getElementById('note-detail');
     if (notePane) notePane.addEventListener('scroll', () => {
       if (deckRaf) return;
-      deckRaf = requestAnimationFrame(() => { deckRaf = 0; syncShortDeck(); });
+      deckRaf = requestAnimationFrame(() => {
+        deckRaf = 0;
+        syncShortDeck();
+        maybePlayQuizIn();
+      });
     });
     window.addEventListener('resize', () => { sizeShortStage(); syncShortDeck(); });
   }

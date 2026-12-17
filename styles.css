@@ -1140,3 +1140,24 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 /* Room for the deck's own scroll travel inside the pane */
 .note-tail { height: 150px; flex: 0 0 auto; }
 @media (max-width: 760px) { .note-tail { height: 130px; } }
+
+/* =========================================================
+   SCRATCH TO REVEAL: the answer card is covered by a sheet
+   whose SVG mask is eaten away by stamped blobs, melted
+   together by the goo filter. Once enough is scratched the
+   rest of the sheet fades out.
+   ========================================================= */
+.quiz-answer-card { position: relative; overflow: hidden; }
+.scratch-cover {
+  position: absolute; inset: 0; z-index: 3; border-radius: 14px; overflow: hidden;
+  cursor: crosshair; touch-action: none;
+  background: transparent;
+}
+.scratch-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scratch-hint {
+  position: absolute; left: 0; right: 0; bottom: 9px; text-align: center;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(20, 20, 21, 0.38); pointer-events: none;
+}
+.quiz-answer-card.is-covered .quiz-answer-tag,
+.quiz-answer-card.is-covered p { user-select: none; }
