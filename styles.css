@@ -958,6 +958,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 
 /* Keyword chips: the words the video lands in a coloured chip, with an icon */
 .st-word.st-chip { padding: 0 5px; border-radius: 6px; }
+.st-word.st-chip-tight { padding-right: 0; }
 /* the light-card rule above is more specific, so the chip has to name it too */
 .st-word.st-chip.st-on,
 .card:not(.card-ai) .st-word.st-chip.st-on { background: #FDE634; color: #141415; }

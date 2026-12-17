@@ -2009,7 +2009,10 @@
         // trailing punctuation stays outside the chip, so the chip holds just the word
         const core = w.replace(/[.,;:!?]+$/, '');
         const tail = w.slice(core.length);
-        return `<span class="st-word${chip ? ' st-chip' : ''}">${chip ? ST_CHIP_ICON : ''}${esc(core)}</span>${esc(tail)}`;
+        // when punctuation follows, the chip closes right at the last letter, so
+        // there is no pad between the word and its comma
+        const tight = chip && tail ? ' st-chip-tight' : '';
+        return `<span class="st-word${chip ? ' st-chip' : ''}${tight}">${chip ? ST_CHIP_ICON : ''}${esc(core)}</span>${esc(tail)}`;
       }).join(' ');
       stBlocks.push({
         el,
