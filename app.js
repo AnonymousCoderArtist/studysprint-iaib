@@ -65,6 +65,32 @@
   let activeTier = 'weak';
   let pendingDeleteId = null;
 
+  // Notes & recall: device-local, same place the sessions live.
+  const NOTES_KEY = 'studysprint.notes';
+  const RECALL_KEY = 'studysprint.recall';
+  let noteStore = readStore(NOTES_KEY);
+  let recallStore = readStore(RECALL_KEY);
+  let activeNoteTopic = null;
+
+  function readStore(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeStores() {
+    try {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(noteStore));
+      localStorage.setItem(RECALL_KEY, JSON.stringify(recallStore));
+    } catch {
+      /* storage full or blocked: the note stays in the box on screen */
+    }
+  }
+
   function loadInitialSessions() {
     try {
       const initialized = localStorage.getItem(INIT_FLAG_KEY);
@@ -185,14 +211,17 @@
     const weekActiveDates = new Set();
 
     sessions.forEach((s) => {
+      const conf = s.topic && recallStore[s.topic] && Number.isFinite(recallStore[s.topic].value)
+        ? recallStore[s.topic].value
+        : s.confidence;
       totalMinutes += s.minutes;
-      totalConfSum += s.confidence;
+      totalConfSum += conf;
       activeDates.add(s.date);
       if (s.date === today) { todayMinutes += s.minutes; todayCount++; }
       if (s.date >= weekStart && s.date <= today) {
         weekMinutes += s.minutes;
         weekCount++;
-        weekConfSum += s.confidence;
+        weekConfSum += conf;
         weekActiveDates.add(s.date);
         if (dayMap[s.date]) dayMap[s.date].minutes += s.minutes;
       }
@@ -206,7 +235,7 @@
       st.totalMinutes += s.minutes;
       if (s.date >= weekStart && s.date <= today) st.weekMinutes += s.minutes;
       st.count++;
-      st.confSum += s.confidence;
+      st.confSum += conf;
       if (s.date > st.lastDate) st.lastDate = s.date;
       if (s.topic && !st.topics.includes(s.topic)) st.topics.push(s.topic);
     });
@@ -307,6 +336,7 @@
   // =========================================================
   function renderAll(animateBars = false) {
     const data = computeAnalytics();
+    renderNotes();
 
     document.getElementById('dash-empty-banner').hidden = sessions.length > 0;
     document.getElementById('add-empty-note').textContent = sessions.length === 0
@@ -681,7 +711,8 @@
   const VIEW_TITLES = {
     dashboard: 'Dashboard', operations: 'Daily Pace', add: 'Add Session',
     history: 'History', subjects: 'Subjects', categories: 'Priority Tiers',
-    points: 'Syllabus Map', timer: 'Focus Timing', tools: 'Backup & Tools'
+    points: 'Syllabus Map', timer: 'Focus Timing', tools: 'Backup & Tools',
+    notes: 'Notes & Recall'
   };
 
   function applyView(view) {
@@ -1569,6 +1600,7 @@
     const nodes = document.querySelectorAll('p, .ai-bubble');
     nodes.forEach((el) => {
       if (el.dataset.stReady) return;
+      if (el.closest('#view-notes')) return;
       if (el.children.length) return;
       const text = el.textContent.trim();
       if (!text || text.split(/\s+/).length < 6) return;
@@ -1606,7 +1638,164 @@
   window.addEventListener('resize', queueScrollText);
 
   // =========================================================
-  // 12. BOOT + GSAP ENTRANCE
+  // 12. NOTES & RECALL
+  //     Everything on this screen comes from the saved sessions:
+  //     the topic list, the minutes, the confidence. The only
+  //     thing the user adds is their own note and their own
+  //     recall rating (which writes confidence, it is not a quiz).
+  // =========================================================
+  function topicRows() {
+    const today = getTodayStr();
+    const map = new Map();
+
+    sessions.forEach((s) => {
+      const topic = (s.topic || '').trim();
+      if (!topic) return;
+      const row = map.get(topic) || { topic, subject: s.subject, minutes: 0, count: 0, confSum: 0, lastDate: s.date };
+      row.subject = s.subject;
+      row.minutes += s.minutes;
+      row.count++;
+      row.confSum += s.confidence;
+      if (s.date > row.lastDate) row.lastDate = s.date;
+      map.set(topic, row);
+    });
+
+    return [...map.values()].map((row) => {
+      const rated = recallStore[row.topic];
+      const conf = rated && Number.isFinite(rated.value) ? rated.value : row.confSum / row.count;
+      const note = noteStore[row.topic];
+      return {
+        ...row,
+        conf,
+        daysSince: diffDays(row.lastDate, today),
+        hasNote: !!(note && note.body && note.body.trim())
+      };
+    }).sort((a, b) => (a.lastDate < b.lastDate ? 1 : a.lastDate > b.lastDate ? -1 : b.minutes - a.minutes));
+  }
+
+  function confDot(conf) {
+    const band = Math.min(5, Math.max(1, Math.round(conf)));
+    return `c${band}`;
+  }
+
+  function renderNotes() {
+    const listEl = document.getElementById('notes-list');
+    if (!listEl) return;
+
+    const rows = topicRows();
+    document.getElementById('notes-count').textContent = `${rows.length} topic${rows.length === 1 ? '' : 's'}`;
+
+    if (rows.length === 0) {
+      listEl.innerHTML = '';
+      renderNoteDetail(null);
+      return;
+    }
+
+    if (!activeNoteTopic || !rows.some((r) => r.topic === activeNoteTopic)) {
+      activeNoteTopic = rows[0].topic;
+    }
+
+    listEl.innerHTML = rows.map((r) => `
+      <button type="button" class="note-row${r.topic === activeNoteTopic ? ' is-active' : ''}" data-topic="${esc(r.topic)}">
+        <span class="note-conf-dot ${confDot(r.conf)}"></span>
+        <span class="note-row-main">
+          <strong>${esc(r.topic)}</strong>
+          <small>${esc(r.subject)} • ${r.minutes}m • ${r.daysSince === 0 ? 'studied today' : `${r.daysSince}d ago`}${r.hasNote ? ' • note' : ''}</small>
+        </span>
+        <span class="note-row-conf">${r.conf.toFixed(1)}</span>
+      </button>
+    `).join('');
+
+    renderNoteDetail(rows.find((r) => r.topic === activeNoteTopic));
+  }
+
+  function renderNoteDetail(row) {
+    const body = document.getElementById('note-detail-body');
+    const empty = document.getElementById('note-empty');
+    if (!body || !empty) return;
+
+    if (!row) {
+      body.hidden = true;
+      empty.hidden = false;
+      return;
+    }
+    body.hidden = false;
+    empty.hidden = true;
+
+    document.getElementById('note-subject').textContent = String(row.subject).toUpperCase();
+    document.getElementById('note-minutes').textContent = `${row.minutes}m logged`;
+    document.getElementById('note-title').textContent = String(row.topic).toUpperCase();
+
+    const ta = document.getElementById('note-body');
+    if (document.activeElement !== ta) {
+      const saved = noteStore[row.topic];
+      ta.value = saved && typeof saved.body === 'string' ? saved.body : '';
+    }
+    updateNoteHint(row.topic);
+
+    const rated = recallStore[row.topic];
+    document.getElementById('recall-last').textContent = rated && Number.isFinite(rated.value)
+      ? `last rated ${rated.value.toFixed(1)} / 5`
+      : 'not rated yet';
+    document.querySelectorAll('#recall-btns .recall-btn').forEach((btn) => {
+      btn.classList.toggle('is-on', !!rated && Number(rated.value) === Number(btn.dataset.recall));
+    });
+  }
+
+  function updateNoteHint(topic) {
+    const hint = document.getElementById('note-save-hint');
+    if (!hint || !topic) return;
+    const saved = noteStore[topic];
+    const ta = document.getElementById('note-body');
+    const dirty = (saved ? saved.body || '' : '') !== ta.value;
+    hint.textContent = dirty ? 'Unsaved changes' : 'Saved on this device';
+    hint.classList.toggle('is-dirty', dirty);
+  }
+
+  function saveActiveNote() {
+    if (!activeNoteTopic) return;
+    const ta = document.getElementById('note-body');
+    const text = ta.value;
+    if (text.trim()) {
+      noteStore[activeNoteTopic] = { body: text, updatedAt: new Date().toISOString() };
+    } else {
+      delete noteStore[activeNoteTopic];
+    }
+    writeStores();
+    updateNoteHint(activeNoteTopic);
+    renderNotes();
+  }
+
+  const notesView = document.getElementById('view-notes');
+  if (notesView) {
+    notesView.addEventListener('click', (e) => {
+      const rowBtn = e.target.closest('.note-row');
+      if (rowBtn) {
+        activeNoteTopic = rowBtn.dataset.topic;
+        renderNotes();
+        return;
+      }
+
+      const recallBtn = e.target.closest('.recall-btn');
+      if (recallBtn && activeNoteTopic) {
+        const value = Number(recallBtn.dataset.recall);
+        if (Number.isFinite(value)) {
+          recallStore[activeNoteTopic] = { value, at: new Date().toISOString() };
+          writeStores();
+          renderAll(true);
+        }
+        return;
+      }
+
+      if (e.target.closest('#note-save-btn')) saveActiveNote();
+    });
+
+    const noteBodyEl = document.getElementById('note-body');
+    if (noteBodyEl) noteBodyEl.addEventListener('input', () => updateNoteHint(activeNoteTopic));
+  }
+
+  // =========================================================
+  // 13. BOOT + GSAP ENTRANCE
   // =========================================================
   resetSessionForm();
   updateTimerUI();

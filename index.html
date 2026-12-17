@@ -66,6 +66,9 @@
           <button class="nav-icon" data-nav="categories" title="Priority Tiers" aria-label="Priority Tiers">
             <i data-lucide="layers"></i>
           </button>
+          <button class="nav-icon" data-nav="notes" title="Notes & Recall" aria-label="Notes and Recall">
+            <i data-lucide="notebook-pen"></i>
+          </button>
           <button class="nav-icon" data-nav="points" title="Syllabus Map" aria-label="Syllabus Map">
             <i data-lucide="map"></i>
           </button>
@@ -884,12 +887,72 @@
           </div>
         </section>
 
+        <!-- =====================================================
+             9. NOTES & RECALL (WIREFRAME)
+             ===================================================== -->
+        <section id="view-notes" class="dash-view">
+          <div class="sub-grid-2 full-h-grid notes-grid">
+            <article class="card card-capacity full-card">
+              <div class="cap-header">
+                <div class="sub-title-left">
+                  <button class="arrow-circle white sm" data-nav="dashboard" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+                  <h1 class="display-title light">NOTES &amp; RECALL</h1>
+                </div>
+                <span class="purple-pill" id="notes-count">0 topics</span>
+              </div>
+
+              <div class="notes-list scroll-area" id="notes-list"></div>
+            </article>
+
+            <article class="card card-timing full-card note-detail-card" id="note-detail">
+              <div class="note-empty" id="note-empty" hidden>
+                <p class="note-hint">Log a session with a topic to start taking notes.</p>
+              </div>
+
+              <div id="note-detail-body">
+                <div>
+                  <div class="timing-header">
+                    <span class="utc-pill" id="note-subject">--</span>
+                    <span class="utc-pill" id="note-minutes">0m logged</span>
+                  </div>
+                  <h2 class="display-title" id="note-title">--</h2>
+                </div>
+
+                <div class="note-editor">
+                  <span class="rev-stat-label">YOUR NOTES</span>
+                  <textarea id="note-body" placeholder="What do you remember about this topic?"></textarea>
+                  <div class="note-save-row">
+                    <span class="note-hint" id="note-save-hint">Saved on this device</span>
+                    <button class="pill-cta dark" type="button" id="note-save-btn">Save note</button>
+                  </div>
+                </div>
+
+                <div class="recall-check">
+                  <div class="recall-head">
+                    <span class="rev-stat-label">RECALL CHECK</span>
+                    <span class="recall-last" id="recall-last">not rated yet</span>
+                  </div>
+                  <div class="recall-btns" id="recall-btns">
+                    <button type="button" class="recall-btn" data-recall="1">1</button>
+                    <button type="button" class="recall-btn" data-recall="2">2</button>
+                    <button type="button" class="recall-btn" data-recall="3">3</button>
+                    <button type="button" class="recall-btn" data-recall="4">4</button>
+                    <button type="button" class="recall-btn" data-recall="5">5</button>
+                  </div>
+                  <p class="recall-note">Rating this updates the topic's confidence, so Priority Tiers and Weakest Subject stay true.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
         <!-- Mobile Bottom Nav (Exact Image 1 & 4 Floating Pill) -->
         <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
           <button class="m-nav-btn active" data-nav="dashboard" aria-label="Dashboard"><i data-lucide="home"></i></button>
           <button class="m-nav-btn" data-nav="operations" aria-label="Daily Pace"><i data-lucide="trending-up"></i></button>
           <button class="m-nav-btn" data-nav="add" aria-label="Add Session"><i data-lucide="plus-circle"></i></button>
           <button class="m-nav-btn" data-nav="timer" aria-label="Focus Timer"><i data-lucide="clock"></i></button>
+          <button class="m-nav-btn" data-nav="notes" aria-label="Notes and Recall"><i data-lucide="notebook-pen"></i></button>
           <button class="m-nav-btn" data-nav="history" aria-label="History"><i data-lucide="wallet"></i></button>
         </nav>
       </div>

@@ -693,7 +693,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 
   /* Floating Bottom Nav */
   .mobile-bottom-nav {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; position: fixed; left: 12px; right: 12px; bottom: 12px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; position: fixed; left: 12px; right: 12px; bottom: 12px;
     background: #252529; border: 1px solid #35353B; border-radius: 999px; padding: 6px; z-index: 60; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
   }
   .m-nav-btn { border: none; background: transparent; color: #9D9DA6; height: 40px; border-radius: 999px; display: grid; place-items: center; cursor: pointer; }
@@ -771,4 +771,64 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .card:not(.card-ai) .st-word.st-on { background: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .st-word { background: transparent; color: inherit; transition: none; }
+}
+
+/* =========================================================
+   NOTES & RECALL (wireframe)
+   ========================================================= */
+.notes-grid .card-capacity { padding-bottom: 14px; }
+.notes-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.note-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  border: none; cursor: pointer; font-family: var(--font-sans);
+  background: rgba(255,255,255,0.55); border-radius: 14px; padding: 11px 13px;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.note-row:hover { transform: translateY(-1px); }
+.note-row.is-active { background: var(--white); box-shadow: 0 6px 18px rgba(0,0,0,0.14); }
+.note-conf-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+.note-conf-dot.c5 { background: #7BD3A0; }
+.note-conf-dot.c4 { background: #8FD3C7; }
+.note-conf-dot.c3 { background: #F5CE5D; }
+.note-conf-dot.c2 { background: #F76A56; }
+.note-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.note-row-main strong { font-size: 13px; font-weight: 700; color: var(--ink); }
+.note-row-main small { font-size: 11px; color: rgba(20,20,21,0.62); }
+.note-row-conf { font-size: 12px; font-weight: 700; color: var(--ink); background: rgba(20,20,21,0.08); border-radius: 999px; padding: 3px 8px; }
+.note-detail-card { gap: 14px; }
+.note-editor { display: flex; flex-direction: column; gap: 8px; }
+.note-editor textarea {
+  width: 100%; min-height: 120px; resize: vertical; border: none; outline: none;
+  border-radius: 14px; padding: 12px 14px; font-family: var(--font-sans); font-size: 13px;
+  line-height: 1.5; background: rgba(255,255,255,0.72); color: var(--ink);
+}
+.note-save-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.note-hint { font-size: 11px; color: rgba(20,20,21,0.55); }
+.recall-check { background: rgba(255,255,255,0.5); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+.recall-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.recall-last { font-size: 11px; color: rgba(20,20,21,0.6); }
+.recall-btns { display: flex; gap: 8px; }
+.recall-btn {
+  flex: 1; border: none; cursor: pointer; font-family: var(--font-sans); font-size: 14px; font-weight: 700;
+  padding: 10px 0; border-radius: 12px; background: rgba(20,20,21,0.08); color: var(--ink);
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+.recall-btn:hover { background: var(--coral); transform: translateY(-1px); }
+.recall-note { font-size: 11px; line-height: 1.45; color: rgba(20,20,21,0.62); margin: 0; }
+@media (max-width: 760px) {
+  .notes-list { max-height: 260px; }
+  .note-editor textarea { min-height: 96px; }
+}
+.note-detail-card { justify-content: flex-start; gap: 16px; }
+.note-detail-card .recall-check { margin-top: auto; }
+.note-conf-dot.c1 { background: #C4453A; }
+.note-hint.is-dirty { color: #C4453A; font-weight: 600; }
+.recall-btn.is-on { background: var(--coral); color: #fff; }
+.note-empty { padding: 28px 4px; }
+@media (max-width: 760px) {
+  /* let the notes view take its own height so the last card clears the bottom nav */
+  #view-notes { flex: 0 0 auto; padding-bottom: 44px; }
+  #view-notes .notes-grid { flex: 0 0 auto; }
+  #view-notes .note-detail-card { height: auto; }
+  .note-detail-card .recall-check { margin-top: 0; }
 }
