@@ -72,7 +72,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 
 /* Hand-drawn panel illustrations: transparent PNGs, one per screen, tinted to the card they sit on */
 .panel-illo { display: block; flex: 0 1 auto; min-height: 0; width: 100%; object-fit: contain; object-position: center; pointer-events: none; -webkit-user-drag: none; user-select: none; }
-.sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 1 1 0; max-height: 380px; }
+.sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; max-height: none; margin: 2px 0; }
 .recap-illo { flex: 0 0 auto; align-self: center; width: auto; height: 190px; margin: 10px 0 8px; }
 .map-card-top { display: flex; align-items: center; gap: 14px; }
 .map-card-top > div { flex: 1; min-width: 0; }
@@ -599,7 +599,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .tier-card-body { flex-direction: column; align-items: stretch; gap: 4px; }
   .tier-illo { width: 132px; max-width: none; align-self: flex-end; margin-top: -4px; }
   .cat-card-yellow .display-title { font-size: 32px; }
-  .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 0 0 auto; height: 168px; max-height: none; margin: 4px 0; }
+  .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 0 0 auto; height: 200px; max-height: none; margin: 4px 0; }
   .subj-view .panel-illo { height: 132px; }
   .recap-illo { height: 130px; }
   .map-illo { width: 34%; max-width: 124px; }
