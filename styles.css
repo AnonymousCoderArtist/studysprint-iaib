@@ -171,6 +171,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .pill-cta.ice { background: var(--ice); color: var(--ink); }
 .pill-cta.yellow { background: var(--yellow); color: var(--ink); }
 .pill-cta.dark { background: var(--ink); color: var(--white); }
+.pill-cta.mint { background: var(--mint); color: var(--ink); }
 .pill-cta.ghost { background: #323237; color: var(--white); }
 
 /* =================================================
@@ -1308,4 +1309,20 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 @media (prefers-reduced-motion: reduce) {
   .nav-load { transition: none; }
   .nav-load-bar span { animation: none; width: 100%; }
+}
+
+/* LockedIn hand-off: plain words when the app is not on the device */
+#timer-lock-btn { width: 100%; margin-top: 10px; flex: 0 0 auto; }
+.lock-note {
+  flex: 0 0 auto;
+  margin-top: 8px;
+  white-space: normal;
+  overflow: visible;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 8px 10px;
 }

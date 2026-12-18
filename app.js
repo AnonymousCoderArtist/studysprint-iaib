@@ -1886,8 +1886,9 @@
     if (Number.isFinite(v) && v >= 1) setTimerMinutes(v);
   });
 
-  document.getElementById('timer-start-btn').addEventListener('click', () => {
+  function startSprint() {
     if (timerRunning) return;
+    lockNote('');
     timerRunning = true;
     timerEndTime = Date.now() + timerRemainingMs;
     document.getElementById('timer-state-pill').textContent = 'RUNNING';
@@ -1896,6 +1897,48 @@
     document.getElementById('timer-finish-btn').hidden = false;
     clearInterval(timerInterval);
     timerInterval = setInterval(tickTimer, 250);
+  }
+  document.getElementById('timer-start-btn').addEventListener('click', startSprint);
+
+  // Hand the sprint to the LockedIn Android app: it is the half that actually
+  // locks the phone. The link shape is fixed with the app side:
+  // lockedin://focus?minutes=N&subject=<urlencoded>&task=<urlencoded>
+  const lockNoteEl = document.getElementById('timer-lock-note');
+  function lockNote(msg) {
+    if (!lockNoteEl) return;
+    lockNoteEl.textContent = msg || '';
+    lockNoteEl.hidden = !msg;
+  }
+
+  document.getElementById('timer-lock-btn').addEventListener('click', () => {
+    if (timerRunning) {
+      lockNote('A sprint is already running here. Reset it first to lock the phone again.');
+      return;
+    }
+    const mins = Math.max(1, Math.min(180, Math.round(timerTotalMs / 60000)));
+    const subject = document.getElementById('t-subject').value.trim().slice(0, 40);
+    const task = document.getElementById('t-topic').value.trim().slice(0, 80);
+    const url = `lockedin://focus?minutes=${mins}&subject=${encodeURIComponent(subject)}&task=${encodeURIComponent(task)}`;
+    document.getElementById('timer-lock-btn').dataset.lockUrl = url;
+    lockNote('');
+    startSprint();
+    // If the app takes over, this tab gets hidden or blurred. If nothing
+    // happens, there is no LockedIn on this device: say so plainly instead of
+    // leaving him staring at a button that did nothing.
+    let handedOff = false;
+    const mark = () => { handedOff = true; };
+    // Only the app actually taking over counts: a stray blur (a click somewhere
+    // else) must not hide the "app not installed" message.
+    document.addEventListener('visibilitychange', mark, { once: true });
+    window.addEventListener('pagehide', mark, { once: true });
+    window.setTimeout(() => {
+      if (!handedOff && !document.hidden) {
+        lockNote('LockedIn is not installed on this device, so the phone lock did not start. Your sprint is running here.');
+      }
+    }, 1400);
+    try { window.location.href = url; } catch (e) {
+      // A browser can refuse a custom scheme outright; the note above still fires.
+    }
   });
 
   document.getElementById('timer-pause-btn').addEventListener('click', () => {
@@ -1913,6 +1956,7 @@
   document.getElementById('timer-reset-btn').addEventListener('click', () => {
     timerRunning = false;
     timerEndTime = null;
+    lockNote('');
     clearInterval(timerInterval);
     timerRemainingMs = timerTotalMs;
     document.getElementById('timer-state-pill').textContent = 'READY';
