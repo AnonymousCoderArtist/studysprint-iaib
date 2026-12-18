@@ -59,8 +59,33 @@
     };
   }
 
+  // Boot loader: the percentage only moves when a real step finishes.
+  const bootEl = document.getElementById('boot-loader');
+  const bootFill = document.getElementById('boot-fill');
+  const bootAt = performance.now();
+  function bootStep(p) {
+    // No invented percentage: the label just says what the app is doing.
+    const sub = document.getElementById('boot-sub');
+    if (!sub) return;
+    if (p >= 92) sub.textContent = 'Almost there';
+    else if (p >= 70) sub.textContent = 'Rendering your week';
+    else if (p >= 45) sub.textContent = 'Loading your sessions';
+  }
+  function bootDone() {
+    if (!bootEl) return;
+    bootStep(100);
+    // Hold it just long enough to read, then lift it away.
+    const wait = Math.max(0, 620 - (performance.now() - bootAt));
+    window.setTimeout(() => {
+      bootEl.classList.add('is-gone');
+      window.setTimeout(() => { bootEl.hidden = true; }, 430);
+    }, wait);
+  }
+  bootStep(15);
+
   let sessions = loadInitialSessions();
   let settings = loadInitialSettings();
+  bootStep(45);
   let selectedDayIdx = 5;
   let activeTier = 'weak';
   let pendingDeleteId = null;
@@ -3285,19 +3310,28 @@
   // =========================================================
   // 14. BOOT + GSAP ENTRANCE
   // =========================================================
-  resetSessionForm();
-  renderFolderField();
-  updateTimerUI();
-  renderAll(true);
-
-  if (window.gsap) {
-    gsap.from('#view-dashboard .card', {
-      y: 18,
-      opacity: 0,
-      duration: 0.55,
-      stagger: 0.06,
-      ease: 'power3.out',
-      clearProps: 'transform'
+  // The first paint and the first render are split across two frames so the
+  // loader is on screen while the app is actually being built, and the
+  // percentage moves only when a real step finishes.
+  requestAnimationFrame(() => {
+    resetSessionForm();
+    renderFolderField();
+    updateTimerUI();
+    bootStep(70);
+    requestAnimationFrame(() => {
+      renderAll(true);
+      bootStep(92);
+      if (window.gsap) {
+        gsap.from('#view-dashboard .card', {
+          y: 18,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform'
+        });
+      }
+      bootDone();
     });
-  }
+  });
 })();
