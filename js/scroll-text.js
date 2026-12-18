@@ -79,17 +79,25 @@
     block.words.forEach((w, i) => w.classList.toggle('st-on', i < n));
   }
 
+  // Har word apni position par reveal hota hai: viewport ki reveal line cross
+  // karte hi on, aur phir on hi rehta hai. Neeche se aate hue smooth, aur
+  // upar scroll karke wapas aane par flicker nahi.
   function stPositional(block) {
     const de = document.scrollingElement || document.documentElement;
-    const r = block.el.getBoundingClientRect();
     const isWin = block.scroller === de;
     const sRect = isWin ? { top: 0, bottom: window.innerHeight } : block.scroller.getBoundingClientRect();
     const vTop = Math.max(sRect.top, 0);
     const vBot = Math.min(sRect.bottom, window.innerHeight);
-    // already scrolled past: stays revealed
-    if (r.bottom <= vTop) { stPaint(block, 1); return; }
-    const seen = Math.min(r.bottom, vBot) - Math.max(r.top, vTop);
-    stPaint(block, Math.max(0, Math.min(1, seen / Math.max(1, r.height))));
+    if (vBot <= vTop) return;
+    const line = vTop + (vBot - vTop) * 0.82;
+    block.words.forEach((w) => {
+      if (w.classList.contains('st-on')) return;
+      const r = w.getBoundingClientRect();
+      // Chhupi hui view ke words (display:none) ka koi box nahi hota; unhe
+      // abhi reveal nahi karna, warna view khulne par animation khatam milti hai.
+      if (!r.width && !r.height) return;
+      if (r.top < line) w.classList.add('st-on');
+    });
   }
 
   let stRaf = 0;
@@ -113,7 +121,8 @@
     stBlocks.forEach((b) => {
       if (root && !root.contains(b.el)) return;
       if (b.scroller) { stPositional(b); return; }
-      if (!b.startedAt) b.startedAt = performance.now();
+      // Sirf tab shuru karo jab block screen par ho.
+      if (!b.startedAt && b.el.getClientRects().length) b.startedAt = performance.now();
     });
     if (!stRaf) stRaf = requestAnimationFrame(stTick);
   }
@@ -133,25 +142,6 @@
     stBlocks.forEach((b) => { if (b.scroller) stPositional(b); });
   }
 
-  // half split block is never left sitting there waiting for a scroll.
-  let stSettleTimer = 0;
-  function stSettle() {
-    stBlocks.forEach((b) => {
-      if (!b.scroller) return;
-      const r = b.el.getBoundingClientRect();
-      const de = document.scrollingElement || document.documentElement;
-      const isWin = b.scroller === de;
-      const sRect = isWin ? { top: 0, bottom: window.innerHeight } : b.scroller.getBoundingClientRect();
-      const vTop = Math.max(sRect.top, 0);
-      const vBot = Math.min(sRect.bottom, window.innerHeight);
-      if (r.bottom > vTop && r.top < vBot) stPaint(b, 1);
-    });
-  }
-  function stQueueSettle() {
-    window.clearTimeout(stSettleTimer);
-    stSettleTimer = window.setTimeout(stSettle, 600);
-  }
-
   let stPending = 0;
   function stQueue() {
     if (stPending || stSplitting) return;
@@ -160,14 +150,25 @@
       stSplit(document);
       stStart(document);
       stUpdateAll();
-      stQueueSettle();
     }, 120);
   }
 
   stSplit(document);
   stStart(document);
-  document.addEventListener('scroll', () => { stUpdateAll(); stQueueSettle(); }, { capture: true, passive: true });
-  window.addEventListener('resize', () => { stUpdateAll(); stQueueSettle(); });
-  stQueueSettle();
+  // Scroll par har event pe naapo mat: ek frame me ek baar.
+  let stScrollQueued = false;
+  function stOnScroll() {
+    if (stScrollQueued) return;
+    stScrollQueued = true;
+    requestAnimationFrame(() => { stScrollQueued = false; stUpdateAll(); });
+  }
+  document.addEventListener('scroll', stOnScroll, { capture: true, passive: true });
+  // View badalte hi naye dikhe hue block reveal karna shuru karein.
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest || !ev.target.closest('[data-nav]')) return;
+    requestAnimationFrame(() => { stStart(document); stUpdateAll(); });
+  }, true);
+  window.addEventListener('resize', stOnScroll);
+  stUpdateAll();
   new MutationObserver(stQueue).observe(document.body, { childList: true, subtree: true });
 
