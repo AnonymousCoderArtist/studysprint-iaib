@@ -50,6 +50,7 @@
   let archEl = null;
   let archCircles = [];
   let archHole = null;
+  let archClone = null;
   const archState = { p: 0 };
   let archBusy = false;
   const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -69,13 +70,28 @@
           </mask>
         </defs>
         <g mask="url(#arch-hole)">
-          <rect class="arch-bg" x="0" y="0" width="100%" height="100%"></rect>
           ${circles}
         </g>
       </svg>`;
     document.body.appendChild(archEl);
     archCircles = [...archEl.querySelectorAll('.reveal-layers g circle')];
     archHole = archEl.querySelector('.arch-hole');
+  }
+
+  // Ja raha page transition ke dauraan jaisa tha waisa hi neeche dikhta rahe;
+  // overlay uski ek snapshot copy rakhta hai, koi apna background nahi.
+  function snapshotOutgoing() {
+    const shell = document.querySelector('.app-shell');
+    if (!shell) return;
+    if (archClone) { archClone.remove(); archClone = null; }
+    const copy = shell.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    copy.querySelectorAll('[tabindex]').forEach((n) => n.setAttribute('tabindex', '-1'));
+    copy.classList.add('arch-outgoing');
+    copy.setAttribute('aria-hidden', 'true');
+    archEl.insertBefore(copy, archEl.firstChild);
+    archClone = copy;
   }
 
   // Reference ke constants, exactly isi order me.
@@ -107,6 +123,9 @@
     const clipCenterY = m.viewportHeight;
     archHole.setAttribute('r', String(finalLayerRadius));
     archHole.setAttribute('cy', `${clipCenterY}px`);
+    // Purana page bhi isi circle ke bahar hi rehta hai, isliye hole me sirf
+    // naya page dikhta hai aur baaki screen par kuch paint nahi hota.
+    if (archClone) archClone.style.setProperty('--hole', `${finalLayerRadius}px`);
     return { finalLayerRadius, clipCenterY };
   }
 
@@ -116,7 +135,7 @@
     buildArch();
     const m = archMetrics();
     archBusy = true;
-    // Zero se shuru karte hi ek dark frame dikhta hai; thoda aage se shuru.
+    snapshotOutgoing();
     archState.p = 0.06;
     paintArch(archState.p, m);
     archEl.classList.add('is-on');
@@ -128,6 +147,7 @@
       })
       .add(() => {
         archEl.classList.remove('is-on');
+        if (archClone) { archClone.remove(); archClone = null; }
         archBusy = false;
       });
   }
