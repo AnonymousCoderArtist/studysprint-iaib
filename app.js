@@ -3327,7 +3327,7 @@
         return;
       }
       cover.hidden = false;
-      cover.style.filter = 'blur(6px)';
+      cover.style.filter = 'url(#goo) blur(2px)';
       cover.style.clipPath = paintPolygon(cover, 0);
       if (setContent) setContent();
       state.p = 0;
