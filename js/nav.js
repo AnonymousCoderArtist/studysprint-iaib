@@ -101,8 +101,10 @@
       layer.setAttribute('r', String(Math.max(0, outerLayerRadius - index * m.layerSpacing)));
     });
     const finalLayerRadius = Math.max(0, outerLayerRadius - m.finalLayerIndex * m.layerSpacing);
-    const revealSectionTop = m.pinScrollDistance * (1 - p);
-    const clipCenterY = m.viewportHeight - revealSectionTop;
+    // Hole ka centre wahi hai jahan rings ka centre: bottom centre. Isliye
+    // andar wala radius aur hole ka radius ek hi number hain, aur naya screen
+    // hamesha hole ko poora bharta hai - koi khaali cream ring nahi.
+    const clipCenterY = m.viewportHeight;
     archHole.setAttribute('r', String(finalLayerRadius));
     archHole.setAttribute('cy', `${clipCenterY}px`);
     return { finalLayerRadius, clipCenterY };
