@@ -1,0 +1,272 @@
+/* StudySprint styles: priority tiers, fan arc aur page transition.
+   The priority tiers block, the subjects summary, the interactive tiers, the fanned arc stack and the pebble page transition.
+   Loaded from index.html in this order; the cascade depends on it, so do not reorder the files. */
+
+/* Priority Tiers: content-sized block, centered, no stretched holes */
+
+@media (min-width: 1101px) {
+  .tier-view-grid { align-content: center;
+}
+}
+
+/* Subjects: summary card sizes to its content instead of stretching */
+
+@media (min-width: 1101px) {
+  .subj-view .subj-stats { flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.subj-view .subj-stat {
+  justify-content: center;
+  padding: 24px 26px;
+}
+
+.subj-view .subj-stat .rev-stat-val {
+  font-size: 54px;
+}
+
+.subj-view .subj-stat .rev-stat-label {
+  font-size: 12px;
+}
+}
+
+/* Interactive Priority Tiers */
+
+.tier-btn {
+  text-align: left;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tier-btn:hover {
+  transform: translateY(-2px);
+}
+
+.tier-btn.active-tier {
+  box-shadow: 0 0 0 3px var(--white);
+}
+
+.cat-card-coral {
+  background: linear-gradient(145deg, #FF7965 0%, #F4604B 100%);
+  border-radius: 20px;
+  padding: 16px;
+  color: var(--ink);
+}
+
+.map-pin-chip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #1F2225;
+  color: var(--white);
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  border: 1.5px solid var(--ice);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+  z-index: 4;
+  white-space: nowrap;
+}
+
+.map-pin-chip.weak {
+  border-color: var(--coral);
+}
+
+.timer-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-btn {
+  border: none;
+  background: rgba(255,255,255,0.45);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.preset-btn.active {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.tl-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.tl-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #8A8A94;
+  width: 58px;
+  flex-shrink: 0;
+}
+
+.tl-card {
+  flex: 1;
+  background: #2D2D32;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.integrations-deck {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  align-items: stretch;
+  padding: 6px 4px 10px;
+}
+
+/* Fanned arc stack: three rows curve like a fan instead of sitting flat */
+
+.integrations-deck .int-card {
+  transform: rotate(var(--rot, 0deg)) translateX(var(--dx, 0px));
+}
+
+.integrations-deck .int-card:nth-child(1) {
+  --rot: -2.2deg;
+  --dx: 0px;
+}
+
+.integrations-deck .int-card:nth-child(2) {
+  --rot: 0deg;
+  --dx: 0px;
+}
+
+.integrations-deck .int-card:nth-child(3) {
+  --rot: 2.2deg;
+  --dx: 0px;
+}
+
+.integrations-deck .int-card:hover {
+  transform: rotate(var(--rot, 0deg)) translate(var(--dx, 0px), -4px);
+}
+
+.int-card {
+  border-radius: 999px;
+  padding: 16px 20px 16px 28px;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.int-card .int-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.int-card.coral {
+  background: linear-gradient(135deg, #FF7965 0%, #F4604B 100%);
+}
+
+.int-card.yellow {
+  background: linear-gradient(135deg, #FAD76B 0%, #F0C448 100%);
+}
+
+.int-card.ice {
+  background: linear-gradient(135deg, #C7F1FD 0%, #A9E3F5 100%);
+}
+
+.int-card:hover {
+  transform: translateY(-4px);
+}
+
+.int-status {
+  display: inline-block;
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.int-card .display-title {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.int-card .int-status {
+  margin-top: 0;
+  font-size: 12.5px;
+  padding: 7px 14px;
+}
+
+.int-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #232325;
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.int-logo svg.lucide {
+  width: 26px;
+  height: 26px;
+}
+
+/* Page transition: pebble rings that grow from the bottom edge */
+
+.pebble-transition {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+  visibility: hidden;
+  border-radius: 0;
+}
+
+.pebble-transition.is-on {
+  visibility: visible;
+}
+
+.noodle-wipe {
+  position: fixed;
+  z-index: 91;
+  pointer-events: none;
+  overflow: hidden;
+  visibility: hidden;
+  border-radius: 28px;
+}
+
+.noodle-wipe.is-on {
+  visibility: visible;
+}
+
+.noodle-wipe svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pebble-ring {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: transparent;
+  border: 16px solid transparent;
+  transform: translate(-50%, -50%) scale(0);
+  will-change: transform;
+}
