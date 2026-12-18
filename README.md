@@ -141,7 +141,20 @@ Gemini is optional. Connect Gemini opens a field for your own Gemini API key. Wi
 ## Files
 
 - `index.html` holds the markup for all ten views, the settings panel and the SVG charts.
-- `styles.css` holds the whole design: the bento dashboard, the cards, the clock, the sheet screens and both breakpoints.
+- `css/` holds the stylesheet, sliced in source order and loaded in this order. The cascade depends on the order, so the files are not interchangeable:
+  - `base.css` - tokens, the reset and base type.
+  - `shell.css` - pills, avatar slots and the weekly recap card.
+  - `layout.css` - the desktop shell, sidebar, workspace and the views.
+  - `dashboard.css` - the bento grid, the study hours card, the clock card and the assistant card.
+  - `sheets.css` - the split sheets, session setup and the daily pace graph.
+  - `forms.css` - form fields and controls.
+  - `tiers.css` - priority tiers, the fan arc and the page transition.
+  - `panels.css` - panel headings, the subjects panel, the tier detail and the settings panel.
+  - `phone.css` - the tablet and phone breakpoints.
+  - `history.css` - the history list and the assistant typing indicator.
+  - `field.css` - the priority tiers field and its folder rows.
+  - `recall.css` - the recall check, scroll text and keyword chips.
+  - `notes.css` - notes, subject detail, the short notes deck, the scratch reveal, the LockedIn hand-off and the Gemini key panel.
 - `js/` holds the JavaScript, one file per concern. They are plain scripts, not modules, so the page still works when `index.html` is opened straight from disk. They load in this order:
   - `state.js` - storage keys, date helpers, sample data, load and save, session validation.
   - `analytics.js` - `computeAnalytics()` and the dashboard numbers.
@@ -198,7 +211,7 @@ Then either open `index.html` in a browser, or serve the folder:
 python3 -m http.server 8000
 ```
 
-and visit http://localhost:8000. Both ways work: the scripts are plain files, not modules, so opening the page straight from disk is fine. Keep the folder structure as it is, since `index.html` loads `styles.css` from the same directory and the sixteen scripts from `js/`.
+and visit http://localhost:8000. Both ways work: the scripts are plain files, not modules, so opening the page straight from disk is fine. Keep the folder structure as it is, since `index.html` loads the thirteen stylesheets from `css/` and the sixteen scripts from `js/`.
 
 Fonts, icons and the animation library come from CDNs, so the page wants an internet connection for those. Without it the app still works and saves sessions, with fallback fonts and no icon glyphs.
 
