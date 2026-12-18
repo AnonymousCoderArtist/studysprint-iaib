@@ -42,7 +42,8 @@
   }
 
   const PEBBLE_COLORS = ['#141415', '#C4D0C8', '#F3EFE3', '#BBEBFB', '#F76A56'];
-  const PEBBLE_RING_COUNT = 9;
+  // Reference frame: 4-5 moti bands, sab ek hi centre par.
+  const PEBBLE_RING_COUNT = 5;
   let pebbleEl = null;
   let pebbleRings = [];
   const pebbleState = { p: 0 };
@@ -67,8 +68,8 @@
     document.body.appendChild(pebbleEl);
   }
 
-  // Ek hi outward wipe: rings us jagah se ugte hain jahan tap hua, warna
-  // screen ke bottom centre se. Origin se sabse door wala corner tak cover.
+  // Ek hi outward wipe: centre screen ke bottom par, isliye rings floor se
+  // upar ki taraf khulti hain. Sabse door corner tak cover karti hain.
   function pebbleMetrics(origin) {
     const width = Math.max(1, window.innerWidth);
     const height = Math.max(1, window.innerHeight);
@@ -93,7 +94,9 @@
       ring.style.width = `${(outer * 2).toFixed(1)}px`;
       ring.style.height = `${(outer * 2).toFixed(1)}px`;
       ring.style.transform = 'translate(-50%, -50%)';
-      ring.style.borderWidth = `${pebbleBand.toFixed(1)}px`;
+      // Band ki motai bhi p ke saath badhti hai, warna chhote p par rings ek
+      // doosre ko dhak leti hain aur ek hi solid disc dikhta hai.
+      ring.style.borderWidth = `${Math.max(0.5, p * pebbleBand).toFixed(1)}px`;
     });
   }
 
@@ -226,13 +229,6 @@
     });
   }
 
-  // Pichhla tap kahan hua: wipe wahin se shuru hota hai.
-  let lastTap = null;
-  document.addEventListener('pointerdown', (ev) => {
-    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-    lastTap = { x: ev.clientX, y: ev.clientY };
-  }, true);
-
   function navigateTo(view, opts) {
     if (!document.getElementById(`view-${view}`)) return;
     const current = document.querySelector('.dash-view.active');
@@ -242,7 +238,8 @@
       applyView(view, opts);
       return;
     }
-    playPebble(() => applyView(view, opts), lastTap);
+    // Origin floor par: rings neeche se upar ki taraf khulti hain.
+    playPebble(() => applyView(view, opts), null);
   }
 
   // Pehla view dashboard hota hai, isliye welcome line load par hi lag jati hai.
