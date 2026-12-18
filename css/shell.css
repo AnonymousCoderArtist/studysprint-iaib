@@ -197,8 +197,10 @@
 }
 
 .recap-illo {
-  flex: 0 0 46%;
-  width: 46%;
+  /* Illustration chhoti, taaki recap rows ko poora bada number rakhne ki
+     jagah mile. */
+  flex: 0 0 34%;
+  width: 34%;
   height: auto;
   max-height: 100%;
   object-fit: contain;

@@ -4,6 +4,43 @@
 'use strict';
 
   // 4. Render
+
+  // Card chhupa hua ho tab naapiye mat; view khulte hi dobara fit karo.
+  (function watchRecapFit() {
+    const card = document.querySelector('.recap-card');
+    if (!card) return;
+    const run = () => { if (card.clientWidth > 0) fitRecapFigures(); };
+    if (window.ResizeObserver) new ResizeObserver(run).observe(card);
+    window.addEventListener('resize', run);
+  })();
+
+  // Bada figure row me fit hota hai: naam lamba ho to font apne aap chhota
+  // hota hai, 50px se bada kabhi nahi. Label ke saath kabhi takrata nahi.
+  function fitRecapFigures() {
+    document.querySelectorAll('.recap-card .sub-row').forEach((row) => {
+      const fig = row.querySelector('strong');
+      const label = row.querySelector('.recap-label');
+      const sub = row.querySelector('.recap-sub');
+      if (!fig || !label) return;
+      const cs = getComputedStyle(row);
+      const inner = row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (sub) sub.style.whiteSpace = '';
+      let textW = Math.max(label.scrollWidth, sub ? sub.scrollWidth : 0);
+      // Bahut lamba supporting line ho to wapas wrap karne do.
+      if (sub && textW > inner * 0.62) {
+        sub.style.whiteSpace = 'normal';
+        textW = Math.max(label.scrollWidth, Math.round(inner * 0.5));
+      }
+      const avail = Math.max(72, Math.min(inner - textW - 20, Math.round(inner * 0.5)));
+      fig.style.fontSize = '';
+      let size = parseFloat(getComputedStyle(fig).fontSize);
+      while (fig.scrollWidth > avail && size > 18) {
+        size -= 1;
+        fig.style.fontSize = `${size}px`;
+      }
+    });
+  }
+
   function renderAll(animateBars = false) {
     const data = computeAnalytics();
     renderNotes();
@@ -171,23 +208,23 @@
     `;
     const topSubj = data.topWeekSubject;
     const weakSubj = data.weakestSubject;
+    // Har row me bada number baayein aur uski supporting line daayein.
     document.getElementById('ops-recap-table').innerHTML = `
       <div class="sub-row">
-        <span>Today Logged</span>
+        <span class="recap-text"><span class="recap-label">Today Logged</span><span class="recap-sub">${plural(data.todayCount, 'session')} logged today</span></span>
         <strong>${formatDuration(data.todayMinutes)}</strong>
-        <span class="recap-sub">${plural(data.todayCount, 'session')} logged today</span>
       </div>
       <div class="sub-row">
-        <span>Top Subject (7d)</span>
-        <strong>${topSubj ? esc(topSubj.name) : '—'}</strong>
-        <span class="recap-sub">${topSubj ? `${formatDuration(topSubj.weekMinutes)} this week` : 'No sessions this week yet'}</span>
+        <span class="recap-text"><span class="recap-label">Top Subject (7d)</span><span class="recap-sub">${topSubj ? `${formatDuration(topSubj.weekMinutes)} this week` : 'No sessions this week yet'}</span></span>
+        <strong>${topSubj ? esc(topSubj.name) : '&mdash;'}</strong>
       </div>
       <div class="sub-row">
-        <span>Weakest Confidence</span>
-        <strong>${weakSubj ? esc(weakSubj.name) : '—'}</strong>
-        <span class="recap-sub">${weakSubj ? `${weakSubj.avgConfidence.toFixed(1)}/5 across ${plural(weakSubj.count, 'session')}` : 'Nothing logged yet'}</span>
+        <span class="recap-text"><span class="recap-label">Weakest Confidence</span><span class="recap-sub">${weakSubj ? `${weakSubj.avgConfidence.toFixed(1)}/5 across ${plural(weakSubj.count, 'session')}` : 'Nothing logged yet'}</span></span>
+        <strong>${weakSubj ? esc(weakSubj.name) : '&mdash;'}</strong>
       </div>
     `;
+
+    fitRecapFigures();
 
     // Subjects Page (Bigger Numbers!)
     document.getElementById('subj-view-count').textContent = `${data.subjectList.length} active`;
