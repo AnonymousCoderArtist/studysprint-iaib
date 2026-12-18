@@ -50,7 +50,7 @@
 
   function createDefaultSettings() {
     return {
-      studentName: 'Lokesh',
+      studentName: 'Aarav',
       weeklyGoalHours: 10,
       examName: 'Board Exams',
       examDate: addDaysStr(getTodayStr(), 42)
@@ -345,6 +345,12 @@
     // Greetings & Exam Pills
     const stuName = settings.studentName || 'Student';
     document.getElementById('m-greeting-name').textContent = `Hi, ${stuName}!`;
+    // Avatar initial follows the name in settings, so it never drifts from the greeting.
+    const initial = (stuName.trim()[0] || 'S').toUpperCase();
+    ['avatar-initial', 'm-avatar-initial'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = initial;
+    });
 
     let examText = 'Set Exam Goal';
     if (data.examDaysLeft !== null) {
