@@ -1,0 +1,412 @@
+/* StudySprint styles: responsive tablet aur mobile.
+   The two breakpoints: tablet and the phone layout with its floating bottom navigation.
+   Loaded from index.html in this order; the cascade depends on it, so do not reorder the files. */
+
+/* RESPONSIVE TABLET & MOBILE EXPERIENCE */
+
+@media (max-width: 1100px) {
+  .app-shell { height: auto;
+  min-height: 0;
+}
+
+.app-frame {
+  height: auto;
+  overflow: visible;
+}
+
+.workspace {
+  height: auto;
+  overflow: visible;
+}
+
+.bento-grid {
+  grid-template-rows: auto;
+}
+
+.bento-grid > .card-revenue, .bento-grid > .right-top-stack {
+  grid-column: span 24;
+}
+
+.bento-grid > .card-points, .bento-grid > .card-timing {
+  grid-column: span 12;
+}
+
+.bento-grid > .card-ai {
+  grid-column: span 24;
+}
+
+.split-sheet-shell, .full-h-grid, .sub-grid-2 {
+  grid-template-columns: minmax(0, 1fr);
+}
+}
+
+@media (max-width: 760px) {
+  body { padding: 0;
+  background: #141416;
+  align-items: flex-start;
+}
+
+.app-shell {
+  height: auto;
+  min-height: 100vh;
+}
+
+.app-frame {
+  border-radius: 0;
+  padding: 12px 12px 92px;
+  min-height: 100vh;
+  flex-direction: column;
+  box-shadow: none;
+}
+
+.sidebar, .desktop-topbar {
+  display: none;
+}
+
+/* Mobile Header */
+
+.mobile-topbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-subheader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px 2px;
+}
+
+#view-operations .card-points .pts-header h1 {
+  display: none;
+}
+
+#view-operations .card-points .pts-header {
+  justify-content: flex-start;
+}
+
+.m-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.m-greet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.m-greet-text {
+  display: none;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.app-frame.on-dashboard .m-greet-text {
+  display: flex;
+}
+
+.m-greet-hi {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+#m-greeting-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+
+.m-av {
+  width: 34px;
+  height: 34px;
+  background: var(--coral);
+  color: var(--ink);
+  border-color: rgba(255,255,255,0.4);
+}
+
+.m-top-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.m-venue-pill {
+  width: 100%;
+  height: 40px;
+  border-radius: 999px;
+  border: none;
+  background: var(--white);
+  color: var(--ink);
+  padding: 0 10px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.m-v-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mobile Bento Order & Clean Wrapping (No Cutoffs!) */
+
+.right-top-stack {
+  order: 1;
+}
+
+.bento-grid > .card-revenue {
+  order: 2;
+}
+
+.bento-grid > .card-timing {
+  order: 3;
+  grid-column: span 24;
+  min-height: 330px;
+}
+
+.bento-grid > .card-points {
+  order: 4;
+  grid-column: span 24;
+}
+
+.bento-grid > .card-ai {
+  order: 5;
+}
+
+.card-ai .ai-chat-feed {
+  flex: 0 1 auto;
+  height: 210px;
+  max-height: 32vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rev-header {
+  flex-wrap: wrap;
+}
+
+.rev-body-mobile-flip {
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
+
+.rev-metrics {
+  flex-direction: column;
+}
+
+.rev-chart {
+  flex: 0 0 170px;
+  height: 170px;
+  gap: 6px;
+}
+
+.cap-circle {
+  width: 28px;
+  height: 28px;
+  font-size: 9px;
+}
+
+.timer-dial {
+  width: 300px;
+  max-width: 88%;
+}
+
+.form-grid-2, .integrations-deck {
+  grid-template-columns: 1fr;
+}
+
+.int-card {
+  border-radius: 22px;
+  flex-direction: row;
+  padding: 16px 18px;
+}
+
+.integrations-deck {
+  gap: 22px;
+  padding: 8px 4px 10px;
+}
+
+.int-card .int-left {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.int-card {
+  padding: 16px 16px 16px 20px;
+}
+
+.integrations-deck .int-card:nth-child(1) {
+  --rot: -4.5deg;
+  --dx: -2px;
+}
+
+.integrations-deck .int-card:nth-child(2) {
+  --rot: -1deg;
+  --dx: 8px;
+}
+
+.integrations-deck .int-card:nth-child(3) {
+  --rot: 4.5deg;
+  --dx: -2px;
+}
+
+.int-card .display-title {
+  font-size: 20px;
+}
+
+.pebble-transition {
+  border-radius: 0;
+}
+
+.noodle-wipe {
+  border-radius: 0;
+}
+
+.tier-card-body {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo {
+  flex: 0 0 auto;
+  height: 200px;
+  max-height: none;
+  margin: 4px 0;
+}
+
+.subj-view .panel-illo {
+  height: 132px;
+}
+
+.recap-body {
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recap-illo {
+  display: none;
+}
+
+.recap-illo-wide {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 120px;
+  object-fit: contain;
+  margin: 2px 0 4px;
+}
+
+/* Priority Tiers: size the detail card to its content so no subject row is clipped */
+
+.tier-view-grid .full-card {
+  height: auto;
+}
+
+.cat-card-coral .display-title {
+  font-size: 24px;
+}
+
+.cat-card-coral .pill-cta {
+  white-space: nowrap;
+}
+
+.map-wide-band {
+  padding: 6px 8px;
+  margin-bottom: 8px;
+}
+
+.map-wide-band img {
+  max-height: 120px;
+}
+
+.map-illo {
+  width: 34%;
+  max-width: 124px;
+}
+
+.mobile-only-pill {
+  display: inline-flex;
+}
+
+/* Mobile Two-Tone Split Sheets */
+
+.split-sheet-shell {
+  margin: 0 -12px;
+  border-radius: 22px;
+}
+
+.sheet-bottom-dark {
+  --sheet-pad: 72px;
+  margin-top: -16px;
+  border-radius: 24px 24px 0 0;
+  padding: 18px 14px var(--sheet-pad);
+}
+
+.subj-stat .rev-stat-val {
+  font-size: 32px;
+}
+
+/* Floating Bottom Nav */
+
+.mobile-bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  background: #252529;
+  border: 1px solid #35353B;
+  border-radius: 999px;
+  padding: 6px;
+  z-index: 60;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+.m-nav-btn {
+  border: none;
+  background: transparent;
+  color: #9D9DA6;
+  height: 52px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.m-nav-btn svg {
+  width: 26px;
+  height: 26px;
+}
+
+.m-nav-btn.active {
+  background: var(--ice);
+  color: var(--ink);
+}
+}
