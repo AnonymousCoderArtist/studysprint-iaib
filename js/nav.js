@@ -84,14 +84,25 @@
     const shell = document.querySelector('.app-shell');
     if (!shell) return;
     if (archClone) { archClone.remove(); archClone = null; }
+    const box = shell.getBoundingClientRect();
     const copy = shell.cloneNode(true);
     copy.removeAttribute('id');
     copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
     copy.querySelectorAll('[tabindex]').forEach((n) => n.setAttribute('tabindex', '-1'));
-    copy.classList.add('arch-outgoing');
-    copy.setAttribute('aria-hidden', 'true');
-    archEl.insertBefore(copy, archEl.firstChild);
-    archClone = copy;
+    // Wrapper viewport ke size ka hai (mask ka centre viewport ke bottom par
+    // ho), page apni asli jagah aur apni poori height par uske andar.
+    copy.style.position = 'absolute';
+    copy.style.left = `${box.left}px`;
+    copy.style.top = `${box.top}px`;
+    copy.style.width = `${box.width}px`;
+    copy.style.height = `${box.height}px`;
+    const wrap = document.createElement('div');
+    wrap.className = 'arch-outgoing';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(copy);
+    // Abhi document me nahi daal rahe: applyView document-wide classes
+    // toggle karta hai, jo clone ko bhi badal deta tha. Insert baad me.
+    archClone = wrap;
   }
 
   // Reference ke constants, exactly isi order me.
@@ -140,15 +151,22 @@
     paintArch(archState.p, m);
     archEl.classList.add('is-on');
     mid();
+    // Purana page ab document me: view switch ke baad, taaki clone par
+    // applyView ka koi asar na pade.
+    if (archClone) archEl.insertBefore(archClone, archEl.firstChild);
     gsap.timeline()
       .to(archState, {
         p: 1, duration: 0.85, ease: 'power2.inOut',
         onUpdate: () => paintArch(archState.p, m)
       })
       .add(() => {
-        archEl.classList.remove('is-on');
-        if (archClone) { archClone.remove(); archClone = null; }
-        archBusy = false;
+        // Aakhri frame pehle paint hone do, phir snapshot aur overlay hatao -
+        // warna handover par frame apni jagah par koodta dikhta hai.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          archEl.classList.remove('is-on');
+          if (archClone) { archClone.remove(); archClone = null; }
+          archBusy = false;
+        }));
       });
   }
 
