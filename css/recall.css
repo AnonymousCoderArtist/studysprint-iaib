@@ -1,0 +1,356 @@
+/* StudySprint styles: recall check, scroll text aur keyword chips.
+   The recall check card and its answer states, the ghost pill on dark surfaces, the right column of subjects, the scroll-to-text block and the keyword chips.
+   Loaded from index.html in this order; the cascade depends on it, so do not reorder the files. */
+
+/* RECALL CHECK: real questions */
+
+.note-detail-card {
+  overflow-y: auto;
+}
+
+.quiz-start-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quiz-start-meta {
+  font-size: 12px;
+  color: rgba(20, 20, 21, 0.6);
+}
+
+.quiz-none {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(20, 20, 21, 0.62);
+  margin: 0 0 8px;
+}
+
+.quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quiz-count {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(20, 20, 21, 0.62);
+}
+
+.quiz-score {
+  font-size: 12px;
+  color: rgba(20, 20, 21, 0.6);
+}
+
+.quiz-q {
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink);
+  margin: 9px 0 11px;
+}
+
+.quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.quiz-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  text-align: left;
+  width: 100%;
+  border: 1.5px solid transparent;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.quiz-opt:hover:not(:disabled) {
+  background: #fff;
+  border-color: rgba(20, 20, 21, 0.18);
+}
+
+.quiz-opt:disabled {
+  cursor: default;
+}
+
+.quiz-key {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.55;
+  flex: 0 0 auto;
+  padding-top: 1px;
+}
+
+.quiz-opt.is-right {
+  background: #CFEBD8;
+  border-color: #4C9C6A;
+}
+
+.quiz-opt.is-wrong {
+  background: #F8C9C1;
+  border-color: #C4453A;
+}
+
+.quiz-card {
+  background: rgba(255, 255, 255, 0.66);
+  border-radius: 16px;
+  padding: 11px 12px 12px;
+  transition: box-shadow 0.3s ease;
+}
+
+.quiz-card.is-set {
+  box-shadow: 0 8px 18px rgba(20, 20, 21, 0.1);
+}
+
+.quiz-answer-card {
+  position: relative;
+  margin-top: 10px;
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 10px 20px rgba(20, 20, 21, 0.14);
+}
+
+.quiz-answer-tag {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.quiz-answer-card p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(20, 20, 21, 0.8);
+  margin: 0;
+}
+
+.quiz-next {
+  margin-top: 10px;
+  align-self: flex-start;
+}
+
+.quiz-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quiz-summary strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.quiz-summary span {
+  font-size: 12px;
+  color: rgba(20, 20, 21, 0.7);
+}
+
+.quiz-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.pill-cta.ghost {
+  background: rgba(20, 20, 21, 0.1);
+  color: var(--ink);
+}
+
+/* Ghost pills that sit on a dark surface. The tinted-ink version above only reads
+on light cards, so on the dark settings panel and the dark sheets the same pill
+gets a real background and light text instead of ink on ink. */
+
+.settings-panel .pill-cta.ghost,
+.sheet-bottom-dark .pill-cta.ghost {
+  background: #323237;
+  color: var(--white);
+}
+
+/* Right column: the five subjects as folders, the selected tier's ones open */
+
+.tier-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.subject-stack {
+  flex: 1;
+  margin-top: 12px;
+  padding-bottom: 2px;
+}
+
+.subject-stack .folder-row {
+  height: 66px;
+  --step: 32px;
+  --tab: 42%;
+  margin-bottom: -10px;
+}
+
+.subject-stack .folder-row:nth-child(2n) {
+  margin-left: 18%;
+  width: 82%;
+}
+
+.subject-stack .folder-row:nth-child(1),
+.subject-stack .folder-row:nth-child(3),
+.subject-stack .folder-row:nth-child(5) {
+  margin-left: 0;
+  width: 100%;
+}
+
+.subject-stack .folder-num {
+  top: 10px;
+  left: 14px;
+  font-size: 8px;
+}
+
+.subject-stack .folder-label {
+  left: 14px;
+  bottom: 16px;
+  font-size: 18px;
+}
+
+.subject-stack .folder-count {
+  right: 14px;
+  top: 38px;
+  font-size: 10px;
+}
+
+.subject-stack .folder-row {
+  background: #E9E9EE;
+  opacity: 0.72;
+  filter: grayscale(0.4);
+}
+
+.subject-stack .folder-row:nth-child(2n) {
+  background: #D3D3DA;
+}
+
+.subject-stack .folder-row.tier-open {
+  opacity: 1;
+  filter: none;
+  background: #F6CF4B;
+}
+
+.subject-stack .folder-row.tier-open:nth-child(2n) {
+  background: #EFC53F;
+}
+
+.readiness-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-top: 12px;
+}
+
+.readiness-strip .display-title {
+  font-size: 20px;
+  line-height: 1.05;
+  margin-top: 2px;
+}
+
+.readiness-strip .pill-cta {
+  white-space: nowrap;
+  font-size: 11px;
+  padding: 9px 14px;
+}
+
+@media (max-width: 760px) {
+  .subject-stack .folder-row { height: 62px;
+}
+
+.subject-stack .folder-label {
+  font-size: 18px;
+}
+
+.readiness-strip .display-title {
+  font-size: 22px;
+}
+}
+
+/* SCROLL TEXT: grey pills jo scroll par asli text ban jaate hain */
+
+.st-word {
+  background: rgba(255,255,255,0.16);
+  color: transparent;
+  border-radius: 5px;
+  padding: 0 1px;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.st-word.st-on {
+  background: transparent;
+  color: inherit;
+}
+
+.card:not(.card-ai) .st-word {
+  background: rgba(20,20,21,0.14);
+}
+
+.card:not(.card-ai) .st-word.st-on {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-word { background: transparent;
+  color: inherit;
+  transition: none;
+}
+}
+
+/* Keyword chips: the words the video lands in a coloured chip, with an icon */
+
+.st-word.st-chip {
+  padding: 0 5px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.st-word.st-chip-tight {
+  padding-right: 0;
+}
+
+/* the light-card rule above is more specific, so the chip has to name it too */
+
+.st-word.st-chip.st-on,
+.card:not(.card-ai) .st-word.st-chip.st-on {
+  background: #FDE634;
+  color: #141415;
+}
+
+.st-chip-ico {
+  width: 10px;
+  height: 10px;
+  margin-right: 3px;
+  fill: #141415;
+  vertical-align: -1px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.st-word.st-chip.st-on .st-chip-ico {
+  opacity: 1;
+}
