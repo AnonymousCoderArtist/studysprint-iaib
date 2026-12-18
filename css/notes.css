@@ -1041,6 +1041,7 @@ Three small chips, slightly rotated, so the row reads as a hand of cards. */
   display: flex;
   flex-direction: column;
   gap: 1px;
+  align-items: center;
   padding: 7px 11px 8px;
   border-radius: 13px;
   background: #F3EFE3;
@@ -1061,6 +1062,15 @@ Three small chips, slightly rotated, so the row reads as a hand of cards. */
 
 .tier-fan-chip:nth-child(3) {
   transform: rotate(6deg) translateY(4px);
+}
+
+.tier-fan .fan-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+  margin-bottom: 2px;
+  background: #E7E2D4;
 }
 
 .tier-fan .fan-name {

@@ -263,7 +263,13 @@
     el.className = 'tier-fan';
     el.style.left = `${Math.max(10, r.left - fr.left + 40)}px`;
     el.style.top = `${r.top - fr.top}px`;
-    el.innerHTML = names.map((n) => `<span class="tier-fan-chip"><span class="fan-name">${esc(n.name)}</span><span class="fan-val">${n.conf === null ? 'not started' : `${n.conf.toFixed(1)}/5`}</span></span>`).join('');
+    const tier = row.dataset.tier;
+    const tierSlug = tier === 'moderate' ? 'mod' : tier === 'strong' ? 'strong' : 'weak';
+    // Chip par subject ka apna illustration, taaki hover par art dikhe, sirf naam nahi.
+    el.innerHTML = names.map((n) => {
+      const artKey = SUBJECT_ART_KEY[canonSubject(n.name)] || 'books';
+      return `<span class="tier-fan-chip"><img class="fan-thumb" src="assets/tiers/tier-${artKey}-${tierSlug}.webp" alt="" loading="lazy" decoding="async"><span class="fan-name">${esc(n.name)}</span><span class="fan-val">${n.conf === null ? 'not started' : `${n.conf.toFixed(1)}/5`}</span></span>`;
+    }).join('');
     field.appendChild(el);
     const fb = el.getBoundingClientRect();
     if (fb.right > fr.right - 10) {

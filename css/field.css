@@ -13,7 +13,10 @@
   overflow: clip;
   padding: 0;
   display: block;
-  min-height: 660px;
+  /* Pehle yahan 660px ki min-height thi, isliye chhoti laptop window me card
+     view se lamba ho jata tha aur neeche ki row kat jati thi. Ab card jitni
+     jagah hai utni hi leta hai; field neeche chipki rehti hai. */
+  min-height: 0;
   background: linear-gradient(145deg, #27272A 0%, #202023 100%);
   color: #FFFFFF;
 }
@@ -60,6 +63,14 @@
   letter-spacing: -0.025em;
   color: #FFFFFF;
   text-transform: none;
+}
+
+/* Bade ghost word ke liye jagah tabhi hai jab card kaafi chaura ho, warna wo
+   heading ke upar chadh jata hai. */
+@media (max-width: 1200px) {
+  .tier-ghost {
+    display: none;
+  }
 }
 
 .tier-ghost {

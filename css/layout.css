@@ -8,7 +8,9 @@
   width: 100%;
   max-width: 1380px;
   height: calc(100vh - 32px);
-  min-height: 670px;
+  /* 670px se chhoti window par shell window se lamba ho jata tha, isliye neeche
+     ka content kat jata tha. Ab floor window ki height se bada nahi hota. */
+  min-height: min(670px, calc(100vh - 32px));
 }
 
 .app-frame {
