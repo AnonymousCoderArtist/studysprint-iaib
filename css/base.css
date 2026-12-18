@@ -76,3 +76,84 @@ svg.lucide {
   stroke-width: 2;
   flex-shrink: 0;
 }
+
+/* Chhoti motion har interactive cheez par: hover par ek pixel uthta hai,
+   press par halka dabta hai, aur rang/opacity apne aap badalte hain. Sab
+   180ms, koi bounce nahi. */
+button,
+input,
+select,
+textarea,
+.nav-icon,
+.circle-btn,
+.ice-pill,
+.coral-pill,
+.legend-pill,
+.pill,
+.tier-row,
+.sub-row,
+.report-card,
+.preset-btn {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+/* Lift sirf pointer wale device par; touch par kuch hilta nahi. */
+@media (hover: hover) and (pointer: fine) {
+  button:hover,
+  .circle-btn:hover,
+  .ice-pill:hover,
+  .coral-pill:hover,
+  .legend-pill:hover,
+  .tier-row:hover,
+  .sub-row:hover,
+  .preset-btn:hover {
+    transform: translateY(-1px);
+  }
+}
+
+button:active,
+.circle-btn:active,
+.tier-row:active,
+.preset-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  input,
+  select,
+  textarea,
+  .nav-icon,
+  .circle-btn,
+  .ice-pill,
+  .coral-pill,
+  .legend-pill,
+  .pill,
+  .tier-row,
+  .sub-row,
+  .report-card,
+  .preset-btn {
+    transition: none;
+  }
+
+  button:hover,
+  .circle-btn:hover,
+  .ice-pill:hover,
+  .coral-pill:hover,
+  .legend-pill:hover,
+  .tier-row:hover,
+  .sub-row:hover,
+  .preset-btn:hover,
+  button:active,
+  .circle-btn:active,
+  .tier-row:active,
+  .preset-btn:active {
+    transform: none;
+  }
+}
