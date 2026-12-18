@@ -93,6 +93,9 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
   background: rgba(255,255,255,0.14); display: grid; place-items: center; position: relative; overflow: hidden; flex-shrink: 0; cursor: pointer;
 }
 .side-bottom-pill .avatar-slot { background: #E2E5E3; border-color: rgba(20, 20, 21, 0.25); color: var(--ink); }
+/* Assistant avatar sits on the near-black assistant card, so the plain slot's
+   translucent fill left the monogram as ink on ink. Give it a real background. */
+.card-ai .avatar-slot { background: #F3EFE3; border-color: rgba(20, 20, 21, 0.25); color: var(--ink); }
 .avatar-slot .asset-img { object-fit: cover; }
 .img-fallback-txt { font-size: 11px; font-weight: 700; display: grid; place-items: center; }
 
