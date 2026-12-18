@@ -351,6 +351,11 @@
       const el = document.getElementById(id);
       if (el) el.textContent = initial;
     });
+    // Assistant greets the same name, so the whole app says one name and not three.
+    const intro = document.getElementById('assistant-intro');
+    if (intro) {
+      intro.textContent = `Hi ${stuName}! Ask me about your saved study logs: weekly hours, weakest subject, untouched subjects, streak, or exam countdown.`;
+    }
 
     let examText = 'Set Exam Goal';
     if (data.examDaysLeft !== null) {
