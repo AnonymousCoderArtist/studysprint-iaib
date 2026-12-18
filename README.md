@@ -92,6 +92,127 @@ Subjects are grouped by average confidence: Strong at 4 and above, Moderate betw
 - **Restore Sample Data** and **Clear All Sessions** let you try the demo or the empty state.
 - The very first load seeds eight sample sessions and default settings (student Riya, 10 hour goal, Board Exams in 42 days) so the dashboard is not blank.
 
+## How the numbers work
+
+Every figure on the dashboard comes from two things: the saved sessions list and the settings object. Both live in `localStorage`. Nothing is cached separately, nothing is estimated, and no number comes from a server. `computeAnalytics()` in `js/analytics.js` is the only place these are calculated; every screen reads its output.
+
+Two conventions before the formulas:
+
+- **"Week" means the last seven days**: today and the six days before it (`weekStart = today - 6`). It is a rolling window, not Monday to Sunday. A session stays in it until it is seven days old.
+- **A session has one subject and one duration.** All of its minutes go to that subject. Nothing is split or shared between subjects.
+
+### Weekly total and the percentage of the goal
+
+```
+weekMinutes = Σ s.minutes        for sessions with (today - 6) ≤ s.date ≤ today
+goalMinutes = 60 × weeklyGoalHours
+goalPct     = min(100, round(100 × weekMinutes / goalMinutes))      (0 if no goal is set)
+```
+
+Plain language: add up the minutes of every session inside the last seven days, then divide by the weekly goal in minutes. The default goal is 10 hours, so `goalMinutes = 600`.
+
+The badge is capped at 100%: logging double your goal still shows `100%`. The real total is never hidden, because the celebrate alert and the "Weekly: X" pill print the actual minutes.
+
+### The daily plan, and today against it
+
+```
+dailyGoalMins = goalMinutes / 7
+dayPct        = min(100, round(100 × day.minutes / dailyGoalMins))    (90 minutes used when no goal is set)
+```
+
+The per-day target is simply the weekly goal spread evenly across seven days, so a 10 hour goal is 1 hour a day. Each day circle on the dashboard shows that day's minutes as a percentage of the daily target, capped at 100.
+
+The bar chart is a different scale on purpose: bar height is relative to your best day of the week (`80 × day.minutes / max(day.minutes)`, with a 10% floor so a small day is still visible), because it is there to show shape. The dotted "Daily goal" line across the chart is the real `dailyGoalMins`.
+
+### The pace banner
+
+```
+avgDailyMins  = weekMinutes / 7
+dailyGoalMins = goalMinutes / 7
+neededToday   = max(15, round(dailyGoalMins - todayMinutes))
+```
+
+| Condition, checked in this order | Banner |
+| --- | --- |
+| no sessions at all | "Log sessions to track pace" |
+| `weekMinutes ≥ goalMinutes` | "Weekly target crushed! Keep up the pace!" |
+| `avgDailyMins < 0.85 × dailyGoalMins` | "You're slowing down. Aim for X more today" where `X = neededToday` |
+| otherwise | "Keep up the pace!" |
+
+The `0.85` and the 15 minute floor are judgement calls, not derived from anything. They exist so the banner does not nag on a small shortfall and never asks for a token 3 minutes.
+
+### Subject split percentages
+
+```
+share(subject) = round(100 × weekMinutes(subject) / weekMinutes)
+```
+
+Only subjects with minutes inside the seven-day window appear, largest first. Each share is rounded on its own, so the pills can add up to 99 or 101. That is rounding, not lost data.
+
+### Confidence, and the weakest subject
+
+A session's confidence is the 1 to 5 rating you gave it, unless that topic has since been rated in Recall. A Recall rating is stored per topic and takes priority, because it is the newer evidence about the same material:
+
+```
+conf(s)        = recallStore[s.topic].value   if the topic has a Recall rating
+               = s.confidence                 otherwise
+avgConfidence  = Σ conf(s) / count(s)          over all sessions of that subject, all time
+daysSince      = today - lastDate(s)           in whole days
+weakest        = subject with the lowest avgConfidence
+                 tie broken by the longest daysSince
+```
+
+There is no absolute cut-off for "weak". The weakest subject is the lowest of your own subjects, even if every one of them sits at 4.5 out of 5. The Needs Revision list does use cut-offs: a subject qualifies if `avgConfidence ≤ 3.5`, or it has not been studied for `3` days or more, or it is the weakest. Tiers use the same confidence figure with their own bands (Strong at 4 and above, Moderate between 2.5 and 4, Needs Revision at 2.5 and below).
+
+### Top subject for the week
+
+The subject with the most minutes inside the seven-day window. Ties keep the order the subjects were first seen in the session list. If nothing was studied in the window, the card shows a dash rather than a name.
+
+### The streak
+
+```
+streak = number of consecutive days, ending today, that each have at least one session
+```
+
+Walk backwards from today while the day has a session; stop at the first empty day. A missed today means a streak of `0`, even if you studied every day before it. That is a deliberate, strict reading of "streak" rather than a bug: the number claims consecutive days up to and including today. The Focus tab has a second, separate streak over focus sprints that does allow today to be empty before it starts counting.
+
+### Smart alerts
+
+Five rules, evaluated in this order. The dashboard shows the first three.
+
+| Rule | Condition | Message |
+| --- | --- | --- |
+| untouched subject | some subject has `daysSince ≥ 3`; the longest-untouched one is used | "You haven't studied X for N days. Time to revise it!" |
+| target hit | `weekMinutes ≥ goalMinutes` and a goal is set | "Target hit! X logged vs your Yh goal." |
+| target short | a goal is set, sessions exist, and the target is not hit | "You're X short of this week's target." where `X = max(0, goalMinutes - weekMinutes)` |
+| nothing today | sessions exist and `todayCount = 0` | "Nothing logged today. Start a quick sprint." |
+| weakest subject | any subject exists | "Weakest subject: X (Y/5 confidence)." |
+
+The three day mark, and showing the single longest-untouched subject instead of a list, are judgement calls. Every one of these reads only your own saved sessions and settings; none of them needs a network call.
+
+### The focus timer hand-off, and how those minutes reach the totals
+
+```
+on natural completion:  minutes = round(timerTotalMs / 60000)                    (the planned length)
+on Finish while running: minutes = round((timerTotalMs - timerRemainingMs) / 60000) (elapsed, minimum 1)
+```
+
+The timer does not write a session by itself. When it ends, or when you press Finish, it opens the Add form with the date set to today, the subject and task you typed on the timer screen, and the minutes worked out as above. You still rate confidence and press Save. Only then does the session join `sessions`, and only then do those minutes appear in the weekly total, today's total, the streak and the charts. The minutes field stays editable, so a 25 minute sprint counts as whatever you save.
+
+Timer lengths are clamped to 1 to 180 minutes, and a saved session's minutes to 1 to 1440.
+
+### The exam countdown
+
+```
+examDaysLeft = diffDays(today, settings.examDate)
+```
+
+Both dates are turned into whole days since the epoch in UTC before subtracting, so daylight saving and time zones cannot shift the answer by a day. A fresh install sets `examDate` to today plus 42 days as demo data. No date means the card reads "exam: not set"; a date in the past reads "exam passed".
+
+### How durations are printed
+
+`formatDuration()` rounds to whole minutes and prints `45m` below an hour, `2h 45m` above it, and `0m` for zero. Every duration on screen goes through it, so the same session reads the same everywhere.
+
 ## Validation everywhere input is accepted
 
 - Add and edit form: date, subject, topic, minutes and confidence as described above, with one inline message per field.
