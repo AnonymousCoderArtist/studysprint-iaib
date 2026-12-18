@@ -540,6 +540,9 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   width: 10px;
   height: 10px;
   border-radius: 50%;
+  box-sizing: border-box;
+  background: transparent;
+  border: 16px solid transparent;
   transform: translate(-50%, -50%) scale(0);
   will-change: transform;
 }

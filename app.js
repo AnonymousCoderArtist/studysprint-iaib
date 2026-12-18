@@ -1124,6 +1124,8 @@
   let pebbleRings = [];
   const pebbleState = { p: 0 };
   let pebbleBusy = false;
+  let pebbleBand = 16;
+  let pebbleOuter = 1000;
   const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function buildPebble() {
@@ -1134,7 +1136,8 @@
     for (let i = 0; i < PEBBLE_RING_COUNT; i++) {
       const ring = document.createElement('span');
       ring.className = 'pebble-ring';
-      ring.style.background = PEBBLE_COLORS[i % PEBBLE_COLORS.length];
+      // A band, not a disc: the page stays visible between the rings.
+      ring.style.borderColor = PEBBLE_COLORS[i % PEBBLE_COLORS.length];
       pebbleEl.appendChild(ring);
       pebbleRings.push(ring);
     }
@@ -1157,12 +1160,16 @@
   }
 
   function paintPebble(p) {
-    // Har ring apne fixed hisse par: p=1 par poori screen rangon ki
-    // concentric bands se bhari hoti hai, ek flat colour se nahi.
+    // Har ring apne fixed hisse par chalti hai. Ring ek patti hai, poori disc
+    // nahi: diameter badhta hai par patti ki motai utni hi rehti hai, isliye
+    // expanding hone par bhi page uske beech se dikhta rehta hai.
     const n = pebbleRings.length;
     pebbleRings.forEach((ring, i) => {
-      const scale = Math.max(0, p * ((n - i) / n));
-      ring.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      const d = Math.max(0, p * ((n - i) / n)) * pebbleOuter * 2;
+      ring.style.width = `${d.toFixed(1)}px`;
+      ring.style.height = `${d.toFixed(1)}px`;
+      ring.style.transform = 'translate(-50%, -50%)';
+      ring.style.borderWidth = `${pebbleBand}px`;
     });
   }
 
@@ -1173,11 +1180,8 @@
     pebbleEl.style.top = `${m.top}px`;
     pebbleEl.style.width = `${m.width}px`;
     pebbleEl.style.height = `${m.height}px`;
-    pebbleRings.forEach((ring) => {
-      const base = (m.fullCover + 140) * 2;
-      ring.style.width = `${base}px`;
-      ring.style.height = `${base}px`;
-    });
+    pebbleBand = Math.max(10, Math.round(Math.min(m.width, m.height) * 0.016));
+    pebbleOuter = m.outerMax;
     pebbleBusy = true;
     pebbleState.p = 0;
     paintPebble(0);
