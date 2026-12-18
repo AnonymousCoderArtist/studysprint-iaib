@@ -746,8 +746,8 @@
 }
 
 .quiz-answer-card {
-  min-height: 112px;
-  padding: 14px 14px 16px;
+  min-height: 150px;
+  padding: 18px 18px 20px;
 }
 }
 
@@ -820,8 +820,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 78px;
-  padding: 14px;
+  min-height: 128px;
+  padding: 18px;
 }
 
 .quiz-reveal-btn {
