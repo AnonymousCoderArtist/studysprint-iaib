@@ -1,5 +1,4 @@
-(() => {
-  'use strict';
+'use strict';
 
   const refreshIcons = () => {
     if (window.lucide) window.lucide.createIcons();
@@ -3301,4 +3300,3 @@
       }
     });
   });
-})();
