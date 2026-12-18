@@ -60,6 +60,16 @@ A chat card on the dashboard answers questions about your own saved sessions: we
 
 15, 25, 45 or 60 minute presets, or a custom length from 1 to 180 minutes. Start, pause, resume, reset, and Finish and Log. When a sprint ends or you finish early, the add form opens with the subject, topic and minutes already filled in, and you only pick a confidence and save.
 
+## LockedIn hand-off
+
+The Focus timer can hand a sprint to LockedIn, the Android app that actually locks the phone. Choose the minutes in Focus (a preset or a custom length), fill in Subject and Topic if you want them logged, then press **Lock my phone (LockedIn app)**. The page opens:
+
+```
+lockedin://focus?minutes=<minutes>&subject=<urlencoded>&task=<urlencoded>
+```
+
+The scheme and the parameter names are fixed with the Android side, so the app can read them directly. The sprint also starts here, which means nothing breaks for anyone without the app: if LockedIn is not installed the link simply does nothing, and after 1.4 seconds the panel says so in plain words while the sprint keeps running in the browser. That message only disappears when the app really takes over (the tab goes hidden), not when the window merely loses focus.
+
 ## Tiers, sprints and the map
 
 Subjects are grouped by average confidence: Strong at 4 and above, Moderate between 2.5 and 4, Needs Revision at 2.5 and below. Every subject row in Tiers and in Subjects has a Sprint button that pre-fills the timer with that subject.
