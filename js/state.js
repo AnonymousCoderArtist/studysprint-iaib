@@ -52,7 +52,7 @@
 
   function createDefaultSettings() {
     return {
-      studentName: 'Lokesh',
+      studentName: 'Lokesh Lal Majhi',
       weeklyGoalHours: 10,
       examName: 'Board Exams',
       examDate: addDaysStr(getTodayStr(), 42)

@@ -17,6 +17,9 @@
     document.querySelectorAll('.dash-view').forEach((v) => v.classList.toggle('active', v.id === `view-${view}`));
     document.querySelectorAll('[data-nav]').forEach((b) => b.classList.toggle('active', b.dataset.nav === view));
     document.getElementById('crumb-title').textContent = VIEW_TITLES[view] || 'Dashboard';
+    // Welcome line sirf dashboard par: shell par flag, CSS baaki screens par chhupa deta hai.
+    const frame = document.querySelector('.app-frame');
+    if (frame) frame.classList.toggle('on-dashboard', view === 'dashboard');
 
     if (window.gsap) {
       gsap.fromTo(
@@ -64,30 +67,25 @@
     document.body.appendChild(pebbleEl);
   }
 
+  // Poori screen, edge to edge: rings screen ke bottom centre se ugte hain.
   function pebbleMetrics() {
-    const frame = document.querySelector('.app-frame');
-    const r = frame ? frame.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
-    const left = Math.max(0, r.left);
-    const top = Math.max(0, r.top);
-    const right = Math.min(window.innerWidth, r.right);
-    const bottom = Math.min(window.innerHeight, r.bottom);
-    const width = Math.max(1, right - left);
-    const height = Math.max(1, bottom - top);
-    const spacing = Math.max(width * 0.032, 22);
+    const width = Math.max(1, window.innerWidth);
+    const height = Math.max(1, window.innerHeight);
     const fullCover = Math.hypot(width / 2, height) + 2;
-    const outerMax = fullCover + (pebbleRings.length - 1) * spacing;
-    return { left, top, width, height, spacing, fullCover, outerMax };
+    const band = fullCover / pebbleRings.length;
+    return { left: 0, top: 0, width, height, band, fullCover };
   }
 
-  // Ring patti hai, disc nahi - beech me page dikhta hai.
+  // Har ring ek moti patti hai aur pattiyan ek doosre se sati hui hain, isliye
+  // beech me koi gap nahi bachta. p = 1 par sabse andar wali patti ka inner
+  // radius zero ho jata hai, yaani screen poora bhar jata hai.
   function paintPebble(p) {
-    const n = pebbleRings.length;
     pebbleRings.forEach((ring, i) => {
-      const d = Math.max(0, p * ((n - i) / n)) * pebbleOuter * 2;
-      ring.style.width = `${d.toFixed(1)}px`;
-      ring.style.height = `${d.toFixed(1)}px`;
+      const outer = Math.max(0, p * (pebbleOuter - i * pebbleBand));
+      ring.style.width = `${(outer * 2).toFixed(1)}px`;
+      ring.style.height = `${(outer * 2).toFixed(1)}px`;
       ring.style.transform = 'translate(-50%, -50%)';
-      ring.style.borderWidth = `${pebbleBand}px`;
+      ring.style.borderWidth = `${pebbleBand.toFixed(1)}px`;
     });
   }
 
@@ -98,20 +96,20 @@
     pebbleEl.style.top = `${m.top}px`;
     pebbleEl.style.width = `${m.width}px`;
     pebbleEl.style.height = `${m.height}px`;
-    pebbleBand = Math.max(10, Math.round(Math.min(m.width, m.height) * 0.016));
-    pebbleOuter = m.outerMax;
+    pebbleBand = m.band;
+    pebbleOuter = m.fullCover;
     pebbleBusy = true;
     pebbleState.p = 0;
     paintPebble(0);
     pebbleEl.classList.add('is-on');
     gsap.timeline()
       .to(pebbleState, {
-        p: 1, duration: 0.45, ease: 'power2.in',
+        p: 1, duration: 0.8, ease: 'power2.in',
         onUpdate: () => paintPebble(pebbleState.p)
       })
       .add(() => { mid(); })
       .to(pebbleState, {
-        p: 0, duration: 0.55, ease: 'power2.out',
+        p: 0, duration: 0.9, ease: 'power2.out',
         onUpdate: () => paintPebble(pebbleState.p)
       })
       .add(() => {
@@ -232,6 +230,12 @@
     }
     if (style === 'noodle') playNoodle(() => applyView(view, opts));
     else playPebble(() => applyView(view, opts));
+  }
+
+  // Pehla view dashboard hota hai, isliye welcome line load par hi lag jati hai.
+  {
+    const frame = document.querySelector('.app-frame');
+    if (frame) frame.classList.add('on-dashboard');
   }
 
   document.querySelectorAll('[data-nav]').forEach((b) => {

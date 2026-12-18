@@ -129,6 +129,13 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .workspace { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; gap: 10px; flex-shrink: 0; }
 .breadcrumbs { font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+
+/* Welcome line: dashboard par breadcrumb ki jagah, baaki screens par breadcrumb hi. */
+.dash-welcome { display: none; font-size: 15px; font-weight: 700; color: #F3EFE3; letter-spacing: 0.01em; }
+.app-frame.on-dashboard .dash-welcome { display: inline; }
+.app-frame.on-dashboard .breadcrumbs .crumb-muted,
+.app-frame.on-dashboard .breadcrumbs .crumb-sep,
+.app-frame.on-dashboard .breadcrumbs .crumb-current { display: none; }
 .crumb-muted { color: #7C7C84; }
 .crumb-sep { color: #56565D; }
 .crumb-current { color: #EAEAEF; font-weight: 500; }
@@ -595,6 +602,10 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   #view-operations .card-points .pts-header { justify-content: flex-start; }
   .m-top-row { display: flex; justify-content: space-between; align-items: center; }
   .m-greet { display: flex; align-items: center; gap: 10px; color: var(--white); font-size: 14px; font-weight: 600; }
+  .m-greet-text { display: none; flex-direction: column; line-height: 1.15; min-width: 0; }
+  .app-frame.on-dashboard .m-greet-text { display: flex; }
+  .m-greet-hi { font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+  #m-greeting-name { font-size: 14px; font-weight: 700; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
   .m-av { width: 34px; height: 34px; background: var(--coral); color: var(--ink); border-color: rgba(255,255,255,0.4); }
   .m-top-btns { display: flex; gap: 8px; }
   .m-venue-pill { width: 100%; height: 40px; border-radius: 999px; border: none; background: var(--white); color: var(--ink); padding: 0 10px 0 14px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; cursor: pointer; }

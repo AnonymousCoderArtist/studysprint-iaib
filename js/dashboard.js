@@ -18,7 +18,12 @@
 
     // Greetings & Exam Pills
     const stuName = settings.studentName || 'Student';
-    document.getElementById('m-greeting-name').textContent = `Hi, ${stuName}!`;
+    // Welcome line: dashboard par hi dikhta hai (dekho applyView), aur hard reload
+    // ke baad bhi pehle render me naam ke saath bharta hai.
+    const welcome = document.getElementById('dash-welcome');
+    if (welcome) welcome.textContent = `Welcome back, ${stuName}`;
+    const mGreet = document.getElementById('m-greeting-name');
+    if (mGreet) mGreet.textContent = stuName;
     // Avatar initial follows the name in settings, so it never drifts from the greeting.
     const initial = (stuName.trim()[0] || 'S').toUpperCase();
     ['avatar-initial', 'm-avatar-initial'].forEach((id) => {
