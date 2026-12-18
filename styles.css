@@ -652,7 +652,8 @@ input[aria-invalid="true"] { border-color: var(--coral); }
     display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; position: fixed; left: 12px; right: 12px; bottom: 12px;
     background: #252529; border: 1px solid #35353B; border-radius: 999px; padding: 6px; z-index: 60; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
   }
-  .m-nav-btn { border: none; background: transparent; color: #9D9DA6; height: 40px; border-radius: 999px; display: grid; place-items: center; cursor: pointer; }
+  .m-nav-btn { border: none; background: transparent; color: #9D9DA6; height: 52px; border-radius: 999px; display: grid; place-items: center; cursor: pointer; }
+  .m-nav-btn svg { width: 26px; height: 26px; }
   .m-nav-btn.active { background: var(--ice); color: var(--ink); }
 }
 
