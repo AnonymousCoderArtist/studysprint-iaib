@@ -1185,6 +1185,7 @@
     pebbleBusy = true;
     pebbleState.p = 0;
     paintPebble(0);
+    hideNavLoad();
     pebbleEl.classList.add('is-on');
     gsap.timeline()
       .to(pebbleState, {
@@ -1199,7 +1200,69 @@
       .add(() => {
         pebbleEl.classList.remove('is-on');
         pebbleBusy = false;
+        flashNavLoad();
       });
+  }
+
+  // =========================================================
+  // 5b-2. LOADING BEAT AFTER THE TRANSITION
+  // The reel order is: page transition, then a short loading state. The new
+  // view is already rendered under the cover, so this is a beat, not a wait:
+  // it holds just long enough to read, then lifts and the cards rise in.
+  // =========================================================
+  let navLoadEl = null;
+  let navLoadTimer = 0;
+
+  function buildNavLoad() {
+    if (navLoadEl) return;
+    navLoadEl = document.createElement('div');
+    navLoadEl.className = 'nav-load';
+    navLoadEl.setAttribute('aria-hidden', 'true');
+    navLoadEl.innerHTML = '<div class="nav-load-card">'
+      + '<span class="nav-load-badge">Ss</span>'
+      + '<span class="nav-load-label" id="nav-load-label">Loading</span>'
+      + '<span class="nav-load-bar"><span></span></span>'
+      + '</div>';
+    document.body.appendChild(navLoadEl);
+  }
+
+  function hideNavLoad() {
+    if (!navLoadEl) return;
+    window.clearTimeout(navLoadTimer);
+    navLoadEl.classList.remove('is-on');
+  }
+
+  function flashNavLoad() {
+    const view = document.querySelector('.dash-view.active');
+    if (!view || reducedMotion()) return;
+    buildNavLoad();
+    // Cover the page area only: the sidebar and the phone header stay put, so
+    // it reads as the page loading, not the whole app restarting.
+    const r = view.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    const top = Math.max(0, Math.round(r.top));
+    navLoadEl.style.left = `${Math.round(r.left)}px`;
+    navLoadEl.style.top = `${top}px`;
+    navLoadEl.style.width = `${Math.round(r.width)}px`;
+    // A tall page is longer than the screen: cover what is on screen, and keep
+    // the loader centred in that, not in the page's full height.
+    navLoadEl.style.height = `${Math.min(Math.round(r.height), window.innerHeight - top)}px`;
+    const key = view.id.replace('view-', '');
+    document.getElementById('nav-load-label').textContent = `Loading ${VIEW_TITLES[key] || 'page'}`;
+    navLoadEl.classList.add('is-on');
+    window.clearTimeout(navLoadTimer);
+    navLoadTimer = window.setTimeout(() => {
+      navLoadEl.classList.remove('is-on');
+      if (window.gsap) {
+        gsap.fromTo(
+          view.querySelectorAll('.card, .split-sheet-shell, .int-card'),
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.34, stagger: 0.035, ease: 'power3.out', clearProps: 'transform' }
+        );
+      }
+      // The reveal should be seen from the start, not finish behind the loader.
+      stReplay(view);
+    }, 460);
   }
 
   // =========================================================
@@ -1285,6 +1348,7 @@
     svg.setAttribute('width', m.width);
     svg.setAttribute('height', m.height);
     layoutNoodles(m.width, m.height);
+    hideNavLoad();
     noodleBusy = true;
     noodleEl.classList.add('is-on');
     const draw = 0.38;
@@ -1301,6 +1365,7 @@
     tl.add(() => {
       noodleEl.classList.remove('is-on');
       noodleBusy = false;
+      flashNavLoad();
     });
   }
 
