@@ -213,8 +213,13 @@
         if (hoverPointer() && ev.pointerType !== 'touch') openTierPop(row);
         else showTierFan(row);
       });
-      row.addEventListener('focus', () => openTierPop(row));
-      row.addEventListener('click', (ev) => { ev.stopPropagation(); openTierPop(row); });
+      row.addEventListener('focus', () => { if (popRow !== row) openTierPop(row); });
+      row.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        // Tap par focus pehle hi khol deta hai; usi tap ka click use band na kare.
+        if (popRow === row && performance.now() - popOpenedAt < 500) return;
+        openTierPop(row);
+      });
       // would spill past its row instead of letting it clip.
       const lab = row.querySelector('.flabel');
       if (lab) {
@@ -289,6 +294,7 @@
   let popRow = null;
   let popRowZ = '';
   let raisedRows = [];
+  let popOpenedAt = 0;
 
   function closeTierPop() {
     const field = document.getElementById('folder-field');
@@ -395,7 +401,7 @@
       if (el !== row) el.classList.add('is-front');
     });
     row.setAttribute('aria-expanded', 'true');
-    popEl = el; popRow = row;
+    popEl = el; popRow = row; popOpenedAt = performance.now();
     requestAnimationFrame(() => el.classList.add('is-in'));
   }
 
@@ -409,7 +415,11 @@
 
   const fieldEl = document.getElementById('folder-field');
   if (fieldEl) {
-    fieldEl.addEventListener('pointerleave', () => { hideTierFan(); closeTierPop(); });
+    fieldEl.addEventListener('pointerleave', (ev) => {
+      // Touch par ungli uthane se bhi pointerleave aata hai; tab cards khule rehne chahiye.
+      if (ev.pointerType === 'touch') return;
+      hideTierFan(); closeTierPop();
+    });
     fieldEl.addEventListener('click', (ev) => {
       if (ev.target.closest('.tier-row') || ev.target.closest('.tier-pop-card')) return;
       closeTierPop();
