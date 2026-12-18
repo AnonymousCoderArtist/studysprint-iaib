@@ -170,16 +170,125 @@
       });
   }
 
+  // Doosra transition: noodle wipe - 4 wavy bands jo screen cover karke
+  // wapas khulti hain (e470556 se waisa hi wapas).
+  let noodleEl = null;
+  const noodles = [];
+  let noodleBusy = false;
+
+  function buildNoodles() {
+    if (noodleEl) return;
+    noodleEl = document.createElement('div');
+    noodleEl.className = 'noodle-wipe';
+    noodleEl.setAttribute('aria-hidden', 'true');
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    const defs = document.createElementNS(svgNS, 'defs');
+    defs.innerHTML = '<linearGradient id="noodle-grad" x1="0" y1="0" x2="1" y2="1">'
+      + '<stop offset="0%" stop-color="#F76A56"/><stop offset="100%" stop-color="#F5CE5D"/>'
+      + '</linearGradient>'
+      + '<linearGradient id="noodle-grad-b" x1="0" y1="0" x2="1" y2="1">'
+      + '<stop offset="0%" stop-color="#F5CE5D"/><stop offset="100%" stop-color="#F79367"/>'
+      + '</linearGradient>';
+    svg.appendChild(defs);
+    const group = document.createElementNS(svgNS, 'g');
+    for (let i = 0; i < 4; i++) {
+      const outline = document.createElementNS(svgNS, 'path');
+      outline.setAttribute('fill', 'none');
+      outline.setAttribute('stroke', '#141415');
+      const fill = document.createElementNS(svgNS, 'path');
+      fill.setAttribute('fill', 'none');
+      fill.setAttribute('stroke', i % 2 ? 'url(#noodle-grad-b)' : 'url(#noodle-grad)');
+      const wrap = { layers: [outline, fill] };
+      group.appendChild(outline);
+      group.appendChild(fill);
+      svg.appendChild(group);
+      noodles.push(wrap);
+    }
+    noodleEl.appendChild(svg);
+    document.body.appendChild(noodleEl);
+  }
+
+  function layoutNoodles(width, height) {
+    const band = height / 3.3;
+    const rise = band * 0.5;
+    const xTurn = width - band * 0.5;
+    const xStart = -band * 1.1;
+    noodles.forEach((n, i) => {
+      const y1 = band * i;
+      const y1End = y1 - rise;
+      const y2 = y1 + band;
+      const y2End = y1End + band;
+      const turn = band / 2;
+      const d = `M ${xStart} ${y1} L ${xTurn} ${y1End} A ${turn} ${turn} 0 0 1 ${xTurn} ${y2End} L ${xStart} ${y2}`;
+      const [outline, fill] = n.layers;
+      outline.setAttribute('d', d);
+      fill.setAttribute('d', d);
+      outline.setAttribute('stroke-width', band + 7);
+      outline.setAttribute('stroke-linecap', 'round');
+      fill.setAttribute('stroke-width', band);
+      fill.setAttribute('stroke-linecap', 'round');
+      n.layers.forEach((layer) => {
+        layer.setAttribute('pathLength', '1');
+        layer.style.strokeDasharray = '1';
+        layer.style.strokeDashoffset = '1';
+      });
+    });
+  }
+
+  function playNoodle(mid) {
+    buildNoodles();
+    const width = Math.max(1, window.innerWidth);
+    const height = Math.max(1, window.innerHeight);
+    noodleEl.style.left = '0px';
+    noodleEl.style.top = '0px';
+    noodleEl.style.width = `${width}px`;
+    noodleEl.style.height = `${height}px`;
+    const svg = noodleEl.querySelector('svg');
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('width', width);
+    svg.setAttribute('height', height);
+    layoutNoodles(width, height);
+    noodleBusy = true;
+    noodleEl.classList.add('is-on');
+    const draw = 0.38;
+    const stagger = 0.07;
+    const coveredAt = draw + (noodles.length - 1) * stagger + 0.04;
+    const tl = gsap.timeline();
+    noodles.forEach((n, i) => {
+      tl.to(n.layers, { strokeDashoffset: 0, duration: draw, ease: 'power2.out' }, i * stagger + (i % 2 ? 0.05 : 0));
+    });
+    tl.add(() => { mid(); }, coveredAt);
+    noodles.forEach((n, i) => {
+      tl.to(n.layers, { strokeDashoffset: 1, duration: 0.34, ease: 'power2.inOut' }, coveredAt + 0.04 + (noodles.length - 1 - i) * 0.07);
+    });
+    tl.add(() => {
+      // Naya page pehle se neeche painted hai, isliye overlay hatne par kuch
+      // hilta nahi - do frame ka wahi intezaar.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        noodleEl.classList.remove('is-on');
+        noodleBusy = false;
+      }));
+    });
+  }
+
+  // Dono transitions baari-baari, tay order me: pehla move noodle, agla arch,
+  // phir noodle. Session ke andar yaad rehta hai, reload par dobara noodle se.
+  let lastTransition = null;
+
   function navigateTo(view, opts) {
     if (!document.getElementById(`view-${view}`)) return;
     const current = document.querySelector('.dash-view.active');
     const same = current && current.id === `view-${view}`;
-    // Ek hi transition: neeche se khulti hui arch reveal.
-    if (same || archBusy || reducedMotion() || !window.gsap) {
+    if (same || archBusy || noodleBusy || reducedMotion() || !window.gsap) {
       applyView(view, opts);
       return;
     }
-    playArch(() => applyView(view, opts));
+    const style = lastTransition === 'noodle' ? 'arch' : 'noodle';
+    lastTransition = style;
+    if (style === 'noodle') playNoodle(() => applyView(view, opts));
+    else playArch(() => applyView(view, opts));
   }
 
   // Pehla view dashboard hota hai, isliye welcome line load par hi lag jati hai.
