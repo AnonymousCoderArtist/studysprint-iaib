@@ -358,16 +358,18 @@
 .recap-card .recap-text {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  flex: 1 1 auto;
+  gap: 0.2rem;
+  flex: 0 1 50%;
   min-width: 0;
 }
 
 .recap-card .recap-label {
-  font-size: 0.75rem;
-  line-height: 1.2;
-  /* Label ek hi line par rehta hai; jagah kam ho to figure chhota hota hai. */
-  white-space: nowrap;
+  /* Label bade figure ke saath ek hi piece lagta hai: bada, thoda mota,
+     tight leading. */
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
 }
 
 .recap-card .sub-row strong {
@@ -385,8 +387,9 @@
 }
 
 .recap-card .recap-sub {
-  font-size: 0.72rem;
-  white-space: nowrap;
+  /* Supporting line: saaf secondary, par tiny nahi. */
+  font-size: 0.8125rem;
+  line-height: 1.25;
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: none;

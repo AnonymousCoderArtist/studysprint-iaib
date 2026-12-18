@@ -24,14 +24,10 @@
       if (!fig || !label) return;
       const cs = getComputedStyle(row);
       const inner = row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      if (sub) sub.style.whiteSpace = '';
-      let textW = Math.max(label.scrollWidth, sub ? sub.scrollWidth : 0);
-      // Bahut lamba supporting line ho to wapas wrap karne do.
-      if (sub && textW > inner * 0.62) {
-        sub.style.whiteSpace = 'normal';
-        textW = Math.max(label.scrollWidth, Math.round(inner * 0.5));
-      }
-      const avail = Math.max(72, Math.min(inner - textW - 20, Math.round(inner * 0.5)));
+      // Text block apni jagah leta hai; figure ko bachi hui jagah milti hai.
+      const textEl = row.querySelector('.recap-text');
+      const textW = textEl ? Math.round(textEl.getBoundingClientRect().width) : 0;
+      const avail = Math.max(72, inner - textW - 20);
       fig.style.fontSize = '';
       let size = parseFloat(getComputedStyle(fig).fontSize);
       while (fig.scrollWidth > avail && size > 18) {
