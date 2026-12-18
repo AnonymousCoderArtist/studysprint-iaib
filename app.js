@@ -5,9 +5,7 @@
     if (window.lucide) window.lucide.createIcons();
   };
 
-  // =========================================================
-  // 1. DATE HELPERS & INITIAL SAMPLE DATA (LOKESH'S JOURNEY)
-  // =========================================================
+  // 1. Date helpers aur sample data
   const SESSIONS_KEY = 'studysprint_sessions_v1';
   const SETTINGS_KEY = 'studysprint_settings_v1';
   const INIT_FLAG_KEY = 'studysprint_initialized_v1';
@@ -165,9 +163,7 @@
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   }
 
-  // =========================================================
-  // 2. VALIDATION
-  // =========================================================
+  // 2. Validation
   function validateSessionObject(raw) {
     const errors = {};
     const today = getTodayStr();
@@ -217,9 +213,7 @@
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  // =========================================================
-  // 3. COMPUTATION ENGINE (100% DERIVED FROM SAVED SESSIONS)
-  // =========================================================
+  // 3. Hisaab, sab kuch saved sessions se
   function computeAnalytics() {
     const today = getTodayStr();
     const weekStart = addDaysStr(today, -6);
@@ -359,9 +353,7 @@
     };
   }
 
-  // =========================================================
-  // 4. MASTER RENDER
-  // =========================================================
+  // 4. Render
   function renderAll(animateBars = false) {
     const data = computeAnalytics();
     renderNotes();
@@ -470,7 +462,6 @@
     document.getElementById('today-time-pill').textContent = `${formatDuration(data.todayMinutes)} today`;
     document.getElementById('today-count-pill').textContent = `${data.todayCount} session(s)`;
 
-    // Today card: today's minutes against the daily slice of the weekly goal, then today's own list
     const todayTarget = data.goalMinutes > 0 ? Math.round(data.goalMinutes / 7) : 90;
     const todayPct = todayTarget > 0 ? Math.min(100, Math.round((data.todayMinutes / todayTarget) * 100)) : 0;
     document.getElementById('today-plan-val').textContent = `${formatDuration(data.todayMinutes)} of ${formatDuration(todayTarget)}`;
@@ -615,23 +606,6 @@
     refreshIcons();
   }
 
-  // =========================================================
-  // 5a. PRIORITY TIERS: two interlocking folder columns
-  // Geometry straight off the reference frames: tab strip 26, chamfer 30
-  // across and 26 down, body 61, shape 87, row pitch 88. Left column bleeds
-  // off the left edge, right column starts mid-screen and bleeds off the
-  // right, every row has its own width and start so the columns cross
-  // instead of lining up. Grey rows are showcase only: no label, no number,
-  // nothing clickable, because any text on them would be invented content.
-  // =========================================================
-  // Two columns, rows stepping half a pitch at a time so the columns cross.
-  // Widths and start offsets cycle through fixed patterns, so the layout is
-  // identical on every reload and every row keeps its own width and offset.
-  // Reference construction (measured off the video's demo frame at 1440x1080):
-  // rows are anchored to the bottom, three per column, and they touch, so pitch
-  // equals height. Each pair of rows shares one y: the left row's right edge is
-  // exactly where the right row begins, which is what makes the two columns
-  // interlock. No vertical offset anywhere.
   const FIELD_PATTERNS = {
     desktop: { rowH: 110, bleed: 10, pairs: 3,
                leftFrac: [0.50, 0.38, 0.50], rightOver: 64,
@@ -643,10 +617,6 @@
                tones: ['#D9D9D9', '#ABABAB'] }
   };
 
-  // The three real tiers are the only coloured rows, most urgent first: 01 is
-  // NEEDS REVISION on the top left row, 02 MODERATE on the middle right row,
-  // 03 STRONG on the bottom left row, so they count down the page. Everything else is a grey showcase row: no label, no number,
-  // nothing clickable.
   const TIER_SLOTS = {
     '0L': { tier: 'weak',     label: 'NEEDS REVISION', num: '01', tone: '#F4604B' },
     '1R': { tier: 'moderate', label: 'MODERATE',       num: '02', tone: '#F7A93B' },
@@ -654,23 +624,12 @@
   };
 
 
-  // =========================================================
-  // SUBJECT ILLUSTRATIONS
-  // One drawing per subject per tier: the bean mascot plus that subject's own
-  // object, inline SVG so it stays sharp and needs no assets. Same family as
-  // the app's other art: cream, ochre, coral and sage with a dark ink line, no
-  // scenery, no people. The mascot's mood carries the tier, so the three read
-  // differently at a glance. Unknown names fall back to the stack of books.
-  // =========================================================
   const INK = '#141415';
   const CREAM = '#F7EFE2';
   const OCHRE = '#F2B24A';
   const CORAL = '#F4604B';
   const SAGE = '#C4D0C8';
 
-  // The mascot: a cream bean with dot eyes, coral blush and stubby limbs. The
-  // mood changes with the tier: cheerful for strong, calm for moderate, glum
-  // with a sweat drop for the ones that need revision.
   function mascotArt(mood) {
     const body = `<path d="M24 12 c10 0 16 7.5 16 17 0 10.5 -6.5 18 -16 18 -9.5 0 -16 -7.5 -16 -18 0 -9.5 6 -17 16 -17 Z" fill="${CREAM}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>`;
     const blush = `<ellipse cx="13.5" cy="37" rx="3.2" ry="2.2" fill="${CORAL}" opacity="0.55"/><ellipse cx="34.5" cy="37" rx="3.2" ry="2.2" fill="${CORAL}" opacity="0.55"/>`;
@@ -706,7 +665,6 @@
       <path d="M43 15 c4 4.5 4 8.5 0 10 -4 -1.5 -4 -5.5 0 -10 Z" fill="${SAGE}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
   }
 
-  // One object per subject, drawn in its own 64 box and placed beside the mascot.
   const SUBJECT_OBJECTS = {
     physics: `
       <g fill="none" stroke="${INK}" stroke-width="2.6">
@@ -752,8 +710,6 @@
       <rect x="20" y="21" width="32" height="10" rx="2.5" fill="${CORAL}" stroke="${INK}" stroke-width="2.4"/>`
   };
 
-  // Subject name -> drawing. Science maps to biology so its data carries over,
-  // history is deliberately absent: it stays in storage but leaves this screen.
   const SUBJECT_CANON = {
     physics: 'Physics',
     chemistry: 'Chemistry', chem: 'Chemistry',
@@ -783,8 +739,6 @@
     </svg>`;
   }
 
-  // The seven subjects the tier screen shows, in his order. Empty ones are real
-  // subjects with no sessions yet: they come in with their drawings and no data.
   const TIER_SUBJECTS = ['Physics', 'Chemistry', 'Maths', 'Biology', 'English', 'Physical Education', 'Fine Art'];
 
   function tierSubjectRows() {
@@ -840,10 +794,7 @@
     const width = el.clientWidth || (fieldIsPhone ? 390 : 1100);
     const rows = buildFieldRows(width, fieldIsPhone);
     el.innerHTML = rows.map((r, i) => {
-      // Labels sit at the card's left edge on bleeding rows, so pad is card-relative.
       const pad = fieldIsPhone ? 18 : 28;
-      // Lower rows paint over the row above, so each tab reads as a folder in front
-      // of the one behind it. Tier rows only need to sit above the grey in their own pair.
       const z = 10 + r.i * 6 + (r.col === 'R' ? 2 : 0) + (r.tier ? 1 : 0);
       const style = `--tone:${r.tone};--tab:${r.tab}px;--pad:${pad}px;left:${r.left}px;top:${r.top}px;width:${r.w}px;z-index:${z}`;
       if (!r.tier) return `<span class="frow" aria-hidden="true" data-i="${r.i}" style="${style}"></span>`;
@@ -863,7 +814,6 @@
       row.addEventListener('pointerenter', () => showTierFan(row));
       row.addEventListener('focus', () => showTierFan(row));
       row.addEventListener('click', (ev) => { ev.stopPropagation(); openTierPop(row); });
-      // Our app font is wider than the reference serif, so shrink a label that
       // would spill past its row instead of letting it clip.
       const lab = row.querySelector('.flabel');
       if (lab) {
@@ -885,7 +835,6 @@
     });
   }
 
-  // Hover fan: the tier's real subject names, tilted and staggered above the row.
   let fanEl = null;
 
   function tierBucket(tier) {
@@ -919,7 +868,6 @@
     el.style.top = `${r.top - fr.top}px`;
     el.innerHTML = names.map((n) => `<span class="tier-fan-chip"><span class="fan-name">${esc(n.name)}</span><span class="fan-val">${n.conf === null ? 'not started' : `${n.conf.toFixed(1)}/5`}</span></span>`).join('');
     field.appendChild(el);
-    // Keep the fan inside the card: nudge it left if it would spill past the edge.
     const fb = el.getBoundingClientRect();
     if (fb.right > fr.right - 10) {
       const next = Math.max(10, parseFloat(el.style.left) - (fb.right - fr.right + 12));
@@ -977,16 +925,11 @@
     const popLeft = Math.max(32, rowLeft + 26);
     el.style.top = `${r.top - fr.top}px`;
     el.style.left = `${popLeft}px`;
-    // Cards rise from the folder's top edge and stay half tucked under it, so
-    // the row paints over their bottom edge. They also stay inside the clicked
-    // folder's own width, so they never poke into the folder beside it, and
-    // shrink when a tier holds more cards than fit.
     const base = phone ? 118 : 178;
     // Cards overlap slightly, so the row of them reads as one tight hand.
     const overlap = phone ? 4 : 6;
     const avail = fr.width - popLeft - 16;
     const cardW = Math.max(76, Math.min(base, Math.floor((avail + overlap * (subs.length - 1)) / subs.length)));
-    // Phone cards are narrow, so they run taller: the picture needs real height
     // above the folder line or the illustration is just a sliver.
     const tuck = phone ? 30 : 52;
     const artH = Math.round(cardW * (phone ? 1.7 : 1.1));
@@ -1013,7 +956,6 @@
       </button>`;
     }).join('');
     field.appendChild(el);
-    // If a generated illustration is missing, fall back to the drawn SVG pair.
     el.querySelectorAll('.pop-img').forEach((img) => {
       img.addEventListener('error', () => {
         const card = img.closest('.tier-pop-card');
@@ -1034,8 +976,6 @@
       });
     });
     popRowZ = row.style.zIndex;
-    // The folder in the next column of the same pair starts a little lower, so it
-    // has to paint above the cards too, or their bottom edge shows through the gap.
     raisedRows = [...field.querySelectorAll(`.frow[data-i="${row.dataset.i}"]`)];
     raisedRows.forEach((el) => {
       el.dataset.z0 = el.style.zIndex;
@@ -1073,9 +1013,7 @@
     });
   });
 
-  // =========================================================
-  // 5. NAVIGATION (WITH GSAP TRANSITIONS)
-  // =========================================================
+  // 5. Navigation aur transitions
   const VIEW_TITLES = {
     dashboard: 'Dashboard', operations: 'Daily Pace', add: 'Add Session',
     history: 'History', subjects: 'Subjects', categories: 'Priority Tiers',
@@ -1099,9 +1037,7 @@
     }
     refreshIcons();
     if (view === 'history') requestAnimationFrame(updateHistoryCue);
-    // Field rows are sized to the card, which only has a height once the view is shown.
     if (view === 'categories') requestAnimationFrame(() => renderFolderField());
-    // The deck's stage is sized to the pane, which only has a height once the
     // view is on screen.
     if (view === 'notes') requestAnimationFrame(() => { sizeShortStage(); syncShortDeck(); });
     if (view !== 'subjects') closeSubjectDetail();
@@ -1112,12 +1048,6 @@
     stQueueSettle();
   }
 
-  // =========================================================
-  // 5b. PAGE TRANSITION: expanding pebble rings
-  // One circle grows from the bottom edge, the layers behind it follow with a
-  // gap so the stack reads as ripples, the view swaps under cover, then the
-  // whole stack collapses back into the bottom edge.
-  // =========================================================
   const PEBBLE_COLORS = ['#141415', '#C4D0C8', '#F3EFE3', '#BBEBFB', '#F76A56'];
   const PEBBLE_RING_COUNT = 9;
   let pebbleEl = null;
@@ -1159,10 +1089,8 @@
     return { left, top, width, height, spacing, fullCover, outerMax };
   }
 
+  // Ring patti hai, disc nahi - beech me page dikhta hai.
   function paintPebble(p) {
-    // Har ring apne fixed hisse par chalti hai. Ring ek patti hai, poori disc
-    // nahi: diameter badhta hai par patti ki motai utni hi rehti hai, isliye
-    // expanding hone par bhi page uske beech se dikhta rehta hai.
     const n = pebbleRings.length;
     pebbleRings.forEach((ring, i) => {
       const d = Math.max(0, p * ((n - i) / n)) * pebbleOuter * 2;
@@ -1204,12 +1132,6 @@
       });
   }
 
-  // =========================================================
-  // 5b-2. LOADING BEAT AFTER THE TRANSITION
-  // The reel order is: page transition, then a short loading state. The new
-  // view is already rendered under the cover, so this is a beat, not a wait:
-  // it holds just long enough to read, then lifts and the cards rise in.
-  // =========================================================
   let navLoadEl = null;
   let navLoadTimer = 0;
 
@@ -1232,11 +1154,11 @@
     navLoadEl.classList.remove('is-on');
   }
 
+  // Transition ke baad chhota loading beat.
   function flashNavLoad() {
     const view = document.querySelector('.dash-view.active');
     if (!view || reducedMotion()) return;
     buildNavLoad();
-    // Cover the page area only: the sidebar and the phone header stay put, so
     // it reads as the page loading, not the whole app restarting.
     const r = view.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return;
@@ -1244,7 +1166,6 @@
     navLoadEl.style.left = `${Math.round(r.left)}px`;
     navLoadEl.style.top = `${top}px`;
     navLoadEl.style.width = `${Math.round(r.width)}px`;
-    // A tall page is longer than the screen: cover what is on screen, and keep
     // the loader centred in that, not in the page's full height.
     navLoadEl.style.height = `${Math.min(Math.round(r.height), window.innerHeight - top)}px`;
     const key = view.id.replace('view-', '');
@@ -1260,16 +1181,10 @@
           { y: 0, opacity: 1, duration: 0.34, stagger: 0.035, ease: 'power3.out', clearProps: 'transform' }
         );
       }
-      // The reveal should be seen from the start, not finish behind the loader.
       stReplay(view);
     }, 460);
   }
 
-  // =========================================================
-  // 5c. PAGE TRANSITION: noodle wipe
-  // Thick curved strokes crawl in from the left, U-turn at the right edge,
-  // cover the screen, the view swaps underneath, then they retract.
-  // =========================================================
   let noodleEl = null;
   const noodles = [];
   let noodleBusy = false;
@@ -1395,9 +1310,7 @@
     });
   });
 
-  // =========================================================
-  // 6. SETTINGS SLIDE-OVER PANEL
-  // =========================================================
+  // 6. Settings panel
   const settingsBackdrop = document.getElementById('settings-backdrop');
   let lastFocus = null;
 
@@ -1454,9 +1367,7 @@
     document.getElementById('settings-status').textContent = 'Settings saved.';
   });
 
-  // =========================================================
-  // 7. ADD / EDIT FORM WITH VALIDATION
-  // =========================================================
+  // 7. Add / edit form
   const confHidden = document.getElementById('f-confidence');
   const confBtns = document.querySelectorAll('.conf-btn');
 
@@ -1548,15 +1459,12 @@
     navigateTo('add');
   }
 
-  // =========================================================
-  // 8. HISTORY: FILTER, SEARCH, EDIT, DELETE
-  // =========================================================
+  // 8. History
   const hSearch = document.getElementById('h-search');
   const hSubj = document.getElementById('h-subject');
   const hFrom = document.getElementById('h-from');
   const hTo = document.getElementById('h-to');
 
-  // per-subject hand-drawn icon, generic book stack for anything unmapped
   function subjectIcon(subject) {
     const k = (subject || '').toLowerCase();
     if (/math|ganit|algebra|geometry|trigono|calculus|statistic/.test(k)) return 'maths';
@@ -1568,13 +1476,6 @@
   }
 
 
-  // =========================================================
-  // 5c. FOCUS STREAK, XP AND CHECK-OFFS
-  //     The LockedIn counters, read off the sessions this app already
-  //     stores: a tick is +10 XP, a fully ticked day is +40, a level is
-  //     150 XP, and the streak counts back over the days he actually
-  //     logged something. Nothing here touches the timer.
-  // =========================================================
   const FOCUS_XP_TICK = 10;
   const FOCUS_XP_DAY = 40;
   const FOCUS_LEVEL_XP = 150;
@@ -1699,8 +1600,6 @@
     }));
   }
 
-  // The history list scrolls behind a floating add button, so show a fade + hint
-  // whenever there are more rows below the fold.
   function updateHistoryCue() {
     const listEl = document.getElementById('history-list');
     const cue = document.getElementById('history-scroll-cue');
@@ -1718,9 +1617,7 @@
   [hSearch, hSubj, hFrom, hTo].forEach((el) => el.addEventListener('input', () => { renderHistory(); refreshIcons(); }));
   document.getElementById('h-clear-btn').addEventListener('click', clearHistoryFilters);
 
-  // =========================================================
-  // 9. EXACT CLOCK + BACKGROUND-ACCURATE FOCUS TIMER
-  // =========================================================
+  // 9. Clock aur focus timer
   document.querySelectorAll('.clock-ticks-layer').forEach((layer) => {
     layer.innerHTML = '';
     for (let i = 0; i < 60; i++) {
@@ -1737,9 +1634,7 @@
     }
   });
 
-  // =========================================================
   // DASHBOARD DIAL (FOCUS TIMING CARD)
-  // =========================================================
   const DIAL = { c: 72, tickInner: 24, tickOuter: 56, gapDeg: 55, coralR: 21, paleR: 32.2, needleR: 40, handR: 50 };
   const DIAL_SWEEP = 360 - DIAL.gapDeg;
   let dialBaseMins = 0;
@@ -1829,7 +1724,6 @@
     const ss = String(totalSecs % 60).padStart(2, '0');
     document.getElementById('timer-readout').textContent = `${mm}:${ss}`;
     const frac = timerTotalMs > 0 ? timerRemainingMs / timerTotalMs : 0;
-    // Arc grows with elapsed time: empty at the start, full circle at zero.
     document.getElementById('timer-arc').setAttribute('stroke-dashoffset', (TIMER_CIRC * frac).toFixed(2));
     const handAngle = ((1 - frac) * 360 - 90) * (Math.PI / 180);
     const hand = document.getElementById('timer-sec-hand');
@@ -1901,9 +1795,6 @@
   }
   document.getElementById('timer-start-btn').addEventListener('click', startSprint);
 
-  // Hand the sprint to the LockedIn Android app: it is the half that actually
-  // locks the phone. The link shape is fixed with the app side:
-  // lockedin://focus?minutes=N&subject=<urlencoded>&task=<urlencoded>
   const lockNoteEl = document.getElementById('timer-lock-note');
   function lockNote(msg) {
     if (!lockNoteEl) return;
@@ -1911,9 +1802,6 @@
     lockNoteEl.hidden = !msg;
   }
 
-  // The control is a real anchor: Chrome on Android only follows a custom
-  // scheme when a tap navigates an anchor, not when a page redirects itself.
-  // So the href is kept current and the tap does the navigation natively.
   const lockEl = document.getElementById('timer-lock-btn');
   function lockHref() {
     const mins = Math.max(1, Math.min(180, Math.round(timerTotalMs / 60000)));
@@ -1936,16 +1824,11 @@
       lockNote('A sprint is already running here. Reset it first to lock the phone again.');
       return;
     }
-    // Last chance to make sure the href matches what is on screen right now.
     syncLockHref();
     lockNote('');
     startSprint();
-    // If the app takes over, this tab gets hidden or blurred. If nothing
-    // happens, there is no LockedIn on this device: say so plainly instead of
-    // leaving him staring at a button that did nothing.
     let handedOff = false;
     const mark = () => { handedOff = true; };
-    // Only the app actually taking over counts: a stray blur (a click somewhere
     // else) must not hide the "app not installed" message.
     document.addEventListener('visibilitychange', mark, { once: true });
     window.addEventListener('pagehide', mark, { once: true });
@@ -1989,9 +1872,7 @@
     handOffTimer(mins);
   });
 
-  // =========================================================
-  // 10. RULE-BASED STUDY ASSISTANT
-  // =========================================================
+  // 10. Study assistant
   const assistantFeed = document.getElementById('assistant-feed');
   const assistantInput = document.getElementById('assistant-input');
 
@@ -2036,9 +1917,7 @@
     return row;
   }
 
-  // =========================================================
-  // 10b. CHAT REVEAL: bubble pops in, typing indicator, answer expands
-  // =========================================================
+  // 10b. Chat reveal
   function bubbleIn(row) {
     if (!window.gsap || reducedMotion()) return;
     const bubble = row.querySelector('.ai-bubble');
@@ -2085,9 +1964,7 @@
   document.getElementById('assistant-form').addEventListener('submit', (e) => { e.preventDefault(); askAssistant(assistantInput.value); assistantInput.value = ''; });
   document.getElementById('assistant-clear-btn').addEventListener('click', () => { assistantFeed.innerHTML = assistantFeed.firstElementChild.outerHTML; });
 
-  // =========================================================
-  // 11. BACKUP EXPORT, IMPORT & SAMPLE DATA CONTROLS
-  // =========================================================
+  // 11. Backup aur sample data
   function triggerExport() {
     const blob = new Blob([JSON.stringify({ app: 'StudySprint', exportedAt: new Date().toISOString(), settings, sessions }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -2159,14 +2036,6 @@
     reader.readAsText(file);
   });
 
-  // =========================================================
-  // 11b. SCROLL TEXT (link 7): har paragraph grey pills se shuru hota hai
-  //      aur asli shabdon mein khulta hai. Do key words coloured chip mein
-  //      land karte hain. Library nahi: plain JS + rAF.
-  //      - jahan scroll hota hai (window ya card ke andar) wahan scroll se scrub
-  //      - jahan scroll hi nahi ho sakta wahan view khulte hi apne aap poora
-  //      - notes/quiz/late render bhi cover, kyunki split har render par chalta hai
-  // =========================================================
   const stBlocks = [];
   const ST_CHIP_WORDS = new Set([
     'confidence', 'streak', 'weakest', 'weak', 'exam', 'hours', 'subjects',
@@ -2174,8 +2043,6 @@
   ]);
   const ST_CHIP_ICON = '<svg class="st-chip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.5 5.4 5.9.8-4.3 4.1 1.1 5.8L12 16.5l-5.2 2.8 1.1-5.8L3.6 9.4l5.9-.8z"/></svg>';
 
-  // Which words land in a chip: at most two per block, never the opening word,
-  // the block's own key words first, a number only when there is no key word.
   function stChipPicks(words) {
     const picks = new Set();
     words.forEach((w, i) => {
@@ -2192,7 +2059,6 @@
     return picks;
   }
 
-  // The nearest thing that can actually scroll this block, or null when nothing can.
   function stScrollerFor(el) {
     let node = el.parentElement;
     while (node && node !== document.body) {
@@ -2211,12 +2077,11 @@
     scope.querySelectorAll('p, .ai-bubble, .note-body').forEach((el) => {
       if (el.dataset.stReady) return;
       if (el.closest('[data-st-skip]')) return;
-      // Question stems, options, the answer explanation and the score summary are
       // maths and answer text: never split them and never chip them.
+      // Quiz, options aur answer text kabhi split nahi hote.
       if (el.closest('.quiz-card, .quiz-answer-card, .quiz-summary, .quiz-opt, .recall-card')) return;
       if (el.children.length) return;
       const text = el.textContent.replace(/\s+/g, ' ').trim();
-      // Data rows ("2h 45m • 3 session(s) • Today") are not prose: leave them alone.
       if (text.indexOf('\u2022') !== -1 || text.indexOf('|') !== -1) return;
       const words = text ? text.split(' ') : [];
       if (words.length < 6) return;
@@ -2224,10 +2089,8 @@
       const picks = stChipPicks(words);
       el.innerHTML = words.map((w, i) => {
         const chip = picks.has(i);
-        // trailing punctuation stays outside the chip, so the chip holds just the word
         const core = w.replace(/[.,;:!?]+$/, '');
         const tail = w.slice(core.length);
-        // when punctuation follows, the chip closes right at the last letter, so
         // there is no pad between the word and its comma
         const tight = chip && tail ? ' st-chip-tight' : '';
         return `<span class="st-word${chip ? ' st-chip' : ''}${tight}">${chip ? ST_CHIP_ICON : ''}${esc(core)}</span>${esc(tail)}`;
@@ -2258,8 +2121,6 @@
     const vBot = Math.min(sRect.bottom, window.innerHeight);
     // already scrolled past: stays revealed
     if (r.bottom <= vTop) { stPaint(block, 1); return; }
-    // reveal exactly as much as the block has come into sight, so a block that is
-    // fully visible is always fully revealed and nothing is left half split
     const seen = Math.min(r.bottom, vBot) - Math.max(r.top, vTop);
     stPaint(block, Math.max(0, Math.min(1, seen / Math.max(1, r.height))));
   }
@@ -2290,7 +2151,6 @@
     if (!stRaf) stRaf = requestAnimationFrame(stTick);
   }
 
-  // A view that just came into sight plays its reveal again from the start.
   function stReplay(view) {
     if (!view) return;
     if (reducedMotion()) { stStart(view); return; }
@@ -2306,7 +2166,6 @@
     stBlocks.forEach((b) => { if (b.scroller) stPositional(b); });
   }
 
-  // When the scrolling stops, anything already on screen finishes at once, so a
   // half split block is never left sitting there waiting for a scroll.
   let stSettleTimer = 0;
   function stSettle() {
@@ -2340,28 +2199,13 @@
 
   stSplit(document);
   stStart(document);
-  // internal scrollers scroll too, not only the window: capture catches both
   document.addEventListener('scroll', () => { stUpdateAll(); stQueueSettle(); }, { capture: true, passive: true });
   window.addEventListener('resize', () => { stUpdateAll(); stQueueSettle(); });
   stQueueSettle();
-  // anything drawn after boot (notes, quiz, session lists) gets the same treatment
   new MutationObserver(stQueue).observe(document.body, { childList: true, subtree: true });
 
-  // =========================================================
-  // 12. RECALL CHECK: real questions, one right answer each.
-  //     Written from the CBSE Class 12 syllabus for these two
-  //     topics; every numeric answer below was worked out, not
-  //     recalled. Topics without a bank fall back to a self rating.
-  // =========================================================
-  // Maths in the question bank is written in plain text (x^2, +/-, sin^-1),
-  // so it is turned into real marks before it reaches the screen: exponents
-  // become superscripts and +/- becomes the plus-minus sign.
   function fmtMath(str) {
     let s = esc(String(str));
-    // \sqrt{..} and \frac{..}{..} are turned into real marks: a radical with a
-    // bar over what it covers, and a stacked fraction with a rule between the
-    // two parts, the way a textbook prints them. Roots are unwrapped first so
-    // a root inside a fraction has no braces left when the fraction is read.
     for (let pass = 0; pass < 6; pass++) {
       const before = s;
       s = s.replace(/\\sqrt\{([^{}]*)\}/g, (m, r) =>
@@ -2449,7 +2293,6 @@
     ]
   };
 
-  // Fixed-seed shuffle: the right answer must not sit in the same slot every
   // time, but the order has to be identical on every reload.
   function seedFrom(str) {
     let h = 2166136261;
@@ -2491,13 +2334,6 @@
 
   let quiz = null;
 
-  // =========================================================
-  // 13. NOTES & RECALL
-  //     Everything on this screen comes from the saved sessions:
-  //     the topic list, the minutes, the confidence. The only
-  //     thing the user adds is their own note and their own
-  //     recall rating (which writes confidence, it is not a quiz).
-  // =========================================================
   function topicRows() {
     const today = getTodayStr();
     const map = new Map();
@@ -2533,9 +2369,6 @@
   }
 
 
-  // Short notes: written ahead of time and shipped as static data, so the
-  // build needs no key and no network. Class 12 CBSE level, one idea per
-  // card. Every card is editable and every edited card wins over the seed.
   const SHORT_NOTES = {
     'Algebra & Quadratics': [
       { t: 'The quadratic formula', b: 'x = \\frac{-b +/- \\sqrt{b^2 - 4ac}}{2a} solves any ax^2 + bx + c = 0 with a not 0.' },
@@ -2604,39 +2437,28 @@
     const tail = document.querySelector('.note-tail');
     if (!stage || !pane || !pin) return;
 
-    // The stage is sized to what the deck actually holds (head + card + hint),
-    // then stuck in the middle of the pane on desktop: the whole card is on
-    // screen before the deck pins, and while it is pinned it sits centred with
-    // the same air above and below instead of one big empty block.
     const phone = window.innerWidth <= 760;
     const nav = document.querySelector('.mobile-bottom-nav');
     const navH = phone && nav ? nav.offsetHeight + 26 : 0;
     const head = stage.querySelector('.sn-stage-head');
     const all = [...stage.querySelectorAll('.sn-card')];
     const headH = head ? head.offsetHeight : 16;
-    // Every card is as tall as its own text, so the deck is measured against
-    // the tallest one in this topic; a short card then has normal padding
-    // instead of a block of white space under the words.
     const cardH = all.length ? Math.max(...all.map((c) => c.offsetHeight)) : 320;
     const cardTop = headH + 20;
     stage.style.setProperty('--sn-card-top', `${cardTop}px`);
     const h = cardTop + cardH + 34;
     stage.style.height = `${h}px`;
-    // Phone keeps the deck at the top of its pane (the pane is short and the
     // tab bar takes the bottom); desktop centres it in the pane.
     const maxH = pane.clientHeight - 44 - navH;
     const stickTop = phone ? 0 : Math.max(0, Math.round((Math.min(maxH, pane.clientHeight) - h) / 2));
     stage.style.top = `${stickTop}px`;
     stage.dataset.stickTop = String(stickTop);
 
-    // The pin is the scroll track the deck travels over: one step per card
-    // that actually leaves (the last card stays, so the deck never ends blank).
     const n = stage.querySelectorAll('.sn-card').length || 1;
     const steps = Math.max(0, n - 2);
     const per = 150;
     pin.style.height = `${stage.offsetHeight + steps * per}px`;
 
-    // The pane has to be able to scroll far enough for the deck to finish.
     if (tail) {
       tail.style.height = '120px';
       const total = pin.offsetHeight - stage.offsetHeight;
@@ -2690,17 +2512,12 @@
     const paneR = pane.getBoundingClientRect();
     const pinR = pin.getBoundingClientRect();
     const total = Math.max(1, pin.offsetHeight - stage.offsetHeight);
-    // How far the pinned stage has travelled over the pin: 0 at the start,
-    // 1 when the deck has played out. Measured from the pane's scroll position
-    // so the stage's own sticky offset (it is stuck mid-pane on desktop) does
-    // not read as travel.
     const stickTop = Number(stage.dataset.stickTop || 0);
     const pinTop = pinR.top - paneR.top + pane.scrollTop;
     const p = Math.min(1, Math.max(0, (pane.scrollTop - pinTop + stickTop) / total));
 
     // 1. enter: the cards rise into place
     const enter = Math.min(1, Math.max(0, p / 0.12));
-    // 2. flip at 18%: the front card turns away, the rest fan out facing us
     const wantFlip = p > 0.18;
     if (wantFlip !== deckState.flipped) {
       deckState.flipped = wantFlip;
@@ -2722,7 +2539,6 @@
       }
     }
 
-    // 3. dismiss: the card on top leaves first, so the notes read 1, 2, 3, 4
     const leaves = Math.max(0, cards.length - 2);   // the last card stays
     const step = leaves ? 0.62 / leaves : 1;
     const locals = cards.map((c, i) => {
@@ -2731,11 +2547,8 @@
       return Math.min(1, Math.max(0, (p - start) / step));
     });
 
-    // A card arrives from the right as the one above it leaves and settles
     // into the deck; the front card does the same on first scroll.
-    const settle = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
     const clamp01 = (t) => Math.min(1, Math.max(0, t));
-    // Each card's arrival window starts when the card above it starts to go.
     const startOf = (j) => (j <= 0 ? 0 : 0.3 + (j - 1) * step);
 
     const opac = cards.map(() => 1);
@@ -2743,7 +2556,6 @@
       if (i === 0) return;   // the front card sits still; it only flips
       const local = locals[i];
       const lift = -local * 60;
-      // The card that is leaving drifts up and to the left, so the one sliding
       // in from the right is not hidden behind it.
       const outX = -local * 50;
       // The card slides in from the right over the first stretch of its
@@ -2758,14 +2570,8 @@
       else c.style.transform = `translateX(${inX + outX}px) translateY(${lift}px)`;
     });
 
-    // Only the card on top carries text; the ones behind it read as edges.
-    // The card carrying the text is the one that has arrived and not yet left,
-    // so the words travel with the card sliding in instead of staying on the
-    // one that is fading out.
     let top = 0;
     if (wantFlip) {
-      // The brightest card behind the front one carries the text, so the words
-      // come in with the card that is arriving and fade out with the one going.
       let best = -1;
       for (let i = 1; i < cards.length; i++) {
         if (opac[i] > best) { best = opac[i]; top = i; }
@@ -2882,9 +2688,6 @@
     renderRecallBody(row);
   }
 
-  // Answer reveal: the answer and its working fall into place in a small
-  // stack, the way the reference video's cards settle (pinned, layered,
-  // each layer arriving a beat after the one above it).
   function playAnswerReveal() {
     if (!window.gsap || reducedMotion()) return;
     const body = document.getElementById('recall-body');
@@ -2910,10 +2713,6 @@
     }
   }
 
-  // Scratch to reveal (link 4): the answer sits under a sheet whose SVG mask
-  // is eaten away by stamped blobs that the goo filter melts together. The
-  // video has no end state, so this adds one: once enough of the card is
-  // scratched the rest of the sheet fades out and the answer is fully open.
   let scratchState = null;
 
   function initScratch() {
@@ -2999,7 +2798,6 @@
     if (cap) cap.hidden = true;
   }
 
-  // A question card arrives on the stack the way the reference video's cards
   // do: from below, once, and it lands flat.
   function playQuizIn() {
     if (!window.gsap || reducedMotion()) return;
@@ -3014,7 +2812,6 @@
     }
   }
 
-  // The question card and its options arrive when the card scrolls into the
   // pane's view, not before.
   function maybePlayQuizIn() {
     const pane = document.getElementById('note-detail');
@@ -3265,12 +3062,6 @@
     window.addEventListener('resize', () => { sizeShortStage(); syncShortDeck(); });
   }
 
-  // =========================================================
-  // 13. SUBJECT DETAIL + PAINT-AWAY REVEAL
-  //     Clicking a subject wipes the surface off and the detail
-  //     underneath is what the wipe uncovers. Every row on it
-  //     comes from the saved sessions.
-  // =========================================================
   function subjectSessions(name) {
     const key = String(name).toLowerCase();
     return sessions.filter((s) => String(s.subject).toLowerCase() === key);
@@ -3353,9 +3144,6 @@
     if (window.gsap) gsap.killTweensOf(paintState);
   }
 
-  // The wipe: a lobed boundary sweeping off to the left. clip-path only,
-  // a short blur on the cover so the edge reads as wet paint, nothing
-  // on the content underneath.
   const paintState = { p: 1 };
 
   function paintPolygon(el, p) {
@@ -3373,10 +3161,6 @@
     return `polygon(${pts.join(',')}, ${w + pad}px ${h + pad}px, ${w + pad}px ${-pad}px)`;
   }
 
-  // One wipe per cover. The paint lands on the surface, the new content is
-  // set underneath it, then the paint is wiped off to the left and the
-  // content is what the wipe uncovers. No GSAP or reduced motion: the swap
-  // just happens.
   function makeWipe(cover) {
     const state = { p: 0 };
     return function wipe(setContent) {
@@ -3386,6 +3170,7 @@
         return;
       }
       cover.hidden = false;
+      // Gooey edge: app ka #goo filter, phir halka blur.
       cover.style.filter = 'url(#goo) blur(2px)';
       cover.style.clipPath = paintPolygon(cover, 0);
       if (setContent) setContent();
@@ -3416,8 +3201,6 @@
   const subjBack = document.getElementById('subj-detail-back');
   if (subjBack) subjBack.addEventListener('click', closeSubjectDetail);
 
-  // Tapping a topic inside a subject wipes the subject sheet off, lands on
-  // Notes with that topic open, and the note pane is wiped open under the paint.
   const subjTopicsEl = document.getElementById('subj-detail-topics');
   if (subjTopicsEl) {
     subjTopicsEl.addEventListener('click', (ev) => {
@@ -3435,12 +3218,7 @@
     });
   }
 
-  // =========================================================
-  // 14. BOOT + GSAP ENTRANCE
-  // =========================================================
-  // The first paint and the first render are split across two frames so the
-  // loader is on screen while the app is actually being built, and the
-  // percentage moves only when a real step finishes.
+  // 14. Boot loader aur entrance
   requestAnimationFrame(() => {
     resetSessionForm();
     renderFolderField();

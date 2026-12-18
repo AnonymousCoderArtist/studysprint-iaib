@@ -70,7 +70,6 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .mobile-subheader { display: none; }
 .mobile-only-pill { display: none; }
 
-/* Hand-drawn panel illustrations: transparent PNGs, one per screen, tinted to the card they sit on */
 .panel-illo { display: block; flex: 0 1 auto; min-height: 0; width: 100%; object-fit: contain; object-position: center; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .sheet-top-coral .panel-illo, .sheet-top-sage .panel-illo { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; max-height: none; margin: 2px 0; }
 /* Weekly Recap: illustration left, the three stat blocks right and full height */
@@ -84,7 +83,6 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .map-illo { flex: 0 0 auto; width: 44%; max-width: 250px; max-height: 232px; height: auto; margin: 0 8px 6px 0; }
 .tier-card-body { display: flex; align-items: center; gap: 14px; width: 100%; }
 
-/* Reused map art as a watermark so a split-sheet panel has weight without a fake illustration */
 .panel-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sheet-top-coral .panel-art rect { fill: url(#mapArtLight); }
 .sheet-top-sage .panel-art rect { fill: url(#mapArtDark); }
@@ -174,9 +172,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .pill-cta.mint { background: var(--mint); color: var(--ink); }
 .pill-cta.ghost { background: #323237; color: var(--white); }
 
-/* =================================================
-   2-ROW FULL-HEIGHT BENTO GRID
-   ================================================= */
+/* 2-ROW FULL-HEIGHT BENTO GRID */
 .bento-grid {
   flex: 1;
   min-height: 0;
@@ -347,9 +343,7 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .ai-input-bar input { flex: 1; background: transparent; border: none; outline: none; color: var(--white); font-family: var(--font-sans); font-size: 12px; min-width: 0; }
 .ai-voice-btn { border: none; background: transparent; color: #B4B4BC; cursor: pointer; display: grid; place-items: center; }
 
-/* =================================================
-   FULL-HEIGHT SUBVIEWS & SPLIT SHEETS
-   ================================================= */
+/* FULL-HEIGHT SUBVIEWS & SPLIT SHEETS */
 .full-h-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .full-h-grid > *, .sub-grid-2 > * { grid-column: auto; min-width: 0; }
 .full-card { height: 100%; min-height: 0; }
@@ -385,7 +379,6 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 /* Fade + label that shows when a list continues past the fold */
 .scroll-cue { position: absolute; left: 0; right: 0; bottom: var(--sheet-pad, 68px); height: 84px; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; background: linear-gradient(180deg, rgba(28,28,30,0) 0%, rgba(28,28,30,0.94) 40%, #1C1C1E 74%); }
 .scroll-cue span { font-size: 10px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #9F9FA8; }
-
 
 /* Daily Pace Graph */
 .pace-status-badge { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: var(--white); }
@@ -582,9 +575,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .import-report { font-size: 12px; color: #D7E5DD; line-height: 1.45; background: #2A2A2F; border-radius: 12px; padding: 10px 12px; }
 .import-report:empty { display: none; }
 
-/* =================================================
-   RESPONSIVE TABLET & MOBILE EXPERIENCE
-   ================================================= */
+/* RESPONSIVE TABLET & MOBILE EXPERIENCE */
 @media (max-width: 1100px) {
   .app-shell { height: auto; min-height: 0; }
   .app-frame { height: auto; overflow: visible; }
@@ -620,8 +611,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .bento-grid > .card-timing { order: 3; grid-column: span 24; min-height: 330px; }
   .bento-grid > .card-points { order: 4; grid-column: span 24; }
   .bento-grid > .card-ai { order: 5; }
-  /* Feed apna scroll container hai: thread kitna bhi lamba ho,
-     chips aur input bar bottom nav ke upar hi rehte hain. */
+  
   .card-ai .ai-chat-feed { flex: 0 1 auto; height: 210px; max-height: 32vh; overflow-y: auto; overscroll-behavior: contain; }
 
   .rev-header { flex-wrap: wrap; }
@@ -678,9 +668,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 #add-empty-note { white-space: normal; line-height: 1.35; font-size: 12.5px; }
 .sheet-top-coral .rev-stat-box { overflow: visible; }
 
-/* =========================================================
-   STUDY ASSISTANT: typing indicator
-   ========================================================= */
+/* STUDY ASSISTANT: typing indicator */
 .ai-typing { display: inline-flex; align-items: center; gap: 4px; padding: 11px 13px; }
 .ai-typing span {
   width: 5px; height: 5px; border-radius: 50%; background: #9A9AA5;
@@ -697,20 +685,10 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .ai-typing span { animation: none; opacity: 0.7; }
 }
 
-/* =========================================================
-   PRIORITY TIERS: reference composition, in our own colours
-   Rows anchored to the bottom, three per column, pitch equals
-   height so they touch. The left row's right edge is exactly
-   where the right row begins: that tiling is the whole interlock.
-   Tab strip 33, 45 degree chamfer 33 wide, row 110. Radius zero,
-   flat fills, no shadow, no rotation. Type is our app font only.
-   ========================================================= */
+/* PRIORITY TIERS: reference composition, in our own colours Rows anchored to the bottom, three per column, pitch equals height so they touch. The left row's right edge is exactly where the right row begins: that tiling is the whole interlock. Tab strip 33, 45 degree chamfer 33 wide, row 110. Radius zero, flat fills, no shadow, no rotation. Type is our app font only. */
 .tier-view-grid { grid-template-columns: minmax(0, 1fr); }
 .tier-field-card {
-  /* clip, not hidden: an overflow:hidden box is still a scroll container, and
-     the browser would scroll it sideways when a folder or card was hovered or
-     focused, sliding the whole card's content under its left edge. clip never
-     scrolls, so nothing can shift. */
+  
   position: relative; overflow: clip; padding: 0; display: block;
   min-height: 660px;
   background: linear-gradient(145deg, #27272A 0%, #202023 100%);
@@ -766,17 +744,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 /* The three real tiers are the only coloured, clickable rows */
 .frow.tier-row { cursor: pointer; text-align: left; }
 .frow.tier-row:focus-visible { outline: 3px solid #141415; outline-offset: -8px; }
-/* Nothing dims, fades or goes see-through when a folder is opened or hovered:
-   the folders behind stay fully painted, and the popped cards are opaque from
-   the first frame. Hover only lifts the card. */
 
-/* Popped subjects: they rise out of the clicked folder's top edge, tilted and
-   staggered, and the folder row stays painted over their bottom edge so they
-   read as coming out of it. The illustration runs full-bleed with no scrim:
-   the subject name and its stats sit in one small dark pill floating near the
-   top edge, so the picture reads at full strength behind it. No opacity
-   anywhere: cards and illustrations are fully opaque at rest, on hover and in
-   focus. */
 .tier-pop {
   position: absolute; z-index: 200; display: flex; align-items: flex-end; gap: 0;
   transform: translateY(calc(-100% + var(--tuck, 52px)));
@@ -859,9 +827,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .tier-pop.is-narrow .pop-meta { font-size: 6.5px; }
 }
 
-/* =========================================================
-   RECALL CHECK: real questions
-   ========================================================= */
+/* RECALL CHECK: real questions */
 .note-detail-card { overflow-y: auto; }
 .quiz-start-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .quiz-start-meta { font-size: 12px; color: rgba(20, 20, 21, 0.6); }
@@ -921,9 +887,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .readiness-strip .display-title { font-size: 22px; }
 }
 
-/* =========================================================
-   SCROLL TEXT: grey pills jo scroll par asli text ban jaate hain
-   ========================================================= */
+/* SCROLL TEXT: grey pills jo scroll par asli text ban jaate hain */
 .st-word {
   background: rgba(255,255,255,0.16);
   color: transparent;
@@ -950,9 +914,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 }
 .st-word.st-chip.st-on .st-chip-ico { opacity: 1; }
 
-/* =========================================================
-   NOTES & RECALL (wireframe)
-   ========================================================= */
+/* NOTES & RECALL (wireframe) */
 .notes-grid .card-capacity { padding-bottom: 14px; }
 .notes-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .note-row {
@@ -1009,8 +971,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   #view-categories { flex: 0 0 auto; padding-bottom: 44px; }
   #view-categories .tier-view-grid { flex: 0 0 auto; }
   #view-notes .notes-grid { flex: 0 0 auto; }
-  /* the pane keeps its own scroller on phone too, so the deck pins and the
-     page itself never has to scroll for it */
+  
   #view-notes .note-detail-card { height: 560px; }
   .note-detail-card .recall-check { margin-top: 0; }
 }
@@ -1037,17 +998,11 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 
 /* Subject detail: the section labels sit on a dark panel, so they need light text */
 .subject-detail .rev-stat-label { color: rgba(255, 255, 255, 0.5); }
-/* Note detail: stack the header and the editor with real gaps, so the topic
-   title never crowds the YOUR NOTES label under it */
+
 #note-detail-body { display: flex; flex-direction: column; gap: 0; }
 .note-detail-card .display-title { line-height: 1.04; margin: 0; }
 
-/* =========================================================
-   NOTES: the note and the recall check read as one hand of cards.
-   The note is the front card; the recall check is tucked under
-   it, inset on both sides, so the pane never looks like a flat
-   panel. The paint cover sits over both of them.
-   ========================================================= */
+/* NOTES: the note and the recall check read as one hand of cards. The note is the front card; the recall check is tucked under it, inset on both sides, so the pane never looks like a flat panel. The paint cover sits over both of them. */
 .note-deck { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .note-card {
   position: relative; z-index: 2;
@@ -1072,19 +1027,11 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .recall-card { margin: -10px 7px 0; padding: 20px 12px 12px; border-radius: 14px; }
 }
 
-/* Exponents in the question bank sit as real superscripts without pushing
-   the line height around */
 .quiz-q sup, .quiz-opt sup, .quiz-answer-card sup { font-size: 0.7em; line-height: 0; vertical-align: 0.42em; }
 
-/* =========================================================
-   SHORT NOTES: a pinned deck inside the pane's own scroller.
-   The pane scrolls (not the app shell), the stage sticks, and
-   scroll progress inside the pane flips the deck and peels the
-   cards off one at a time.
-   ========================================================= */
+/* SHORT NOTES: a pinned deck inside the pane's own scroller. The pane scrolls (not the app shell), the stage sticks, and scroll progress inside the pane flips the deck and peels the cards off one at a time. */
 .sn-block { display: flex; flex-direction: column; gap: 8px; margin: 20px 0 4px; }
-/* While a recall check is running the deck is out of the pane entirely, not
-   half cut at its top edge */
+
 .sn-block.is-hidden { display: none; }
 .sn-stage-head { position: absolute; left: 0; right: 0; top: 0; z-index: 25; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
 .sn-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: rgba(20, 20, 21, 0.5); }
@@ -1113,8 +1060,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .sn-title { font-family: var(--font-display); font-size: 36px; line-height: 1.04; margin: 0; letter-spacing: -0.015em; }
 .sn-body { font-size: 20px; line-height: 1.45; color: rgba(20, 20, 21, 0.8); margin: 0; }
 .sn-body sup { font-size: 0.7em; line-height: 0; vertical-align: 0.42em; }
-/* Maths marks: a radical with a bar over its radicand, and a stacked
-   fraction with a rule between the two parts. */
+
 .msqrt { display: inline-block; white-space: nowrap; }
 .mroot { font-size: 1.12em; line-height: 0; }
 .mrad { border-top: 1.5px solid currentColor; padding: 1px 3px 0 2px; margin-left: 1px; }
@@ -1129,8 +1075,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   background: rgba(20, 20, 21, 0.08); color: var(--ink);
 }
 .sn-edit:hover { background: rgba(20, 20, 21, 0.16); }
-/* The editor sits flat on top of the deck: a textarea never goes on a
-   rotated face, it blurs and stops taking clicks there. */
+
 .sn-editor {
   position: absolute; left: 0; right: 0; top: var(--sn-card-top, 40px); margin: 0 auto; z-index: 30;
   width: 100%; max-width: 430px; height: 262px;
@@ -1146,8 +1091,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .sn-editor textarea { flex: 1; resize: none; font-size: 12.5px; line-height: 1.5; }
 .sn-ed-actions { display: flex; gap: 8px; }
 @media (max-width: 760px) {
-  /* phone: the deck sits just under its head, so the whole card is inside the
-     pane and above the tab bar as soon as the deck is on screen */
+  
   .sn-card { max-width: none; padding: 14px 15px 12px; top: var(--sn-card-top, 40px); }
   .sn-stage-head { align-items: baseline; }
   .sn-stage-head .rev-stat-label { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1163,12 +1107,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .note-tail { height: 150px; flex: 0 0 auto; }
 @media (max-width: 760px) { .note-tail { height: 130px; } }
 
-/* =========================================================
-   SCRATCH TO REVEAL: the answer card is covered by a sheet
-   whose SVG mask is eaten away by stamped blobs, melted
-   together by the goo filter. Once enough is scratched the
-   rest of the sheet fades out.
-   ========================================================= */
+/* SCRATCH TO REVEAL: the answer card is covered by a sheet whose SVG mask is eaten away by stamped blobs, melted together by the goo filter. Once enough is scratched the rest of the sheet fades out. */
 .quiz-answer-card { position: relative; overflow: hidden; }
 .scratch-cover {
   position: absolute; inset: 0; z-index: 3; border-radius: 14px; overflow: hidden;
@@ -1176,8 +1115,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   background: transparent;
 }
 .scratch-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* The label sits above the answer block, outside the sheet, so it never
-   crosses what the scratch is revealing */
+
 .scratch-caption {
   display: block; margin: 12px 0 0;
   font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
@@ -1191,8 +1129,6 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .sn-block.is-quiz .sn-stage-head,
 .sn-block.is-quiz .sn-hint { opacity: 0; transition: opacity 0.2s ease; }
 
-/* The answer block starts locked behind one button; tapping it turns the
-   block into a solid sheet that is then scratched away */
 .quiz-answer-card.is-locked { display: flex; align-items: center; justify-content: center; min-height: 78px; padding: 14px; }
 .quiz-reveal-btn {
   border: 0; cursor: pointer; font-family: var(--font-sans); font-size: 13px; font-weight: 800;
@@ -1201,8 +1137,6 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 }
 .quiz-reveal-btn:hover { transform: translateY(-1px); }
 
-/* Focus counters on the Focus Timing screen (LockedIn's streak and XP,
-   read off the sessions already logged). Additive only. */
 .focus-strip { display: flex; gap: 8px; margin-top: 12px; }
 .focus-strip-cell {
   flex: 1; display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
@@ -1221,11 +1155,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .focus-strip-cell small { font-size: 9.5px; }
 }
 
-/* =========================================================
-   BOOT LOADER: first paint to first render, in the app's own
-   colours, then it lifts away. Removed by a failsafe even if
-   the app fails to start.
-   ========================================================= */
+/* BOOT LOADER: first paint to first render, in the app's own colours, then it lifts away. Removed by a failsafe even if the app fails to start. */
 .boot-loader {
   position: fixed; inset: 0; z-index: 120;
   display: grid; place-items: center;
@@ -1266,10 +1196,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .boot-bar span { animation: none; width: 100%; }
 }
 
-/* =========================================================
-   NAV LOADER: the short loading beat after a page transition.
-   Sits under the transition layers, so a new navigation covers it.
-   ========================================================= */
+/* NAV LOADER: the short loading beat after a page transition. Sits under the transition layers, so a new navigation covers it. */
 .nav-load {
   position: fixed; z-index: 85;
   display: grid; place-items: center;
