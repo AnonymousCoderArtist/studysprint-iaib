@@ -38,7 +38,7 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
     stSplit(target);
     stReplay(target);
-    stQueueSettle();
+    stUpdateAll();
   }
 
   const PEBBLE_COLORS = ['#141415', '#C4D0C8', '#F3EFE3', '#BBEBFB', '#F76A56'];
@@ -67,13 +67,21 @@
     document.body.appendChild(pebbleEl);
   }
 
-  // Poori screen, edge to edge: rings screen ke bottom centre se ugte hain.
-  function pebbleMetrics() {
+  // Ek hi outward wipe: rings us jagah se ugte hain jahan tap hua, warna
+  // screen ke bottom centre se. Origin se sabse door wala corner tak cover.
+  function pebbleMetrics(origin) {
     const width = Math.max(1, window.innerWidth);
     const height = Math.max(1, window.innerHeight);
-    const fullCover = Math.hypot(width / 2, height) + 2;
+    const x = origin ? origin.x : width / 2;
+    const y = origin ? origin.y : height;
+    const fullCover = Math.max(
+      Math.hypot(x, y),
+      Math.hypot(width - x, y),
+      Math.hypot(x, height - y),
+      Math.hypot(width - x, height - y)
+    ) + 2;
     const band = fullCover / pebbleRings.length;
-    return { left: 0, top: 0, width, height, band, fullCover };
+    return { left: 0, top: 0, width, height, band, fullCover, x, y };
   }
 
   // Har ring ek moti patti hai aur pattiyan ek doosre se sati hui hain, isliye
@@ -89,31 +97,35 @@
     });
   }
 
-  function playPebble(mid) {
+  // Ek hi baar phailta hai: chhote se shuru, screen cover, phir naya screen
+  // ring ke andar se hi dikhta hai. Ring wapas sikudta nahi - overlay fade
+  // hota hai, isliye contraction dikhta hi nahi.
+  function playPebble(mid, origin) {
     buildPebble();
-    const m = pebbleMetrics();
+    const m = pebbleMetrics(origin);
     pebbleEl.style.left = `${m.left}px`;
     pebbleEl.style.top = `${m.top}px`;
     pebbleEl.style.width = `${m.width}px`;
     pebbleEl.style.height = `${m.height}px`;
+    pebbleEl.style.setProperty('--pebble-x', `${m.x.toFixed(1)}px`);
+    pebbleEl.style.setProperty('--pebble-y', `${m.y.toFixed(1)}px`);
     pebbleBand = m.band;
     pebbleOuter = m.fullCover;
     pebbleBusy = true;
     pebbleState.p = 0;
     paintPebble(0);
+    pebbleEl.style.opacity = '1';
     pebbleEl.classList.add('is-on');
     gsap.timeline()
       .to(pebbleState, {
-        p: 1, duration: 0.8, ease: 'power2.in',
+        p: 1, duration: 0.72, ease: 'power2.in',
         onUpdate: () => paintPebble(pebbleState.p)
       })
       .add(() => { mid(); })
-      .to(pebbleState, {
-        p: 0, duration: 0.9, ease: 'power2.out',
-        onUpdate: () => paintPebble(pebbleState.p)
-      })
+      .to(pebbleEl, { opacity: 0, duration: 0.32, ease: 'power1.out' })
       .add(() => {
         pebbleEl.classList.remove('is-on');
+        pebbleEl.style.opacity = '1';
         pebbleBusy = false;
       });
   }
@@ -121,7 +133,6 @@
   let noodleEl = null;
   const noodles = [];
   let noodleBusy = false;
-  let lastTransition = null;
 
   function buildNoodles() {
     if (noodleEl) return;
@@ -215,21 +226,23 @@
     });
   }
 
+  // Pichhla tap kahan hua: wipe wahin se shuru hota hai.
+  let lastTap = null;
+  document.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    lastTap = { x: ev.clientX, y: ev.clientY };
+  }, true);
+
   function navigateTo(view, opts) {
     if (!document.getElementById(`view-${view}`)) return;
     const current = document.querySelector('.dash-view.active');
     const same = current && current.id === `view-${view}`;
-    let style = opts && opts.style;
-    if (!style) {
-      style = lastTransition === 'pebble' ? 'noodle' : lastTransition === 'noodle' ? 'pebble' : (Math.random() < 0.5 ? 'pebble' : 'noodle');
-      lastTransition = style;
-    }
+    // Ek hi transition: bahar ki taraf ek circular wipe.
     if (same || pebbleBusy || noodleBusy || reducedMotion() || !window.gsap) {
       applyView(view, opts);
       return;
     }
-    if (style === 'noodle') playNoodle(() => applyView(view, opts));
-    else playPebble(() => applyView(view, opts));
+    playPebble(() => applyView(view, opts), lastTap);
   }
 
   // Pehla view dashboard hota hai, isliye welcome line load par hi lag jati hai.

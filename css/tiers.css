@@ -259,8 +259,9 @@
 
 .pebble-ring {
   position: absolute;
-  left: 50%;
-  top: 100%;
+  /* Origin: jahan tap kiya, warna screen ke bottom centre se. */
+  left: var(--pebble-x, 50%);
+  top: var(--pebble-y, 100%);
   width: 10px;
   height: 10px;
   border-radius: 50%;
