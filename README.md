@@ -26,7 +26,7 @@ The app is one page with nine views, reached from the sidebar on a laptop or the
 
 | # | Feature | Where it lives |
 |---|---|---|
-| 1 | Add a study session with validation | `#view-add` in `index.html`, `validateSessionObject()` in `app.js` |
+| 1 | Add a study session with validation | `#view-add` in `index.html`, `validateSessionObject()` in `js/state.js` |
 | 2 | Saved history that survives a refresh, browser storage only | `loadInitialSessions()` / `saveSessions()` on `localStorage`, key `studysprint_sessions_v1` |
 | 3 | Edit and delete, with everything recalculating | `startEditSession()`, the form submit handler, `renderHistory()` and `renderAll()` |
 | 4 | Filter or search | `renderHistory()`, filter bar in `#view-history` |
@@ -107,7 +107,23 @@ One layout, no separate app. The stylesheet switches at 1100px and again at 760p
 
 - `index.html` holds the markup for all ten views, the settings panel and the SVG charts.
 - `styles.css` holds the whole design: the bento dashboard, the cards, the clock, the sheet screens and both breakpoints.
-- `app.js` holds the data model, validation, analytics, rendering, the timer and the assistant.
+- `js/` holds the JavaScript, one file per concern. They are plain scripts, not modules, so the page still works when `index.html` is opened straight from disk. They load in this order:
+  - `state.js` - storage keys, date helpers, sample data, load and save, session validation.
+  - `analytics.js` - `computeAnalytics()` and the dashboard numbers.
+  - `dashboard.js` - `renderAll()` and the dashboard cards, chart and alerts.
+  - `tiers.js` - the priority tiers field, the hover fan and the subject art.
+  - `nav.js` - view switching, the pebble and noodle transitions, the phone's more sheet.
+  - `settings.js` - the settings panel.
+  - `session-form.js` - the add and edit form and the confidence buttons.
+  - `history.js` - the history list, its filters and the focus stats.
+  - `timer.js` - the real clock, the dashboard dial and the focus timer.
+  - `assistant.js` - the assistant's offline answer, the optional Gemini path and the key field.
+  - `backup.js` - export and the sample data reset.
+  - `scroll-text.js` - the grey pills that turn into real text on scroll.
+  - `quiz.js` - the quiz bank and topic rows.
+  - `notes.js` - the short notes deck, the note editor and the recall check.
+  - `subjects.js` - the subject detail panel and its paint reveal.
+  - `boot.js` - the first render.
 - `assets/app/lockedin-v37.apk` is the Android app the Focus hand-off opens, served straight from the site.
 - `assets/illustrations/` and `assets/tiers/` hold the drawn panel art and the tier thumbnails.
 
@@ -136,11 +152,11 @@ It is a static site. Open `index.html` in a browser, or serve the folder:
 python3 -m http.server 8000
 ```
 
-then visit http://localhost:8000. Keep the folder structure as it is, since `index.html` loads `styles.css` and `app.js` from the same directory.
+then visit http://localhost:8000. Keep the folder structure as it is, since `index.html` loads `styles.css` from the same directory and the scripts from `js/`.
 
 ## Notes
 
-- All sample data is fictional: the name Riya, the subjects, the sessions and the exam. No real personal details are used.
+- Sample data is fictional: the subjects, the sessions and the exam are made up. The name in Settings starts as the app owner's own name and can be changed to anything there.
 - "This week" means the last 7 days, including today.
 - Clearing all sessions leaves the empty state; Restore Sample Data brings the demo back.
 - No passwords, API keys or secrets anywhere in this repo.
