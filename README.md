@@ -103,6 +103,41 @@ Subjects are grouped by average confidence: Strong at 4 and above, Moderate betw
 
 One layout, no separate app. The stylesheet switches at 1100px and again at 760px. On a wide screen you get the slim sidebar and the desktop top bar. Under 760px the sidebar and top bar are replaced by a mobile header and a floating bottom navigation bar, and every view stacks into a single column.
 
+## How to use it
+
+Everything is stored in this browser on this device. There is no account, no login and no server, and nothing you type leaves the browser unless you export it.
+
+**Add a study session.** Open Add Session (the + in the sidebar, the + Add Session button on the dashboard, or the + tab on the phone). Fill in Date, Minutes (1 to 1440), Subject and, if you want, Topic. Then pick a Confidence from 1 to 5: Low, Shaky, Okay, Good, Solid. All four required fields have to be filled or the form names what is missing and saves nothing. Save Session stores it and takes you back to the dashboard, which recalculates straight away: hours in the last 7 days, the goal percentage, the seven day bars, the subject split, the weakest subject, the tiers and the alerts.
+
+What confidence does: it is your own rating of how well you know that topic. Each subject's sessions are averaged, and that average is what the priority tiers, the weakest subject card and the weak subject alert read. Rate a session low and the app tells you to revise that subject.
+
+**Set your goals.** The numbers you set live in Settings, which opens from the avatar at the top left, the gear on the phone header, or the goal pill on the dashboard.
+- Student Name: used in the greeting, the avatar initial and the assistant's opening line.
+- Weekly Goal in hours, 1 to 168, half hours allowed. The goal card, its percentage and the daily plan all use it. The daily plan is the weekly goal divided by seven, so 10 hours a week reads as about 1h 26m a day.
+- Exam Name and Exam Date: the countdown pill in the top bar ("Board Exams • 42d") and the "42d to Board Exams" chip in the Today card.
+Save Settings and the whole app re-renders with the new values.
+
+**Priority Tiers.** This screen sorts your subjects into three folders by average confidence: Strong, Moderate and Needs Revision, each with a count. Hover a folder, or tab to it, and the subjects inside fan out of its top edge; move away and they fold back. Click a folder to pop its subjects out as a list, and click a subject there to open its detail. Click anywhere else or press Escape to close it.
+
+**Focus timer.** In Focus Timing, pick 15, 25, 45 or 60 minutes, or type any number from 1 to 180 and press Set. Start Sprint begins the countdown, Pause holds it, Reset puts it back to the top. Finish & Log, or the timer reaching zero, opens Add Session with today's date, the minutes you ran and the subject and topic you typed on the timer, so all that is left is your confidence. The clock inside the dashboard dial is the real time of day.
+
+The LockedIn handoff: "Lock my phone" opens the LockedIn Android app with the same minutes, subject and task, if that app is on the device. If it is not installed, the app says so in plain words and the sprint carries on in the browser. The APK link is under that button.
+
+**Study assistant.** The assistant answers from your own saved logs, with no key and no network call: weekly hours, weakest subject, subjects you have not touched, your streak, today's plan, and the exam countdown. Type a question or tap one of the three suggestion chips. If the question is outside what your logs hold, it says what is missing instead of inventing an answer.
+
+Gemini is optional. Connect Gemini opens a field for your own Gemini API key. With a key, the question goes to Gemini along with your saved numbers so it can answer more freely; if that call fails, the assistant says what went wrong and answers from your logs anyway. The key is kept in this browser only and never goes into the repo. Remove deletes it.
+
+**Notes and recall.** Notes & Recall lists one row per topic you have logged. Click a topic and the right pane gives you three things:
+- your note for that topic: type, then Save note. It stays on this device.
+- a deck of short revision cards: scroll inside the pane and the deck flips, peeling one card off at a time. Edit on a card changes its title and text.
+- a recall check: one multiple choice question, then Reveal answer, or scratch the cover away with the mouse or a finger to uncover it. The score sets that topic's confidence, which is what keeps the tiers and the weakest subject honest. For a topic with no question written yet, you rate yourself 1 to 5 instead.
+
+**History.** History lists every saved session, newest first, with the total. Search by subject or topic, filter by subject, narrow the range with From and To, and Clear resets the filters. Edit on a row loads that session into the Add Session form and the button becomes Update Session. Delete turns that row into Confirm and Cancel, so nothing is removed until you tap Confirm. Everything recalculates.
+
+**Backup and restore.** Backup & Tools has an export card, a settings card and a sample data card; the full set of buttons is in the Backup & Data section inside Settings. Export JSON downloads every session as one file. Import JSON reads a file back, validates every row, and skips and counts the bad ones in the report under the buttons. Restore Sample Data brings the demo sessions back. Clear All Sessions empties the app and shows the empty state. Since there is no account, clearing your browser data clears the sessions too, so export first if you care about them.
+
+**On a phone.** Under 760px the sidebar becomes a bottom bar: Dashboard, Daily Pace, Add, Focus Timer, Notes, History. The other three screens, Subjects, Priority Tiers and Backup & Tools, are behind the grid button in the header, under More screens.
+
 ## Files
 
 - `index.html` holds the markup for all ten views, the settings panel and the SVG charts.
@@ -144,15 +179,28 @@ One layout, no separate app. The stylesheet switches at 1100px and again at 760p
 - **GitHub Pages** - live app hosting.
 - **Google Chrome** - testing the app on laptop and phone-sized windows.
 
-## Run it
+## How to run or install it
 
-It is a static site. Open `index.html` in a browser, or serve the folder:
+**Live app.** https://anonymouscoderartist.github.io/studysprint-iaib/ opens in any browser. Nothing to install, no login, no account.
+
+**On a phone.** Open that link in the phone's browser, then add it to the home screen: on iPhone, Share then Add to Home Screen; on Android Chrome, the three dot menu then Add to Home screen. It then opens from the home screen like a shortcut to the page. The site has no installable manifest, so this is a shortcut rather than an app store install, and the sessions stay in that phone's browser storage.
+
+**Locally from the repo.**
+
+```bash
+git clone https://github.com/AnonymousCoderArtist/studysprint-iaib.git
+cd studysprint-iaib
+```
+
+Then either open `index.html` in a browser, or serve the folder:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-then visit http://localhost:8000. Keep the folder structure as it is, since `index.html` loads `styles.css` from the same directory and the scripts from `js/`.
+and visit http://localhost:8000. Both ways work: the scripts are plain files, not modules, so opening the page straight from disk is fine. Keep the folder structure as it is, since `index.html` loads `styles.css` from the same directory and the sixteen scripts from `js/`.
+
+Fonts, icons and the animation library come from CDNs, so the page wants an internet connection for those. Without it the app still works and saves sessions, with fallback fonts and no icon glyphs.
 
 ## Notes
 
