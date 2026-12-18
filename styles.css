@@ -509,7 +509,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   pointer-events: none;
   overflow: hidden;
   visibility: hidden;
-  border-radius: 28px;
+  border-radius: 0;
 }
 .pebble-transition.is-on { visibility: visible; }
 .noodle-wipe {
@@ -859,6 +859,12 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 .quiz-summary span { font-size: 12px; color: rgba(20, 20, 21, 0.7); }
 .quiz-actions { display: flex; gap: 8px; margin-top: 6px; }
 .pill-cta.ghost { background: rgba(20, 20, 21, 0.1); color: var(--ink); }
+
+/* Ghost pills that sit on a dark surface. The tinted-ink version above only reads
+   on light cards, so on the dark settings panel and the dark sheets the same pill
+   gets a real background and light text instead of ink on ink. */
+.settings-panel .pill-cta.ghost,
+.sheet-bottom-dark .pill-cta.ghost { background: #323237; color: var(--white); }
 
 /* Right column: the five subjects as folders, the selected tier's ones open */
 .tier-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
