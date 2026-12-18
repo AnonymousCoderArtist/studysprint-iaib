@@ -1,0 +1,78 @@
+/* StudySprint styles: tokens, reset aur base type.
+   Range tokens, the reset, and the base type helpers.
+   Loaded from index.html in this order; the cascade depends on it, so do not reorder the files. */
+
+:root {
+  --bg-sage: #BCC8C0;
+  --frame-dark: #1B1B1D;
+  --card-dark: #252527;
+  --coral: #F76A56;
+  --purple: #6E74FF;
+  --yellow: #F5CE5D;
+  --ice: #BBEBFB;
+  --mint: #C4D0C8;
+  --ink: #141415;
+  --white: #FFFFFF;
+  --font-display: 'Barlow Condensed', 'DIN Condensed', 'Arial Narrow', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.card-revenue :focus-visible, .card-points :focus-visible, .card-timing :focus-visible,
+.sheet-top-sage :focus-visible, .sheet-top-coral :focus-visible {
+  outline-color: var(--ink);
+}
+
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  background: radial-gradient(circle at top left, #C9D5CD 0%, #B4C2B9 100%);
+  padding: 16px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+svg.lucide {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
