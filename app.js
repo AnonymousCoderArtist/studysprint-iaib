@@ -57,33 +57,8 @@
     };
   }
 
-  // Boot loader: the percentage only moves when a real step finishes.
-  const bootEl = document.getElementById('boot-loader');
-  const bootFill = document.getElementById('boot-fill');
-  const bootAt = performance.now();
-  function bootStep(p) {
-    // No invented percentage: the label just says what the app is doing.
-    const sub = document.getElementById('boot-sub');
-    if (!sub) return;
-    if (p >= 92) sub.textContent = 'Almost there';
-    else if (p >= 70) sub.textContent = 'Rendering your week';
-    else if (p >= 45) sub.textContent = 'Loading your sessions';
-  }
-  function bootDone() {
-    if (!bootEl) return;
-    bootStep(100);
-    // Hold it just long enough to read, then lift it away.
-    const wait = Math.max(0, 620 - (performance.now() - bootAt));
-    window.setTimeout(() => {
-      bootEl.classList.add('is-gone');
-      window.setTimeout(() => { bootEl.hidden = true; }, 430);
-    }, wait);
-  }
-  bootStep(15);
-
   let sessions = loadInitialSessions();
   let settings = loadInitialSettings();
-  bootStep(45);
   let selectedDayIdx = 5;
   let activeTier = 'weak';
   let pendingDeleteId = null;
@@ -1114,7 +1089,6 @@
     pebbleBusy = true;
     pebbleState.p = 0;
     paintPebble(0);
-    hideNavLoad();
     pebbleEl.classList.add('is-on');
     gsap.timeline()
       .to(pebbleState, {
@@ -1129,61 +1103,7 @@
       .add(() => {
         pebbleEl.classList.remove('is-on');
         pebbleBusy = false;
-        flashNavLoad();
       });
-  }
-
-  let navLoadEl = null;
-  let navLoadTimer = 0;
-
-  function buildNavLoad() {
-    if (navLoadEl) return;
-    navLoadEl = document.createElement('div');
-    navLoadEl.className = 'nav-load';
-    navLoadEl.setAttribute('aria-hidden', 'true');
-    navLoadEl.innerHTML = '<div class="nav-load-card">'
-      + '<span class="nav-load-badge">Ss</span>'
-      + '<span class="nav-load-label" id="nav-load-label">Loading</span>'
-      + '<span class="nav-load-bar"><span></span></span>'
-      + '</div>';
-    document.body.appendChild(navLoadEl);
-  }
-
-  function hideNavLoad() {
-    if (!navLoadEl) return;
-    window.clearTimeout(navLoadTimer);
-    navLoadEl.classList.remove('is-on');
-  }
-
-  // Transition ke baad chhota loading beat.
-  function flashNavLoad() {
-    const view = document.querySelector('.dash-view.active');
-    if (!view || reducedMotion()) return;
-    buildNavLoad();
-    // it reads as the page loading, not the whole app restarting.
-    const r = view.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) return;
-    const top = Math.max(0, Math.round(r.top));
-    navLoadEl.style.left = `${Math.round(r.left)}px`;
-    navLoadEl.style.top = `${top}px`;
-    navLoadEl.style.width = `${Math.round(r.width)}px`;
-    // the loader centred in that, not in the page's full height.
-    navLoadEl.style.height = `${Math.min(Math.round(r.height), window.innerHeight - top)}px`;
-    const key = view.id.replace('view-', '');
-    document.getElementById('nav-load-label').textContent = `Loading ${VIEW_TITLES[key] || 'page'}`;
-    navLoadEl.classList.add('is-on');
-    window.clearTimeout(navLoadTimer);
-    navLoadTimer = window.setTimeout(() => {
-      navLoadEl.classList.remove('is-on');
-      if (window.gsap) {
-        gsap.fromTo(
-          view.querySelectorAll('.card, .split-sheet-shell, .int-card'),
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.34, stagger: 0.035, ease: 'power3.out', clearProps: 'transform' }
-        );
-      }
-      stReplay(view);
-    }, 460);
   }
 
   let noodleEl = null;
@@ -1264,7 +1184,6 @@
     svg.setAttribute('width', m.width);
     svg.setAttribute('height', m.height);
     layoutNoodles(m.width, m.height);
-    hideNavLoad();
     noodleBusy = true;
     noodleEl.classList.add('is-on');
     const draw = 0.38;
@@ -1281,7 +1200,6 @@
     tl.add(() => {
       noodleEl.classList.remove('is-on');
       noodleBusy = false;
-      flashNavLoad();
     });
   }
 
@@ -3219,15 +3137,13 @@
     });
   }
 
-  // 14. Boot loader aur entrance
+  // 14. Entrance: pehla render seedha screen par, koi loader nahi
   requestAnimationFrame(() => {
     resetSessionForm();
     renderFolderField();
     updateTimerUI();
-    bootStep(70);
     requestAnimationFrame(() => {
       renderAll(true);
-      bootStep(92);
       if (window.gsap) {
         gsap.from('#view-dashboard .card', {
           y: 18,
@@ -3238,7 +3154,6 @@
           clearProps: 'transform'
         });
       }
-      bootDone();
     });
   });
 })();

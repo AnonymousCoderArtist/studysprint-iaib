@@ -45,18 +45,6 @@
     </defs>
   </svg>
 
-  <!-- Boot loader: shows from the first paint until the app has really
-       rendered, then lifts away. A failsafe in the script below removes it
-       even if the app fails to start. -->
-  <div class="boot-loader" id="boot-loader" aria-hidden="true">
-    <div class="boot-panel">
-      <span class="boot-badge">Ss</span>
-      <span class="boot-title">StudySprint</span>
-      <span class="boot-sub" id="boot-sub">Loading your sessions</span>
-      <div class="boot-bar"><span id="boot-fill"></span></div>
-    </div>
-  </div>
-
   <main class="app-shell">
     <div class="app-frame">
       <!-- Slim Left Sidebar (Desktop / Tablet) -->
@@ -1030,13 +1018,6 @@
     </aside>
   </div>
 
-  <script>
-    // If the app throws before it can finish booting, the loader still leaves.
-    window.setTimeout(function () {
-      var el = document.getElementById('boot-loader');
-      if (el && !el.hidden) { el.classList.add('is-gone'); el.hidden = true; }
-    }, 2600);
-  </script>
   <script src="app.js"></script>
 </body>
 </html>
