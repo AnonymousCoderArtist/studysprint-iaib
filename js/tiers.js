@@ -339,8 +339,9 @@
     const avail = Math.max(200, fr.width - popLeft - 16);
     const cardW = Math.max(76, Math.min(base, Math.floor((avail - gap * (subs.length - 1)) / subs.length)));
     const artH = Math.round(cardW * (phone ? 1.7 : 1.1));
-    // Aadhe cards row ke top edge ke upar, aadhe neeche.
-    const tuck = Math.round(artH / 2);
+    // Desktop par aadhe cards row ke top edge ke upar, aadhe neeche. Phone par
+    // row ki apni label chhoti hai, isliye fan poora label ke upar uthta hai.
+    const tuck = phone ? -6 : Math.round(artH / 2);
     el.style.setProperty('--cardw', `${cardW}px`);
     el.style.setProperty('--arth', `${artH}px`);
     el.style.setProperty('--tuck', `${tuck}px`);
