@@ -1247,3 +1247,31 @@ input[aria-invalid="true"] { border-color: var(--coral); }
   .tier-fan .fan-name { font-size: 10px; }
   .tier-fan .fan-val { font-size: 9px; }
 }
+
+/* GEMINI KEY: the assistant works offline out of the box; a key just upgrades its answers. */
+.ai-key-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.ai-key-toggle {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.06);
+  color: #fff; font-family: var(--font-sans); font-size: 11.5px; font-weight: 700;
+}
+.ai-key-toggle:hover { background: rgba(255, 255, 255, 0.13); }
+.ai-key-toggle svg.lucide { width: 14px; height: 14px; }
+.ai-key-toggle.is-on { background: #BBEBFB; border-color: #BBEBFB; color: #141415; }
+.ai-key-status { font-size: 11px; line-height: 1.35; color: rgba(255, 255, 255, 0.62); }
+.ai-key-status.is-bad { color: #F76A56; }
+.ai-key-panel {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-top: 10px; padding: 12px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.ai-key-panel[hidden] { display: none; }
+.ai-key-panel input {
+  flex: 1 1 220px; min-width: 160px;
+  padding: 9px 12px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.25);
+  color: #fff; font-family: var(--font-sans); font-size: 12.5px;
+}
+.ai-key-panel .pill-cta { padding: 8px 14px; font-size: 12px; }
+.ai-key-note { flex: 1 1 100%; margin: 2px 0 0; font-size: 10.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.5); }

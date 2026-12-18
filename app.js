@@ -1889,20 +1889,136 @@
     return row;
   }
 
+  // 10c. Gemini (optional). No key: the offline answer above is the whole assistant.
+  // With a key: the question goes to Gemini with the student's own numbers as context,
+  // and any failure says what went wrong and then falls back to the offline answer.
+  const GEMINI_KEY_STORE = 'studysprint.gemini_key_v1';
+  const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+
+  function geminiKey() {
+    try { return localStorage.getItem(GEMINI_KEY_STORE) || ''; } catch (err) { return ''; }
+  }
+
+  function geminiContext() {
+    const d = computeAnalytics();
+    return JSON.stringify({
+      goalHours: settings.weeklyGoalHours,
+      weekMinutes: d.weekMinutes,
+      weekSessions: d.weekCount,
+      todayMinutes: d.todayMinutes,
+      streakDays: d.streak,
+      exam: settings.examName || null,
+      examDaysLeft: d.examDaysLeft,
+      weakestSubject: d.weakestSubject ? { name: d.weakestSubject.name, confidence: Number(d.weakestSubject.avgConfidence.toFixed(1)) } : null,
+      subjects: d.subjectList.map((x) => ({ name: x.name, minutes: x.totalMinutes, sessions: x.count, confidence: Number(x.avgConfidence.toFixed(1)) }))
+    });
+  }
+
+  function geminiErrorText(err) {
+    if (err && err.name === 'TypeError') return 'Could not reach Gemini. Check your connection.';
+    if (!err || !err.status) return 'Gemini sent back something unreadable.';
+    if (err.status === 400 || err.status === 403) return 'Gemini rejected this key. Check it and save it again.';
+    if (err.status === 429) return 'Gemini is rate-limiting this key. Try again in a minute.';
+    if (err.status >= 500) return 'Gemini is having trouble right now.';
+    return `Gemini returned ${err.status}.`;
+  }
+
+  async function askGemini(question) {
+    const key = geminiKey();
+    const prompt = 'You are StudySprint, a study planner assistant for a school student. '
+      + 'Answer in two short sentences at most, using only these saved numbers: ' + geminiContext() + '. '
+      + 'If the numbers do not cover the question, say what is missing. Question: ' + question;
+    const res = await fetch(GEMINI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.3, maxOutputTokens: 220 }
+      })
+    });
+    if (!res.ok) {
+      const detail = await res.json().catch(() => null);
+      const err = new Error((detail && detail.error && detail.error.message) || 'HTTP ' + res.status);
+      err.status = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+    const text = (parts || []).map((p) => p.text || '').join('').trim();
+    if (!text) { const err = new Error('empty response'); err.status = 0; throw err; }
+    return text;
+  }
+
   function askAssistant(q) {
     if (!q.trim()) return;
     bubbleIn(pushMsg(q, true));
-    const answer = answerQuestion(q);
-    if (!window.gsap || reducedMotion()) {
-      bubbleIn(pushMsg(answer, false));
-      return;
-    }
+    const offline = answerQuestion(q);
     const typing = typingRow();
-    setTimeout(() => {
+    const settle = (answer) => {
       typing.remove();
       bubbleIn(pushMsg(answer, false));
-    }, 460);
+    };
+    if (!geminiKey()) {
+      if (!window.gsap || reducedMotion()) { typing.remove(); bubbleIn(pushMsg(offline, false)); return; }
+      setTimeout(() => settle(offline), 460);
+      return;
+    }
+    askGemini(q).then((answer) => {
+      settle(answer);
+      keyStatus('Answered by Gemini.', false);
+    }).catch((err) => {
+      settle(geminiErrorText(err) + ' Here is the answer from your saved sessions: ' + offline);
+      keyStatus(geminiErrorText(err), true);
+    });
   }
+  // 10d. Key field: stored in this browser only, never in the repo.
+  const keyToggle = document.getElementById('ai-key-toggle');
+  const keyPanel = document.getElementById('ai-key-panel');
+  const keyInput = document.getElementById('ai-key-input');
+  const keyLabel = document.getElementById('ai-key-label');
+  const keyStatusEl = document.getElementById('ai-key-status');
+  const keyClear = document.getElementById('ai-key-clear');
+
+  function keyStatus(msg, bad) {
+    if (!keyStatusEl) return;
+    keyStatusEl.textContent = msg || '';
+    keyStatusEl.classList.toggle('is-bad', !!bad);
+  }
+
+  function syncKeyUI() {
+    const has = !!geminiKey();
+    if (keyLabel) keyLabel.textContent = has ? 'Gemini connected' : 'Connect Gemini';
+    if (keyToggle) keyToggle.classList.toggle('is-on', has);
+    if (keyClear) keyClear.hidden = !has;
+    if (keyInput && has && !keyInput.value) keyInput.placeholder = 'Key saved on this device';
+  }
+
+  if (keyToggle && keyPanel) {
+    keyToggle.addEventListener('click', () => {
+      const open = keyPanel.hidden;
+      keyPanel.hidden = !open;
+      keyToggle.setAttribute('aria-expanded', String(open));
+      if (open && keyInput) keyInput.focus();
+    });
+    document.getElementById('ai-key-save').addEventListener('click', () => {
+      const v = (keyInput.value || '').trim();
+      if (v.length < 20) { keyStatus('That does not look like a Gemini key.', true); return; }
+      try { localStorage.setItem(GEMINI_KEY_STORE, v); } catch (err) { keyStatus('This browser will not let the app save the key.', true); return; }
+      keyInput.value = '';
+      keyPanel.hidden = true;
+      keyToggle.setAttribute('aria-expanded', 'false');
+      syncKeyUI();
+      keyStatus('Key saved on this device. Ask a question to use it.', false);
+    });
+    keyClear.addEventListener('click', () => {
+      try { localStorage.removeItem(GEMINI_KEY_STORE); } catch (err) { /* nothing to clear */ }
+      keyInput.value = '';
+      syncKeyUI();
+      keyStatus('Key removed. The assistant is back to your saved sessions.', false);
+    });
+    syncKeyUI();
+  }
+
   document.querySelectorAll('[data-ask]').forEach((b) => b.addEventListener('click', () => askAssistant(b.dataset.ask)));
   document.getElementById('assistant-form').addEventListener('submit', (e) => { e.preventDefault(); askAssistant(assistantInput.value); assistantInput.value = ''; });
   document.getElementById('assistant-clear-btn').addEventListener('click', () => { assistantFeed.innerHTML = assistantFeed.firstElementChild.outerHTML; });

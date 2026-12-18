@@ -33,6 +33,8 @@ The app is one page with nine views, reached from the sidebar on a laptop or the
 | 5 | Weekly goal plus a dashboard with a chart and a progress bar | `computeAnalytics()`, `renderAll()`, `#week-bar-chart`, `#goal-progress-fill` |
 | 6 | At least two smart alerts that react to the data | `computeAnalytics()`, rendered into `#smart-alerts-list` |
 
+**Study assistant, optionally Gemini.** The assistant answers from your own saved numbers with no network at all. If you want fuller answers you can paste a Gemini API key into the assistant card: the key is kept in this browser's local storage only, it is never written into the repo or the export, and it is sent nowhere except Google when you ask a question. With no key, or if the key is rejected, rate-limited or offline, the assistant says what happened and falls back to the saved-session answer, so it is never a dead end.
+
 **1. Add with validation.** The form asks for date, subject, optional topic, minutes and a confidence rating from 1 to 5. It refuses a missing or unreal date, a date before 2000, a future date, a blank subject, a subject over 40 characters, minutes that are not a whole number between 1 and 1440, and a missing confidence. Each field shows its own message under the input, and nothing is saved until every field passes.
 
 **2. Saved history.** Sessions are stored in `localStorage` as JSON, so a refresh, a closed tab or reopening the app tomorrow keeps everything. There is no backend and no network call in the app code.

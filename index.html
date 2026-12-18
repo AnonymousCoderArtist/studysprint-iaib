@@ -405,6 +405,19 @@
                 </div>
               </div>
 
+              <div class="ai-key-row">
+                <button type="button" class="ai-key-toggle" id="ai-key-toggle" aria-expanded="false">
+                  <i data-lucide="key-round"></i><span id="ai-key-label">Connect Gemini</span>
+                </button>
+                <span class="ai-key-status" id="ai-key-status" role="status" aria-live="polite"></span>
+              </div>
+              <div class="ai-key-panel" id="ai-key-panel" hidden>
+                <input type="password" id="ai-key-input" placeholder="Paste your Gemini API key" autocomplete="off" spellcheck="false" />
+                <button type="button" class="pill-cta ice" id="ai-key-save">Save key</button>
+                <button type="button" class="pill-cta ghost" id="ai-key-clear" hidden>Remove</button>
+                <p class="ai-key-note">The key stays in this browser only. It is never saved in the app's files, and it goes nowhere except Google, when you ask a question.</p>
+              </div>
+
               <div class="ai-quick-chips">
                 <button type="button" class="ai-chip ice" data-ask="How many hours this week?">
                   <i data-lucide="search"></i> Weekly hours
