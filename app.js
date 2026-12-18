@@ -117,6 +117,7 @@
     }
   }
 
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   function loadInitialSessions() {
     try {
       const initialized = localStorage.getItem(INIT_FLAG_KEY);
@@ -361,7 +362,7 @@
     document.getElementById('dash-empty-banner').hidden = sessions.length > 0;
     document.getElementById('add-empty-note').textContent = sessions.length === 0
       ? 'Log your first study session to start tracking.'
-      : `${sessions.length} study session(s) saved offline.`;
+      : `${plural(sessions.length, 'study session')} saved offline.`;
     document.getElementById('timer-empty-note').hidden = sessions.length > 0;
     document.getElementById('top-alert-dot').hidden = data.alerts.length === 0;
     document.getElementById('m-alert-dot').hidden = data.alerts.length === 0;
@@ -450,7 +451,7 @@
     const splitColors = ['#F76A56', '#F5CE5D', '#BBEBFB', '#C4D0C8'];
     document.getElementById('subject-split-legend').innerHTML = data.weekSubjects.length === 0
       ? `<span class="legend-pill"><i class="dot" style="background:#F76A56"></i> No subjects this week</span>`
-      : data.weekSubjects.slice(0, 4).map((s, i) => {
+      : data.weekSubjects.map((s, i) => {
           const share = data.weekMinutes > 0 ? Math.round((s.weekMinutes / data.weekMinutes) * 100) : 0;
           return `<span class="legend-pill"><i class="dot" style="background:${splitColors[i % splitColors.length]}"></i> ${esc(s.name)} ${share}%</span>`;
         }).join('');
@@ -460,7 +461,7 @@
       ? 'exam: not set'
       : data.examDaysLeft >= 0 ? `${data.examDaysLeft}d to ${settings.examName || 'exam'}` : 'exam passed';
     document.getElementById('today-time-pill').textContent = `${formatDuration(data.todayMinutes)} today`;
-    document.getElementById('today-count-pill').textContent = `${data.todayCount} session(s)`;
+    document.getElementById('today-count-pill').textContent = plural(data.todayCount, 'session');
 
     const todayTarget = data.goalMinutes > 0 ? Math.round(data.goalMinutes / 7) : 90;
     const todayPct = todayTarget > 0 ? Math.min(100, Math.round((data.todayMinutes / todayTarget) * 100)) : 0;
@@ -515,7 +516,7 @@
       <div class="sub-row">
         <span>Today Logged</span>
         <strong>${formatDuration(data.todayMinutes)}</strong>
-        <span class="recap-sub">${data.todayCount} session(s) logged today</span>
+        <span class="recap-sub">${plural(data.todayCount, 'session')} logged today</span>
       </div>
       <div class="sub-row">
         <span>Top Subject (7d)</span>
@@ -525,7 +526,7 @@
       <div class="sub-row">
         <span>Weakest Confidence</span>
         <strong>${weakSubj ? esc(weakSubj.name) : '—'}</strong>
-        <span class="recap-sub">${weakSubj ? `${weakSubj.avgConfidence.toFixed(1)}/5 across ${weakSubj.count} session(s)` : 'Nothing logged yet'}</span>
+        <span class="recap-sub">${weakSubj ? `${weakSubj.avgConfidence.toFixed(1)}/5 across ${plural(weakSubj.count, 'session')}` : 'Nothing logged yet'}</span>
       </div>
     `;
 
@@ -539,7 +540,7 @@
           <div class="worker-row" data-subj="${esc(s.name)}" role="button" tabindex="0" aria-label="Open ${esc(s.name)} details">
             <div class="w-info">
               <strong>${esc(s.name)}</strong> <span class="tag-pill dark-gold">Conf ${s.avgConfidence.toFixed(1)}/5</span>
-              <p>${formatDuration(s.totalMinutes)} total • ${s.count} session(s) • ${s.daysSince === 0 ? 'Today' : `${s.daysSince}d ago`}</p>
+              <p>${formatDuration(s.totalMinutes)} total • ${plural(s.count, 'session')} • ${s.daysSince === 0 ? 'Today' : `${s.daysSince}d ago`}</p>
             </div>
             <button class="mini-btn" data-sprint-subj="${esc(s.name)}">Sprint</button>
           </div>
@@ -1891,19 +1892,19 @@
 
     const subj = data.subjectList.find((s) => q.includes(s.key));
     if (subj) {
-      return `${subj.name}: ${subj.count} session(s), ${formatDuration(subj.totalMinutes)} total (${formatDuration(subj.weekMinutes)} this week), avg confidence ${subj.avgConfidence.toFixed(1)}/5, last studied ${subj.daysSince === 0 ? 'today' : `${subj.daysSince}d ago`}.`;
+      return `${subj.name}: ${plural(subj.count, 'session')}, ${formatDuration(subj.totalMinutes)} total (${formatDuration(subj.weekMinutes)} this week), avg confidence ${subj.avgConfidence.toFixed(1)}/5, last studied ${subj.daysSince === 0 ? 'today' : `${subj.daysSince}d ago`}.`;
     }
     if (q.includes('weak') || q.includes('lowest') || q.includes('conf')) {
       const w = data.weakestSubject;
-      return `Weakest subject by confidence: ${w.name} at ${w.avgConfidence.toFixed(1)}/5 across ${w.count} session(s) (${formatDuration(w.totalMinutes)} total).`;
+      return `Weakest subject by confidence: ${w.name} at ${w.avgConfidence.toFixed(1)}/5 across ${plural(w.count, 'session')} (${formatDuration(w.totalMinutes)} total).`;
     }
     if (q.includes('week') || q.includes('goal') || q.includes('hour')) {
-      return `Last 7 days: ${formatDuration(data.weekMinutes)} across ${data.weekCount} session(s) (${data.goalPct}% of your ${settings.weeklyGoalHours}h goal).`;
+      return `Last 7 days: ${formatDuration(data.weekMinutes)} across ${plural(data.weekCount, 'session')} (${data.goalPct}% of your ${settings.weeklyGoalHours}h goal).`;
     }
-    if (q.includes('today')) return `Today: ${formatDuration(data.todayMinutes)} across ${data.todayCount} session(s).`;
+    if (q.includes('today')) return `Today: ${formatDuration(data.todayMinutes)} across ${plural(data.todayCount, 'session')}.`;
     if (q.includes('streak')) return `Current study streak: ${data.streak} consecutive day(s).`;
     if (q.includes('revise') || q.includes('next')) return data.alerts[0] ? data.alerts[0].text : 'Keep up your study streak!';
-    return `Saved data: ${sessions.length} session(s), ${formatDuration(data.totalMinutes)} total, ${data.streak}d streak, weakest subject ${data.weakestSubject.name} (${data.weakestSubject.avgConfidence.toFixed(1)}/5).`;
+    return `Saved data: ${plural(sessions.length, 'session')}, ${formatDuration(data.totalMinutes)} total, ${data.streak}d streak, weakest subject ${data.weakestSubject.name} (${data.weakestSubject.avgConfidence.toFixed(1)}/5).`;
   }
 
   function pushMsg(text, isUser) {
@@ -2027,7 +2028,7 @@
           saveSettings();
         }
         renderAll(true);
-        reportEl.textContent = `Imported ${valid.length} valid session(s).${skipped.length ? ` Skipped ${skipped.length}: ${skipped.slice(0, 4).join('; ')}` : ' All rows valid.'}`;
+        reportEl.textContent = `Imported ${plural(valid.length, 'valid session')}.${skipped.length ? ` Skipped ${skipped.length}: ${skipped.slice(0, 4).join('; ')}` : ' All rows valid.'}`;
       } catch {
         reportEl.textContent = 'Could not parse JSON file.';
       }

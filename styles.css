@@ -245,7 +245,8 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .alert-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
 .alert-hex-box { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #FBD96E 0%, #EFC042 100%); color: var(--ink); display: grid; place-items: center; flex-shrink: 0; }
 .alert-copy { min-width: 0; flex: 1; }
-.alert-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.alert-title-row { display: flex; align-items: center; gap: 8px; row-gap: 4px; flex-wrap: wrap; }
+.alert-title-row .timer-pill { flex: 0 0 auto; }
 .timer-pill { font-family: var(--font-mono); font-size: 10px; background: rgba(245, 206, 93, 0.16); color: var(--yellow); padding: 2px 6px; border-radius: 5px; }
 .smart-alerts-ul { list-style: none; margin-top: 5px; display: flex; flex-direction: column; gap: 3px; }
 .smart-alerts-ul li { font-size: 11px; color: #DCDCE4; line-height: 1.3; padding-left: 10px; position: relative; }
