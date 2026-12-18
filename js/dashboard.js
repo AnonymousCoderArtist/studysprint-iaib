@@ -135,12 +135,6 @@
         ? `Plan done, ${formatDuration(data.todayMinutes - todayTarget)} past target`
         : `${todayPct}% of today's plan, ${formatDuration(todayTarget - data.todayMinutes)} to go`;
 
-    const todaySessions = sessions
-      .filter((r) => r.date === getTodayStr())
-      .sort((a, b) => (String(a.savedAt) < String(b.savedAt) ? 1 : -1));
-    document.getElementById('today-session-list').innerHTML = todaySessions.length === 0
-      ? `<li class="empty">Log a session to fill today's list.</li>`
-      : todaySessions.map((r) => `<li><span class="ts-subj">${esc(r.subject)}</span><span class="ts-topic">${esc(r.topic || 'no topic')}</span><span class="ts-mins">${r.minutes}m</span></li>`).join('');
     document.getElementById('revise-today-list').innerHTML = data.reviseList.length === 0
       ? `<li>Log sessions to see revise list.</li>`
       : data.reviseList.map((s) => `<li><strong>${esc(s.name)}</strong> • ${s.daysSince >= 3 ? `${s.daysSince}d ago` : `${s.avgConfidence.toFixed(1)}/5 conf`}</li>`).join('');

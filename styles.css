@@ -293,12 +293,6 @@ svg.lucide { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
 .today-plan-fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--ink); transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 .today-plan-fill.done { background: #1D8A58; }
 .today-plan-note { font-size: 9.5px; font-weight: 600; color: rgba(20, 20, 21, 0.62); }
-.today-session-list { position: relative; z-index: 3; list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; }
-.today-session-list li { display: flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.74); border-radius: 10px; padding: 4px 9px; font-size: 10.5px; color: var(--ink); flex-shrink: 0; }
-.today-session-list .ts-subj { font-weight: 700; }
-.today-session-list .ts-topic { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; color: rgba(20, 20, 21, 0.6); }
-.today-session-list .ts-mins { font-family: var(--font-mono); font-size: 9px; font-weight: 700; background: rgba(20, 20, 21, 0.09); border-radius: 999px; padding: 1px 6px; }
-.today-session-list li.empty { background: transparent; justify-content: center; color: rgba(20, 20, 21, 0.55); font-size: 10px; }
 
 .revise-title-mini { font-size: 9.5px; letter-spacing: 0.06em; color: var(--ice); display: block; margin-bottom: 4px; }
 .revise-mini-ul { list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; }
