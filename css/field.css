@@ -157,8 +157,9 @@
 
 .tier-pop {
   position: absolute;
-  /* Cards row ke upar bhi dikhni chahiye, isliye rows se upar. */
-  z-index: 240;
+  /* Cards band ke peeche: band aur uska label upar rehte hain, isliye cards
+     band ke top edge ke neeche tuck hote hain. */
+  z-index: 195;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
