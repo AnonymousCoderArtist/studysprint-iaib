@@ -154,7 +154,8 @@
 
 .tier-pop {
   position: absolute;
-  z-index: 200;
+  /* Cards row ke upar bhi dikhni chahiye, isliye rows se upar. */
+  z-index: 240;
   display: flex;
   align-items: flex-end;
   gap: 0;
@@ -183,10 +184,10 @@
   transition-delay: calc(var(--i) * 45ms);
 }
 
-/* Neighbouring cards overlap a touch, like a hand of cards. */
+/* Neighbouring cards overlap properly, like a hand of cards. */
 
 .tier-pop-card + .tier-pop-card {
-  margin-left: -6px;
+  margin-left: calc(var(--overlap, 34px) * -1);
 }
 
 .tier-pop-card .pop-art {
@@ -288,24 +289,31 @@
   transform: translateY(var(--dy)) rotate(var(--rot)) scale(1);
 }
 
+/* Hand of cards: bahar wale zyada tede, beech wale thode se upar, aur
+   baayein wala sabse upar - jaise frame me hai. */
+
 .tier-pop-card:nth-child(1) {
-  --rot: -6deg;
-  --dy: -1px;
+  --rot: -14deg;
+  --dy: 3px;
+  z-index: 4;
 }
 
 .tier-pop-card:nth-child(2) {
-  --rot: 2deg;
-  --dy: -8px;
+  --rot: -5deg;
+  --dy: -7px;
+  z-index: 3;
 }
 
 .tier-pop-card:nth-child(3) {
-  --rot: 7deg;
-  --dy: 1px;
+  --rot: 5deg;
+  --dy: -7px;
+  z-index: 2;
 }
 
 .tier-pop-card:nth-child(4) {
-  --rot: -3deg;
-  --dy: -2px;
+  --rot: 14deg;
+  --dy: 3px;
+  z-index: 1;
 }
 
 @media (max-width: 760px) {

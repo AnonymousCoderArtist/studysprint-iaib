@@ -333,16 +333,17 @@
     el.style.top = `${r.top - fr.top}px`;
     el.style.left = `${popLeft}px`;
     const base = phone ? 118 : 178;
-    // Cards overlap slightly, so the row of them reads as one tight hand.
-    const overlap = phone ? 4 : 6;
+    // Cards ek doosre par chadhte hain, haath ke pankhon jaisa.
+    const overlap = phone ? 22 : 34;
     const avail = fr.width - popLeft - 16;
     const cardW = Math.max(76, Math.min(base, Math.floor((avail + overlap * (subs.length - 1)) / subs.length)));
-    // above the folder line or the illustration is just a sliver.
-    const tuck = phone ? 30 : 52;
     const artH = Math.round(cardW * (phone ? 1.7 : 1.1));
+    // Aadhe cards row ke top edge ke upar, aadhe neeche.
+    const tuck = Math.round(artH / 2);
     el.style.setProperty('--cardw', `${cardW}px`);
     el.style.setProperty('--arth', `${artH}px`);
     el.style.setProperty('--tuck', `${tuck}px`);
+    el.style.setProperty('--overlap', `${overlap}px`);
     if (cardW < 96) el.classList.add('is-narrow');
     el.innerHTML = subs.map((s, i) => {
       const meta = s.conf === null
