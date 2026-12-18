@@ -1878,6 +1878,7 @@
     document.querySelectorAll('.preset-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.mins) === cl));
     document.getElementById('timer-state-pill').textContent = 'READY';
     updateTimerUI();
+    syncLockHref();
   }
 
   document.querySelectorAll('.preset-btn').forEach((b) => b.addEventListener('click', () => setTimerMinutes(Number(b.dataset.mins))));
@@ -1910,16 +1911,33 @@
     lockNoteEl.hidden = !msg;
   }
 
-  document.getElementById('timer-lock-btn').addEventListener('click', () => {
-    if (timerRunning) {
-      lockNote('A sprint is already running here. Reset it first to lock the phone again.');
-      return;
-    }
+  // The control is a real anchor: Chrome on Android only follows a custom
+  // scheme when a tap navigates an anchor, not when a page redirects itself.
+  // So the href is kept current and the tap does the navigation natively.
+  const lockEl = document.getElementById('timer-lock-btn');
+  function lockHref() {
     const mins = Math.max(1, Math.min(180, Math.round(timerTotalMs / 60000)));
     const subject = document.getElementById('t-subject').value.trim().slice(0, 40);
     const task = document.getElementById('t-topic').value.trim().slice(0, 80);
-    const url = `lockedin://focus?minutes=${mins}&subject=${encodeURIComponent(subject)}&task=${encodeURIComponent(task)}`;
-    document.getElementById('timer-lock-btn').dataset.lockUrl = url;
+    return `lockedin://focus?minutes=${mins}&subject=${encodeURIComponent(subject)}&task=${encodeURIComponent(task)}`;
+  }
+  function syncLockHref() {
+    if (!lockEl) return '';
+    const url = lockHref();
+    lockEl.setAttribute('href', url);
+    return url;
+  }
+  ['t-subject', 't-topic'].forEach((id) => document.getElementById(id).addEventListener('input', syncLockHref));
+  syncLockHref();
+
+  lockEl.addEventListener('click', (ev) => {
+    if (timerRunning) {
+      ev.preventDefault();
+      lockNote('A sprint is already running here. Reset it first to lock the phone again.');
+      return;
+    }
+    // Last chance to make sure the href matches what is on screen right now.
+    syncLockHref();
     lockNote('');
     startSprint();
     // If the app takes over, this tab gets hidden or blurred. If nothing
@@ -1936,9 +1954,6 @@
         lockNote('LockedIn is not installed on this device, so the phone lock did not start. Your sprint is running here.');
       }
     }, 1400);
-    try { window.location.href = url; } catch (e) {
-      // A browser can refuse a custom scheme outright; the note above still fires.
-    }
   });
 
   document.getElementById('timer-pause-btn').addEventListener('click', () => {

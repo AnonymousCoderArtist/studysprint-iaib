@@ -1312,7 +1312,7 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 }
 
 /* LockedIn hand-off: plain words when the app is not on the device */
-#timer-lock-btn { width: 100%; margin-top: 10px; flex: 0 0 auto; }
+#timer-lock-btn { width: 100%; margin-top: 10px; flex: 0 0 auto; justify-content: center; text-decoration: none; }
 .lock-note {
   flex: 0 0 auto;
   margin-top: 8px;
