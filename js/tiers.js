@@ -345,9 +345,17 @@
     const avail = Math.max(200, fr.width - popLeft - 16);
     const cardW = Math.max(76, Math.min(base, Math.floor((avail - gap * (subs.length - 1)) / subs.length)));
     const artH = Math.round(cardW * (phone ? 1.7 : 1.1));
-    // Desktop par aadhe cards row ke top edge ke upar, aadhe neeche. Phone par
-    // row ki apni label chhoti hai, isliye fan poora label ke upar uthta hai.
-    const tuck = phone ? -6 : Math.round(artH / 2);
+    // Desktop par cards row ke top edge se kaafi upar nikalte hain (card ki
+    // height ka sirf ek tihai band ke peeche rehta hai). Phone par row ki apni
+    // label chhoti hai, isliye fan poora label ke upar uthta hai. Chhoti window
+    // par card upar wali heading se na takraye, isliye lift wahan clamp hota hai.
+    let lift = phone ? artH + 6 : Math.round(artH * 0.66);
+    const headingEl = document.querySelector('.tier-heading, .tier-headline');
+    if (!phone && headingEl) {
+      const room = Math.floor(r.top - headingEl.getBoundingClientRect().bottom - 28);
+      if (room > 0) lift = Math.min(lift, room);
+    }
+    const tuck = artH - lift;
     el.style.setProperty('--cardw', `${cardW}px`);
     el.style.setProperty('--arth', `${artH}px`);
     el.style.setProperty('--tuck', `${tuck}px`);
