@@ -278,11 +278,8 @@
   font-size: 20px;
 }
 
-.pebble-transition {
-  border-radius: 0;
-}
-
-.noodle-wipe {
+/* Arch transition poori screen leta hai, koi radius nahi. */
+.arch-transition {
   border-radius: 0;
 }
 

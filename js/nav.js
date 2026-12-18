@@ -41,205 +41,105 @@
     stUpdateAll();
   }
 
-  const PEBBLE_COLORS = ['#141415', '#C4D0C8', '#F3EFE3', '#BBEBFB', '#F76A56'];
-  // Reference frame: 4-5 moti bands, sab ek hi centre par.
-  const PEBBLE_RING_COUNT = 5;
-  let pebbleEl = null;
-  let pebbleRings = [];
-  const pebbleState = { p: 0 };
-  let pebbleBusy = false;
-  let pebbleBand = 16;
-  let pebbleOuter = 1000;
+  // Reference ke asli hisaab par arch reveal: 7 SVG circles + clip-path wala
+  // circle. Circles sirf paint hain; asli reveal hole ka circle hai jo neeche
+  // se khulta hai. App me scroll-pin wala section nahi hai, isliye progress
+  // click ke transition tween se aata hai - maths wahi hai.
+  const ARCH_LAYER_COUNT = 7;
+  const ARCH_COLORS = ['#141415', '#C4D0C8', '#F3EFE3', '#BBEBFB', '#C4D0C8', '#F76A56', '#EFE9DA'];
+  let archEl = null;
+  let archCircles = [];
+  let archHole = null;
+  const archState = { p: 0 };
+  let archBusy = false;
   const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function buildPebble() {
-    if (pebbleEl) return;
-    pebbleEl = document.createElement('div');
-    pebbleEl.className = 'pebble-transition';
-    pebbleEl.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < PEBBLE_RING_COUNT; i++) {
-      const ring = document.createElement('span');
-      ring.className = 'pebble-ring';
-      // A band, not a disc: the page stays visible between the rings.
-      ring.style.borderColor = PEBBLE_COLORS[i % PEBBLE_COLORS.length];
-      pebbleEl.appendChild(ring);
-      pebbleRings.push(ring);
-    }
-    document.body.appendChild(pebbleEl);
+  function buildArch() {
+    if (archEl) return;
+    archEl = document.createElement('div');
+    archEl.className = 'arch-transition';
+    archEl.setAttribute('aria-hidden', 'true');
+    const circles = Array.from({ length: ARCH_LAYER_COUNT }, () => '<circle cx="50%" cy="100%" r="0"></circle>').join('');
+    archEl.innerHTML = `
+      <svg class="reveal-layers" aria-hidden="true">
+        <defs>
+          <mask id="arch-hole" maskUnits="userSpaceOnUse">
+            <rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"></rect>
+            <circle class="arch-hole" cx="50%" cy="100%" r="0" fill="#000000"></circle>
+          </mask>
+        </defs>
+        <g mask="url(#arch-hole)">
+          <rect class="arch-bg" x="0" y="0" width="100%" height="100%"></rect>
+          ${circles}
+        </g>
+      </svg>`;
+    document.body.appendChild(archEl);
+    archCircles = [...archEl.querySelectorAll('.reveal-layers g circle')];
+    archHole = archEl.querySelector('.arch-hole');
   }
 
-  // Ek hi outward wipe: centre screen ke bottom par, isliye rings floor se
-  // upar ki taraf khulti hain. Sabse door corner tak cover karti hain.
-  function pebbleMetrics(origin) {
-    const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
-    const x = origin ? origin.x : width / 2;
-    const y = origin ? origin.y : height;
-    const fullCover = Math.max(
-      Math.hypot(x, y),
-      Math.hypot(width - x, y),
-      Math.hypot(x, height - y),
-      Math.hypot(width - x, height - y)
-    ) + 2;
-    const band = fullCover / pebbleRings.length;
-    return { left: 0, top: 0, width, height, band, fullCover, x, y };
+  // Reference ke constants, exactly isi order me.
+  function archMetrics() {
+    const viewportWidth = Math.max(1, window.innerWidth);
+    const viewportHeight = Math.max(1, window.innerHeight);
+    const layerSpacing = Math.max(viewportWidth * 0.06875, 48);
+    const finalLayerIndex = archCircles.length - 1;
+    const fullCoverRadius = Math.hypot(viewportWidth / 2, viewportHeight) + 2;
+    const outerLayerMaxRadius = fullCoverRadius + finalLayerIndex * layerSpacing;
+    const finalLayerStartProgress = (finalLayerIndex * layerSpacing) / outerLayerMaxRadius;
+    const revealEntryOffset = viewportHeight * 0.9;
+    const pinScrollDistance = revealEntryOffset / (1 - finalLayerStartProgress);
+    return {
+      viewportHeight, layerSpacing, finalLayerIndex, fullCoverRadius,
+      outerLayerMaxRadius, finalLayerStartProgress, revealEntryOffset, pinScrollDistance
+    };
   }
 
-  // Har ring ek moti patti hai aur pattiyan ek doosre se sati hui hain, isliye
-  // beech me koi gap nahi bachta. p = 1 par sabse andar wali patti ka inner
-  // radius zero ho jata hai, yaani screen poora bhar jata hai.
-  function paintPebble(p) {
-    pebbleRings.forEach((ring, i) => {
-      const outer = Math.max(0, p * (pebbleOuter - i * pebbleBand));
-      ring.style.width = `${(outer * 2).toFixed(1)}px`;
-      ring.style.height = `${(outer * 2).toFixed(1)}px`;
-      ring.style.transform = 'translate(-50%, -50%)';
-      // Band ki motai bhi p ke saath badhti hai, warna chhote p par rings ek
-      // doosre ko dhak leti hain aur ek hi solid disc dikhta hai.
-      ring.style.borderWidth = `${Math.max(0.5, p * pebbleBand).toFixed(1)}px`;
+  function paintArch(p, m) {
+    const outerLayerRadius = m.outerLayerMaxRadius * p;
+    archCircles.forEach((layer, index) => {
+      layer.setAttribute('r', String(Math.max(0, outerLayerRadius - index * m.layerSpacing)));
     });
+    const finalLayerRadius = Math.max(0, outerLayerRadius - m.finalLayerIndex * m.layerSpacing);
+    const revealSectionTop = m.pinScrollDistance * (1 - p);
+    const clipCenterY = m.viewportHeight - revealSectionTop;
+    archHole.setAttribute('r', String(finalLayerRadius));
+    archHole.setAttribute('cy', `${clipCenterY}px`);
+    return { finalLayerRadius, clipCenterY };
   }
 
-  // Ek hi baar phailta hai: chhote se shuru, screen cover, phir naya screen
-  // ring ke andar se hi dikhta hai. Ring wapas sikudta nahi - overlay fade
-  // hota hai, isliye contraction dikhta hi nahi.
-  function playPebble(mid, origin) {
-    buildPebble();
-    const m = pebbleMetrics(origin);
-    pebbleEl.style.left = `${m.left}px`;
-    pebbleEl.style.top = `${m.top}px`;
-    pebbleEl.style.width = `${m.width}px`;
-    pebbleEl.style.height = `${m.height}px`;
-    pebbleEl.style.setProperty('--pebble-x', `${m.x.toFixed(1)}px`);
-    pebbleEl.style.setProperty('--pebble-y', `${m.y.toFixed(1)}px`);
-    pebbleBand = m.band;
-    pebbleOuter = m.fullCover;
-    pebbleBusy = true;
-    pebbleState.p = 0;
-    paintPebble(0);
-    pebbleEl.style.opacity = '1';
-    pebbleEl.classList.add('is-on');
+  // Ek hi baar khulta hai: rings neeche se phailti hain aur naya screen
+  // andar wale circle me pehle se hota hai. Ring wapas nahi sikudti.
+  function playArch(mid) {
+    buildArch();
+    const m = archMetrics();
+    archBusy = true;
+    // Zero se shuru karte hi ek dark frame dikhta hai; thoda aage se shuru.
+    archState.p = 0.06;
+    paintArch(archState.p, m);
+    archEl.classList.add('is-on');
+    mid();
     gsap.timeline()
-      .to(pebbleState, {
-        p: 1, duration: 0.72, ease: 'power2.in',
-        onUpdate: () => paintPebble(pebbleState.p)
+      .to(archState, {
+        p: 1, duration: 0.85, ease: 'power2.inOut',
+        onUpdate: () => paintArch(archState.p, m)
       })
-      .add(() => { mid(); })
-      .to(pebbleEl, { opacity: 0, duration: 0.32, ease: 'power1.out' })
       .add(() => {
-        pebbleEl.classList.remove('is-on');
-        pebbleEl.style.opacity = '1';
-        pebbleBusy = false;
+        archEl.classList.remove('is-on');
+        archBusy = false;
       });
-  }
-
-  let noodleEl = null;
-  const noodles = [];
-  let noodleBusy = false;
-
-  function buildNoodles() {
-    if (noodleEl) return;
-    noodleEl = document.createElement('div');
-    noodleEl.className = 'noodle-wipe';
-    noodleEl.setAttribute('aria-hidden', 'true');
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('preserveAspectRatio', 'none');
-    const defs = document.createElementNS(svgNS, 'defs');
-    defs.innerHTML = '<linearGradient id="noodle-grad" x1="0" y1="0" x2="1" y2="1">'
-      + '<stop offset="0%" stop-color="#F76A56"/><stop offset="100%" stop-color="#F5CE5D"/>'
-      + '</linearGradient>'
-      + '<linearGradient id="noodle-grad-b" x1="0" y1="0" x2="1" y2="1">'
-      + '<stop offset="0%" stop-color="#F5CE5D"/><stop offset="100%" stop-color="#F79367"/>'
-      + '</linearGradient>';
-    svg.appendChild(defs);
-    const group = document.createElementNS(svgNS, 'g');
-    for (let i = 0; i < 4; i++) {
-      const outline = document.createElementNS(svgNS, 'path');
-      outline.setAttribute('fill', 'none');
-      outline.setAttribute('stroke', '#141415');
-      const fill = document.createElementNS(svgNS, 'path');
-      fill.setAttribute('fill', 'none');
-      fill.setAttribute('stroke', i % 2 ? 'url(#noodle-grad-b)' : 'url(#noodle-grad)');
-      const wrap = { layers: [outline, fill] };
-      group.appendChild(outline);
-      group.appendChild(fill);
-      svg.appendChild(group);
-      noodles.push(wrap);
-    }
-    noodleEl.appendChild(svg);
-    document.body.appendChild(noodleEl);
-  }
-
-  function layoutNoodles(width, height) {
-    const band = height / 3.3;
-    const rise = band * 0.5;
-    const xTurn = width - band * 0.5;
-    const xStart = -band * 1.1;
-    noodles.forEach((n, i) => {
-      const y1 = band * i;
-      const y1End = y1 - rise;
-      const y2 = y1 + band;
-      const y2End = y1End + band;
-      const turn = band / 2;
-      const d = `M ${xStart} ${y1} L ${xTurn} ${y1End} A ${turn} ${turn} 0 0 1 ${xTurn} ${y2End} L ${xStart} ${y2}`;
-      const [outline, fill] = n.layers;
-      outline.setAttribute('d', d);
-      fill.setAttribute('d', d);
-      outline.setAttribute('stroke-width', band + 7);
-      outline.setAttribute('stroke-linecap', 'round');
-      fill.setAttribute('stroke-width', band);
-      fill.setAttribute('stroke-linecap', 'round');
-      n.layers.forEach((layer) => {
-        layer.setAttribute('pathLength', '1');
-        layer.style.strokeDasharray = '1';
-        layer.style.strokeDashoffset = '1';
-      });
-    });
-  }
-
-  function playNoodle(mid) {
-    buildNoodles();
-    const m = pebbleMetrics();
-    noodleEl.style.left = `${m.left}px`;
-    noodleEl.style.top = `${m.top}px`;
-    noodleEl.style.width = `${m.width}px`;
-    noodleEl.style.height = `${m.height}px`;
-    const svg = noodleEl.querySelector('svg');
-    svg.setAttribute('viewBox', `0 0 ${m.width} ${m.height}`);
-    svg.setAttribute('width', m.width);
-    svg.setAttribute('height', m.height);
-    layoutNoodles(m.width, m.height);
-    noodleBusy = true;
-    noodleEl.classList.add('is-on');
-    const draw = 0.38;
-    const stagger = 0.07;
-    const coveredAt = draw + (noodles.length - 1) * stagger + 0.04;
-    const tl = gsap.timeline();
-    noodles.forEach((n, i) => {
-      tl.to(n.layers, { strokeDashoffset: 0, duration: draw, ease: 'power2.out' }, i * stagger + (i % 2 ? 0.05 : 0));
-    });
-    tl.add(() => { mid(); }, coveredAt);
-    noodles.forEach((n, i) => {
-      tl.to(n.layers, { strokeDashoffset: 1, duration: 0.34, ease: 'power2.inOut' }, coveredAt + 0.04 + (noodles.length - 1 - i) * 0.07);
-    });
-    tl.add(() => {
-      noodleEl.classList.remove('is-on');
-      noodleBusy = false;
-    });
   }
 
   function navigateTo(view, opts) {
     if (!document.getElementById(`view-${view}`)) return;
     const current = document.querySelector('.dash-view.active');
     const same = current && current.id === `view-${view}`;
-    // Ek hi transition: bahar ki taraf ek circular wipe.
-    if (same || pebbleBusy || noodleBusy || reducedMotion() || !window.gsap) {
+    // Ek hi transition: neeche se khulti hui arch reveal.
+    if (same || archBusy || reducedMotion() || !window.gsap) {
       applyView(view, opts);
       return;
     }
-    // Origin floor par: rings neeche se upar ki taraf khulti hain.
-    playPebble(() => applyView(view, opts), null);
+    playArch(() => applyView(view, opts));
   }
 
   // Pehla view dashboard hota hai, isliye welcome line load par hi lag jati hai.
