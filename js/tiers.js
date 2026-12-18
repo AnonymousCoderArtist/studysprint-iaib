@@ -208,8 +208,12 @@
         : (days === null ? '' : `${days}d to exam`);
     }
     el.querySelectorAll('.tier-row').forEach((row) => {
-      row.addEventListener('pointerenter', () => showTierFan(row));
-      row.addEventListener('focus', () => showTierFan(row));
+      // Mouse wala hover par hi cards khol deta hai, touch wala tap par.
+      row.addEventListener('pointerenter', (ev) => {
+        if (hoverPointer() && ev.pointerType !== 'touch') openTierPop(row);
+        else showTierFan(row);
+      });
+      row.addEventListener('focus', () => openTierPop(row));
       row.addEventListener('click', (ev) => { ev.stopPropagation(); openTierPop(row); });
       // would spill past its row instead of letting it clip.
       const lab = row.querySelector('.flabel');
@@ -394,9 +398,13 @@
     syncTierRows();
   }
 
+  // Hover-capable pointer (mouse/trackpad) vs touch. Screen width se nahi,
+  // input se decide hota hai.
+  const hoverPointer = () => !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
   const fieldEl = document.getElementById('folder-field');
   if (fieldEl) {
-    fieldEl.addEventListener('pointerleave', hideTierFan);
+    fieldEl.addEventListener('pointerleave', () => { hideTierFan(); closeTierPop(); });
     fieldEl.addEventListener('click', (ev) => {
       if (ev.target.closest('.tier-row') || ev.target.closest('.tier-pop-card')) return;
       closeTierPop();
