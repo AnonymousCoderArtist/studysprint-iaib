@@ -1235,6 +1235,24 @@
     });
   });
 
+  // 5b. More screens sheet (phone only)
+  const moreBtn = document.getElementById('m-more-btn');
+  const moreSheet = document.getElementById('m-more-backdrop');
+  function closeMoreSheet() {
+    if (!moreSheet || moreSheet.hidden) return;
+    moreSheet.hidden = true;
+    if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (moreBtn && moreSheet) {
+    moreBtn.addEventListener('click', () => {
+      moreSheet.hidden = !moreSheet.hidden;
+      moreBtn.setAttribute('aria-expanded', String(!moreSheet.hidden));
+    });
+    moreSheet.addEventListener('click', (ev) => {
+      if (ev.target === moreSheet || ev.target.closest('[data-nav]')) closeMoreSheet();
+    });
+  }
+
   // 6. Settings panel
   const settingsBackdrop = document.getElementById('settings-backdrop');
   let lastFocus = null;

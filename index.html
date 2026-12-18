@@ -132,6 +132,7 @@
             </div>
             <div class="m-top-btns">
               <button class="circle-btn sm" data-nav="history" aria-label="Search History"><i data-lucide="search"></i></button>
+              <button class="circle-btn sm" id="m-more-btn" aria-label="More screens" aria-expanded="false"><i data-lucide="layout-grid"></i></button>
               <button class="circle-btn sm notif-btn" id="m-settings-btn" aria-label="Settings">
                 <i data-lucide="settings"></i>
                 <span class="notif-dot" id="m-alert-dot"></span>
@@ -959,6 +960,20 @@
       </div>
     </div>
   </main>
+
+  <!-- =====================================================
+       MORE SCREENS (PHONE ONLY)
+       Subjects, Priority Tiers and Backup & Tools live in the
+       desktop rail, so the phone gets its own way in here.
+       ===================================================== -->
+  <div class="m-more-backdrop" id="m-more-backdrop" hidden>
+    <div class="m-more-card" role="dialog" aria-label="More screens">
+      <span class="rev-stat-label">MORE SCREENS</span>
+      <button type="button" class="m-more-row" data-nav="subjects"><i data-lucide="book-open"></i><span>Subjects</span></button>
+      <button type="button" class="m-more-row" data-nav="categories"><i data-lucide="layers"></i><span>Priority Tiers</span></button>
+      <button type="button" class="m-more-row" data-nav="tools"><i data-lucide="folder-down"></i><span>Backup &amp; Tools</span></button>
+    </div>
+  </div>
 
   <!-- =====================================================
        SETTINGS SLIDE-OVER PANEL
