@@ -1219,3 +1219,31 @@ input[aria-invalid="true"] { border-color: var(--coral); }
 @media (min-width: 761px) {
   #m-more-btn, .m-more-backdrop { display: none !important; }
 }
+
+/* TIER FAN: hovering a folder row fans the subjects inside it out of the row's top edge.
+   Three small chips, slightly rotated, so the row reads as a hand of cards. */
+.tier-fan {
+  position: absolute; z-index: 205;
+  display: flex; align-items: flex-end; gap: 6px;
+  pointer-events: none;
+  transform: translateY(calc(-100% + 8px));
+}
+.tier-fan-chip {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 7px 11px 8px; border-radius: 13px;
+  background: #F3EFE3; border: 1px solid rgba(20, 20, 21, 0.10);
+  box-shadow: 0 8px 18px rgba(20, 20, 21, 0.18);
+  font-family: var(--font-sans); white-space: nowrap;
+  transform-origin: 50% 100%;
+}
+.tier-fan-chip:nth-child(1) { transform: rotate(-5deg) translateY(3px); }
+.tier-fan-chip:nth-child(2) { transform: rotate(1deg); }
+.tier-fan-chip:nth-child(3) { transform: rotate(6deg) translateY(4px); }
+.tier-fan .fan-name { font-size: 11px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink, #141415); }
+.tier-fan .fan-val { font-size: 9.5px; font-weight: 700; color: rgba(20, 20, 21, 0.55); }
+@media (max-width: 760px) {
+  .tier-fan { gap: 5px; }
+  .tier-fan-chip { padding: 6px 9px 7px; border-radius: 11px; }
+  .tier-fan .fan-name { font-size: 10px; }
+  .tier-fan .fan-val { font-size: 9px; }
+}
