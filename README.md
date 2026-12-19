@@ -1,6 +1,6 @@
 # StudySprint
 
-Log every study session and see where your week actually went: hours against your own weekly goal, time per subject, your weakest subject, your streak, and alerts that react to your own data. One page, no account, no server. There is also an Android app that locks your phone for a focus sprint and hands the session back when it ends.
+Log every study session and see where your week actually went: hours against your own weekly goal, time per subject, your weakest subject, your streak, and alerts that react to your own data. One page, no account, no server. There is also an Android app that locks your phone for a focus sprint and hands the session back when it ends. Built for the IAIB 2026 hackathon.
 
 ## Mockups
 
