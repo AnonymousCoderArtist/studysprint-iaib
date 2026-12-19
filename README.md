@@ -1,50 +1,60 @@
 # StudySprint
 
-Log every study session and see where your week actually went: hours against your own weekly goal, time per subject, your weakest subject, your streak, and alerts that react to your own data. One page, no account, no server. There is also an Android app that locks your phone for a focus sprint and hands the session back when it ends. Built for the IAIB 2026 hackathon.
+Made for the IAIB 2026 hackathon.
 
-## Mockups
+<p align="center"><img src="docs/mockups/logo.png" width="120" alt="StudySprint logo"></p>
 
-![StudySprint](docs/mockups/hero.png)
+Log every study session and see where your week actually went: hours against your own weekly goal, time per subject, your weakest subject, your streak, and alerts that react to your own data. One page, no account, no server. There is also an Android app that locks your phone for a focus sprint and hands the session back when it ends.
+
+![StudySprint dashboard](docs/mockups/hero.png)
 
 ![Works on every screen, and a real Android app](docs/mockups/every-screen-android.png)
 
-### Desktop views
+Both scenes are drawn in the app's own ink-and-gouache style, with the real screens inside the devices: the same app on a laptop and on a phone, and a real Android app you can install from the link further down.
 
-| | | |
-|---|---|---|
-| ![Dashboard](docs/mockups/views-desktop/dashboard.png) | ![Add Session](docs/mockups/views-desktop/add.png) | ![History](docs/mockups/views-desktop/history.png) |
-| **Dashboard** | **Add Session** | **History** |
-| ![Notes and Recall](docs/mockups/views-desktop/notes.png) | ![Syllabus Map](docs/mockups/views-desktop/points.png) | ![Subjects](docs/mockups/views-desktop/subjects.png) |
-| **Notes & Recall** | **Syllabus Map** | **Subjects** |
-| ![Priority Tiers](docs/mockups/views-desktop/categories.png) | ![Daily Pace](docs/mockups/views-desktop/operations.png) | ![Backup and Tools](docs/mockups/views-desktop/tools.png) |
-| **Priority Tiers** | **Daily Pace** | **Backup & Tools** |
-| ![Focus Timing](docs/mockups/views-desktop/timer.png) | | |
-| **Focus Timing** | | |
+## How to use it
 
-### Phone views
+Everything is stored in this browser on this device. There is no account, no login and no server, and nothing you type leaves the browser unless you export it.
 
-| | | |
-|---|---|---|
-| ![Dashboard](docs/mockups/views/dashboard.png) | ![Add Session](docs/mockups/views/add.png) | ![History](docs/mockups/views/history.png) |
-| **Dashboard** | **Add Session** | **History** |
-| ![Notes and Recall](docs/mockups/views/notes.png) | ![Syllabus Map](docs/mockups/views/points.png) | ![Subjects](docs/mockups/views/subjects.png) |
-| **Notes & Recall** | **Syllabus Map** | **Subjects** |
-| ![Priority Tiers](docs/mockups/views/categories.png) | ![Daily Pace](docs/mockups/views/operations.png) | ![Backup and Tools](docs/mockups/views/tools.png) |
-| **Priority Tiers** | **Daily Pace** | **Backup & Tools** |
-| ![Focus Timing](docs/mockups/views/timer.png) | | |
-| **Focus Timing** | | |
+**Add a study session.** Open Add Session (the + in the sidebar, the + Add Session button on the dashboard, or the + tab on the phone). Fill in Date, Minutes (1 to 1440), Subject and, if you want, Topic. Then pick a Confidence from 1 to 5: Low, Shaky, Okay, Good, Solid. All four required fields have to be filled or the form names what is missing and saves nothing. Save Session stores it and takes you back to the dashboard, which recalculates straight away: hours in the last 7 days, the goal percentage, the seven day bars, the subject split, the weakest subject, the tiers and the alerts.
 
-### The web app and the phone pair
+What confidence does: it is your own rating of how well you know that topic. Each subject's sessions are averaged, and that average is what the priority tiers, the weakest subject card and the weak subject alert read. Rate a session low and the app tells you to revise that subject.
 
-![The web dashboard in a laptop frame](docs/mockups/laptop.png)
+**Set your goals.** The numbers you set live in Settings, which opens from the avatar at the top left, the gear on the phone header, or the goal pill on the dashboard.
+- Student Name: used in the greeting, the avatar initial and the assistant's opening line.
+- Weekly Goal in hours, 1 to 168, half hours allowed. The goal card, its percentage and the daily plan all use it. The daily plan is the weekly goal divided by seven, so 10 hours a week reads as about 1h 26m a day.
+- Exam Name and Exam Date: the countdown pill in the top bar ("Board Exams • 42d") and the "42d to Board Exams" chip in the Today card.
+Save Settings and the whole app re-renders with the new values.
 
-![Two phones side by side](docs/mockups/phones.png)
+**Priority Tiers.** This screen sorts your subjects into three folders by average confidence: Strong, Moderate and Needs Revision, each with a count. Hover a folder, or tab to it, and the subjects inside fan out of its top edge; move away and they fold back. Click a folder to pop its subjects out as a list, and click a subject there to open its detail. Click anywhere else or press Escape to close it.
 
-![The Android app](docs/mockups/app.png)
+**Focus timer.** In Focus Timing, pick 15, 25, 45 or 60 minutes, or type any number from 1 to 180 and press Set. Start Sprint begins the countdown, Pause holds it, Reset puts it back to the top. Finish & Log, or the timer reaching zero, opens Add Session with today's date, the minutes you ran and the subject and topic you typed on the timer, so all that is left is your confidence. The clock inside the dashboard dial is the real time of day.
 
-## Documentation
+The LockedIn handoff: "Lock my phone" opens the LockedIn Android app with the same minutes, subject and task, if that app is on the device. If it is not installed, the app says so in plain words and the sprint carries on in the browser. The APK link is under that button.
 
-### How to download and use it
+**Study assistant.** The assistant answers from your own saved logs, with no key and no network call: weekly hours, weakest subject, subjects you have not touched, your streak, today's plan, and the exam countdown. Type a question or tap one of the three suggestion chips. If the question is outside what your logs hold, it says what is missing instead of inventing an answer.
+
+Gemini is optional. Connect Gemini opens a field for your own Gemini API key. With a key, the question goes to Gemini along with your saved numbers so it can answer more freely; if that call fails, the assistant says what went wrong and answers from your logs anyway. The key is kept in this browser only and never goes into the repo. Remove deletes it.
+
+**Notes and recall.** Notes & Recall lists one row per topic you have logged. Click a topic and the right pane gives you three things:
+- your note for that topic: type, then Save note. It stays on this device.
+- a deck of short revision cards: scroll inside the pane and the deck flips, peeling one card off at a time. Edit on a card changes its title and text.
+- a recall check: one multiple choice question, then Reveal answer, or scratch the cover away with the mouse or a finger to uncover it. The score sets that topic's confidence, which is what keeps the tiers and the weakest subject honest. For a topic with no question written yet, you rate yourself 1 to 5 instead.
+
+**History.** History lists every saved session, newest first, with the total. Search by subject or topic, filter by subject, narrow the range with From and To, and Clear resets the filters. Edit on a row loads that session into the Add Session form and the button becomes Update Session. Delete turns that row into Confirm and Cancel, so nothing is removed until you tap Confirm. Everything recalculates.
+
+**Backup and restore.** Backup & Tools has an export card, a settings card and a sample data card; the full set of buttons is in the Backup & Data section inside Settings. Export JSON downloads every session as one file. Import JSON reads a file back, validates every row, and skips and counts the bad ones in the report under the buttons. Restore Sample Data brings the demo sessions back. Clear All Sessions empties the app and shows the empty state. Since there is no account, clearing your browser data clears the sessions too, so export first if you care about them.
+
+**On a phone.** Under 760px the sidebar becomes a bottom bar: Dashboard, Daily Pace, Add, Focus Timer, Notes, History. The other three screens, Subjects, Priority Tiers and Backup & Tools, are behind the grid button in the header, under More screens.
+
+A look at the app first: the dashboard on a phone and on a laptop, captured from this code.
+
+| | |
+|---|---|
+| ![Dashboard on a phone](docs/screenshots/phone/dashboard.jpg) | ![Dashboard on a laptop](docs/screenshots/desktop/dashboard.jpg) |
+| **On a phone** | **On a laptop** |
+
+## How to download and use it
 
 **Android app.** [Download the APK](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing) (Android 7 and up), open it on the phone, allow install from this source, and it installs as one app: StudySprint plus the LockedIn focus lock.
 
@@ -85,19 +95,7 @@ Fonts, icons and the animation library come from CDNs, so the page wants an inte
 | **Repo** | https://github.com/AnonymousCoderArtist/studysprint-iaib |
 | **Made for** | IAIB 2026 (Ignite AI Buildathon, upGrad), problem statement **StudySprint - Smart Study Planner** |
 
-### What the app does
-
-The app is one page with nine views, reached from the sidebar on a laptop or the bottom bar on a phone.
-
-- **Dashboard.** Study hours in the last 7 days against your goal, with a progress bar and a day-by-day bar chart. Smart alerts and coach. Subject split with a weekly wave chart. Today card with today's minutes against the daily plan, today's own session list, and the revise-today list. Focus timing clock. Study assistant chat.
-- **Daily Pace.** The 7-day chart with a daily target line, a pace banner that says whether you are ahead or slowing down, and a weekly recap table.
-- **Add Session.** The entry form. The same screen becomes Edit Session when you edit an existing entry.
-- **History.** Every saved session, newest first, with search, subject filter and a from/to date range. Each row has Edit and Delete.
-- **Subjects.** Total time logged and average confidence, then one row per subject with its time, session count, last studied date and a Sprint button.
-- **Priority Tiers.** Subjects grouped by average confidence into Strong, Moderate and Needs Revision, with counts, a detail list per tier and the exam readiness line.
-- **Syllabus Map.** Up to five subject pins placed on a map with their confidence, plus a revision priority list ordered from lowest confidence to highest.
-- **Focus Timing.** Countdown clock, presets, custom minutes, pause and reset, and the list of sessions already logged today.
-- **Backup and Tools.** Export, settings and sample data cards, plus the settings panel with name, weekly goal, exam name and date, export and import, restore sample data and clear all sessions.
+## Documentation
 
 ### The six required features
 
@@ -161,6 +159,20 @@ Subjects are grouped by average confidence: Strong at 4 and above, Moderate betw
 - **Import** reads that file back. Every row is re-validated, bad rows are skipped, and the screen reports how many were imported and why any were skipped. A file that is not a StudySprint backup is refused.
 - **Restore Sample Data** and **Clear All Sessions** let you try the demo or the empty state.
 - The very first load seeds eight sample sessions and default settings (student Riya, 10 hour goal, Board Exams in 42 days) so the dashboard is not blank.
+
+### What the app does
+
+The app is one page with nine views, reached from the sidebar on a laptop or the bottom bar on a phone.
+
+- **Dashboard.** Study hours in the last 7 days against your goal, with a progress bar and a day-by-day bar chart. Smart alerts and coach. Subject split with a weekly wave chart. Today card with today's minutes against the daily plan, today's own session list, and the revise-today list. Focus timing clock. Study assistant chat.
+- **Daily Pace.** The 7-day chart with a daily target line, a pace banner that says whether you are ahead or slowing down, and a weekly recap table.
+- **Add Session.** The entry form. The same screen becomes Edit Session when you edit an existing entry.
+- **History.** Every saved session, newest first, with search, subject filter and a from/to date range. Each row has Edit and Delete.
+- **Subjects.** Total time logged and average confidence, then one row per subject with its time, session count, last studied date and a Sprint button.
+- **Priority Tiers.** Subjects grouped by average confidence into Strong, Moderate and Needs Revision, with counts, a detail list per tier and the exam readiness line.
+- **Syllabus Map.** Up to five subject pins placed on a map with their confidence, plus a revision priority list ordered from lowest confidence to highest.
+- **Focus Timing.** Countdown clock, presets, custom minutes, pause and reset, and the list of sessions already logged today.
+- **Backup and Tools.** Export, settings and sample data cards, plus the settings panel with name, weekly goal, exam name and date, export and import, restore sample data and clear all sessions.
 
 ### How the numbers work
 
@@ -294,40 +306,13 @@ Both dates are turned into whole days since the epoch in UTC before subtracting,
 
 One layout, no separate app. The stylesheet switches at 1100px and again at 760px. On a wide screen you get the slim sidebar and the desktop top bar. Under 760px the sidebar and top bar are replaced by a mobile header and a floating bottom navigation bar, and every view stacks into a single column.
 
-### How to use it
+### What makes it different
 
-Everything is stored in this browser on this device. There is no account, no login and no server, and nothing you type leaves the browser unless you export it.
-
-**Add a study session.** Open Add Session (the + in the sidebar, the + Add Session button on the dashboard, or the + tab on the phone). Fill in Date, Minutes (1 to 1440), Subject and, if you want, Topic. Then pick a Confidence from 1 to 5: Low, Shaky, Okay, Good, Solid. All four required fields have to be filled or the form names what is missing and saves nothing. Save Session stores it and takes you back to the dashboard, which recalculates straight away: hours in the last 7 days, the goal percentage, the seven day bars, the subject split, the weakest subject, the tiers and the alerts.
-
-What confidence does: it is your own rating of how well you know that topic. Each subject's sessions are averaged, and that average is what the priority tiers, the weakest subject card and the weak subject alert read. Rate a session low and the app tells you to revise that subject.
-
-**Set your goals.** The numbers you set live in Settings, which opens from the avatar at the top left, the gear on the phone header, or the goal pill on the dashboard.
-- Student Name: used in the greeting, the avatar initial and the assistant's opening line.
-- Weekly Goal in hours, 1 to 168, half hours allowed. The goal card, its percentage and the daily plan all use it. The daily plan is the weekly goal divided by seven, so 10 hours a week reads as about 1h 26m a day.
-- Exam Name and Exam Date: the countdown pill in the top bar ("Board Exams • 42d") and the "42d to Board Exams" chip in the Today card.
-Save Settings and the whole app re-renders with the new values.
-
-**Priority Tiers.** This screen sorts your subjects into three folders by average confidence: Strong, Moderate and Needs Revision, each with a count. Hover a folder, or tab to it, and the subjects inside fan out of its top edge; move away and they fold back. Click a folder to pop its subjects out as a list, and click a subject there to open its detail. Click anywhere else or press Escape to close it.
-
-**Focus timer.** In Focus Timing, pick 15, 25, 45 or 60 minutes, or type any number from 1 to 180 and press Set. Start Sprint begins the countdown, Pause holds it, Reset puts it back to the top. Finish & Log, or the timer reaching zero, opens Add Session with today's date, the minutes you ran and the subject and topic you typed on the timer, so all that is left is your confidence. The clock inside the dashboard dial is the real time of day.
-
-The LockedIn handoff: "Lock my phone" opens the LockedIn Android app with the same minutes, subject and task, if that app is on the device. If it is not installed, the app says so in plain words and the sprint carries on in the browser. The APK link is under that button.
-
-**Study assistant.** The assistant answers from your own saved logs, with no key and no network call: weekly hours, weakest subject, subjects you have not touched, your streak, today's plan, and the exam countdown. Type a question or tap one of the three suggestion chips. If the question is outside what your logs hold, it says what is missing instead of inventing an answer.
-
-Gemini is optional. Connect Gemini opens a field for your own Gemini API key. With a key, the question goes to Gemini along with your saved numbers so it can answer more freely; if that call fails, the assistant says what went wrong and answers from your logs anyway. The key is kept in this browser only and never goes into the repo. Remove deletes it.
-
-**Notes and recall.** Notes & Recall lists one row per topic you have logged. Click a topic and the right pane gives you three things:
-- your note for that topic: type, then Save note. It stays on this device.
-- a deck of short revision cards: scroll inside the pane and the deck flips, peeling one card off at a time. Edit on a card changes its title and text.
-- a recall check: one multiple choice question, then Reveal answer, or scratch the cover away with the mouse or a finger to uncover it. The score sets that topic's confidence, which is what keeps the tiers and the weakest subject honest. For a topic with no question written yet, you rate yourself 1 to 5 instead.
-
-**History.** History lists every saved session, newest first, with the total. Search by subject or topic, filter by subject, narrow the range with From and To, and Clear resets the filters. Edit on a row loads that session into the Add Session form and the button becomes Update Session. Delete turns that row into Confirm and Cancel, so nothing is removed until you tap Confirm. Everything recalculates.
-
-**Backup and restore.** Backup & Tools has an export card, a settings card and a sample data card; the full set of buttons is in the Backup & Data section inside Settings. Export JSON downloads every session as one file. Import JSON reads a file back, validates every row, and skips and counts the bad ones in the report under the buttons. Restore Sample Data brings the demo sessions back. Clear All Sessions empties the app and shows the empty state. Since there is no account, clearing your browser data clears the sessions too, so export first if you care about them.
-
-**On a phone.** Under 760px the sidebar becomes a bottom bar: Dashboard, Daily Pace, Add, Focus Timer, Notes, History. The other three screens, Subjects, Priority Tiers and Backup & Tools, are behind the grid button in the header, under More screens.
+- One page, no account, no server. Every session and setting stays in the browser on that device until you export it.
+- Your confidence ratings do the sorting: they set the priority tiers, the weakest subject card and the smart alerts, so the app points at what to revise instead of just totalling hours.
+- The Android app is part of the loop, not a wrapper: it locks the phone for the length of the sprint and hands the session back when it ends.
+- The study assistant answers from your own logs with no key and no network call. Gemini is optional, with your own key, and the app still answers from the logs if that call fails.
+- One stylesheet, from a 390px phone to a wide laptop: the sidebar and top bar become a bottom bar and a mobile header, and nothing is a separate mobile build.
 
 ### The build journey
 
@@ -336,38 +321,6 @@ Gemini is optional. Connect Gemini opens a field for your own Gemini API key. Wi
 ### Still in development
 
 > **Still in development.** StudySprint is being built for IAIB 2026 and is not finished. Features are still changing and bugs may occur. Please report anything that looks wrong rather than working around it.
-
-### Screenshots
-
-Every view, captured from this code at both widths: 390x844 for the phone and 1280x800 for the laptop.
-
-#### Phone
-
-| | | |
-|---|---|---|
-| ![Dashboard](docs/screenshots/phone/dashboard.jpg) | ![Daily Pace](docs/screenshots/phone/operations.jpg) | ![Add Session](docs/screenshots/phone/add.jpg) |
-| **Dashboard** | **Daily Pace** | **Add Session** |
-| ![History](docs/screenshots/phone/history.jpg) | ![Subjects](docs/screenshots/phone/subjects.jpg) | ![Priority Tiers](docs/screenshots/phone/categories.jpg) |
-| **History** | **Subjects** | **Priority Tiers** |
-| ![Syllabus Map](docs/screenshots/phone/points.jpg) | ![Focus Timing](docs/screenshots/phone/timer.jpg) | ![Backup and Tools](docs/screenshots/phone/tools.jpg) |
-| **Syllabus Map** | **Focus Timing** | **Backup & Tools** |
-| ![Notes and Recall](docs/screenshots/phone/notes.jpg) | | |
-| **Notes & Recall** | | |
-
-#### Laptop
-
-| | |
-|---|---|
-| ![Dashboard on a laptop](docs/screenshots/desktop/dashboard.jpg) | ![Daily Pace on a laptop](docs/screenshots/desktop/operations.jpg) |
-| **Dashboard** | **Daily Pace** |
-| ![Add Session on a laptop](docs/screenshots/desktop/add.jpg) | ![History on a laptop](docs/screenshots/desktop/history.jpg) |
-| **Add Session** | **History** |
-| ![Subjects on a laptop](docs/screenshots/desktop/subjects.jpg) | ![Priority Tiers on a laptop](docs/screenshots/desktop/categories.jpg) |
-| **Subjects** | **Priority Tiers** |
-| ![Syllabus Map on a laptop](docs/screenshots/desktop/points.jpg) | ![Focus Timing on a laptop](docs/screenshots/desktop/timer.jpg) |
-| **Syllabus Map** | **Focus Timing** |
-| ![Backup and Tools on a laptop](docs/screenshots/desktop/tools.jpg) | ![Notes and Recall on a laptop](docs/screenshots/desktop/notes.jpg) |
-| **Backup & Tools** | **Notes & Recall** |
 
 ### Files
 
@@ -429,3 +382,85 @@ Every view, captured from this code at both widths: 390x844 for the phone and 12
 - "This week" means the last 7 days, including today.
 - Clearing all sessions leaves the empty state; Restore Sample Data brings the demo back.
 - No passwords, API keys or secrets anywhere in this repo.
+
+## Every screen
+
+Every view, twice: first as a scene drawn in the app's style with the real screen inside the device, then as a plain screenshot taken from this code at both widths. The scenes are generated artwork; the screens inside them and the screenshots are the running app.
+
+Three wide shots to start: the web app in a laptop frame, two phones side by side, and the Android app.
+
+![The web app in a laptop frame](docs/mockups/laptop.png)
+
+![Two phones side by side](docs/mockups/phones.png)
+
+![The Android app](docs/mockups/app.png)
+
+### Desktop views
+
+The ten views at laptop width, each in its own illustrated scene.
+
+| | |
+|---|---|
+| ![Dashboard](docs/mockups/views-desktop/dashboard.png) | ![Add Session](docs/mockups/views-desktop/add.png) |
+| **Dashboard** | **Add Session** |
+| ![History](docs/mockups/views-desktop/history.png) | ![Notes & Recall](docs/mockups/views-desktop/notes.png) |
+| **History** | **Notes & Recall** |
+| ![Syllabus Map](docs/mockups/views-desktop/points.png) | ![Subjects](docs/mockups/views-desktop/subjects.png) |
+| **Syllabus Map** | **Subjects** |
+| ![Priority Tiers](docs/mockups/views-desktop/categories.png) | ![Daily Pace](docs/mockups/views-desktop/operations.png) |
+| **Priority Tiers** | **Daily Pace** |
+| ![Backup & Tools](docs/mockups/views-desktop/tools.png) | ![Focus Timing](docs/mockups/views-desktop/timer.png) |
+| **Backup & Tools** | **Focus Timing** |
+
+### Phone views
+
+The same ten views at phone width. Two to a row so each screen stays big enough to read.
+
+| | |
+|---|---|
+| ![Dashboard](docs/mockups/views/dashboard.png) | ![Add Session](docs/mockups/views/add.png) |
+| **Dashboard** | **Add Session** |
+| ![History](docs/mockups/views/history.png) | ![Notes & Recall](docs/mockups/views/notes.png) |
+| **History** | **Notes & Recall** |
+| ![Syllabus Map](docs/mockups/views/points.png) | ![Subjects](docs/mockups/views/subjects.png) |
+| **Syllabus Map** | **Subjects** |
+| ![Priority Tiers](docs/mockups/views/categories.png) | ![Daily Pace](docs/mockups/views/operations.png) |
+| **Priority Tiers** | **Daily Pace** |
+| ![Backup & Tools](docs/mockups/views/tools.png) | ![Focus Timing](docs/mockups/views/timer.png) |
+| **Backup & Tools** | **Focus Timing** |
+
+### Screenshots
+
+Straight captures from this code, no scene around them: 390x844 for the phone and 1280x800 for the laptop.
+
+#### Phone
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/phone/dashboard.jpg) | ![Add Session](docs/screenshots/phone/add.jpg) |
+| **Dashboard** | **Add Session** |
+| ![History](docs/screenshots/phone/history.jpg) | ![Notes & Recall](docs/screenshots/phone/notes.jpg) |
+| **History** | **Notes & Recall** |
+| ![Syllabus Map](docs/screenshots/phone/points.jpg) | ![Subjects](docs/screenshots/phone/subjects.jpg) |
+| **Syllabus Map** | **Subjects** |
+| ![Priority Tiers](docs/screenshots/phone/categories.jpg) | ![Daily Pace](docs/screenshots/phone/operations.jpg) |
+| **Priority Tiers** | **Daily Pace** |
+| ![Backup & Tools](docs/screenshots/phone/tools.jpg) | ![Focus Timing](docs/screenshots/phone/timer.jpg) |
+| **Backup & Tools** | **Focus Timing** |
+
+#### Laptop
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/desktop/dashboard.jpg) | ![Add Session](docs/screenshots/desktop/add.jpg) |
+| **Dashboard** | **Add Session** |
+| ![History](docs/screenshots/desktop/history.jpg) | ![Notes & Recall](docs/screenshots/desktop/notes.jpg) |
+| **History** | **Notes & Recall** |
+| ![Syllabus Map](docs/screenshots/desktop/points.jpg) | ![Subjects](docs/screenshots/desktop/subjects.jpg) |
+| **Syllabus Map** | **Subjects** |
+| ![Priority Tiers](docs/screenshots/desktop/categories.jpg) | ![Daily Pace](docs/screenshots/desktop/operations.jpg) |
+| **Priority Tiers** | **Daily Pace** |
+| ![Backup & Tools](docs/screenshots/desktop/tools.jpg) | ![Focus Timing](docs/screenshots/desktop/timer.jpg) |
+| **Backup & Tools** | **Focus Timing** |
+
+That is the whole app: ten views, one page, and the same layout from a phone to a laptop.
