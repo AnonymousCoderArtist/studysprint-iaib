@@ -1,12 +1,20 @@
 # StudySprint
 
-A study planner for students. You log each study session, and StudySprint shows where your week actually went: hours studied in the last 7 days against your own weekly goal, time per subject, your weakest subject, your streak, and alerts that react to your own data.
+Log every study session and see where your week actually went: hours against your own weekly goal, time per subject, your weakest subject, your streak, and alerts that react to your own data. One page, no account, no server. There is also an Android app that locks your phone for a focus sprint and hands the session back when it ends.
 
-**Repo:** https://github.com/AnonymousCoderArtist/studysprint-iaib
+![StudySprint](docs/mockups/hero.png)
 
-Made for **IAIB 2026** (Ignite AI Buildathon, upGrad), problem statement **StudySprint - Smart Study Planner**.
+> **Still in development.** StudySprint is being built for IAIB 2026 and is not finished. Features are still changing and bugs may occur. Please report anything that looks wrong rather than working around it.
 
-No account, no login, no server, no database. Every session you enter stays in your own browser.
+| | |
+|---|---|
+| **Web app** | Plain HTML, CSS and JavaScript, no build step. Nine views, one page. |
+| **Android app** | StudySprint + LockedIn in one APK: the same page in a WebView, plus the focus lock. |
+| **Download** | [StudySprint-LockedIn-v46.apk](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing) (Android 7 and up) |
+| **Repo** | https://github.com/AnonymousCoderArtist/studysprint-iaib |
+| **Made for** | IAIB 2026 (Ignite AI Buildathon, upGrad), problem statement **StudySprint - Smart Study Planner** |
+
+**Build journey:** [the problems we hit](docs/01-problems-we-hit.md) · [the challenges and how they were solved](docs/02-challenges.md) · [what each part of the build did](docs/03-what-each-part-did.md)
 
 ## Screens
 
@@ -21,6 +29,48 @@ The app is one page with nine views, reached from the sidebar on a laptop or the
 - **Syllabus Map.** Up to five subject pins placed on a map with their confidence, plus a revision priority list ordered from lowest confidence to highest.
 - **Focus Timing.** Countdown clock, presets, custom minutes, pause and reset, and the list of sessions already logged today.
 - **Backup and Tools.** Export, settings and sample data cards, plus the settings panel with name, weekly goal, exam name and date, export and import, restore sample data and clear all sessions.
+
+## Mockups
+
+Built from real screens, not mockup artwork: every device frame below contains a screenshot taken from this code, and the mascot is the app's own.
+
+![The phone screens](docs/mockups/phones.png)
+
+![The web dashboard in a laptop frame](docs/mockups/laptop.png)
+
+![The Android app](docs/mockups/app.png)
+
+## Screenshots
+
+Every view, captured from this code at both widths: 390x844 for the phone and 1280x800 for the laptop.
+
+### Phone
+
+| | | |
+|---|---|---|
+| ![Dashboard](docs/screenshots/phone/dashboard.jpg) | ![Daily Pace](docs/screenshots/phone/operations.jpg) | ![Add Session](docs/screenshots/phone/add.jpg) |
+| **Dashboard** | **Daily Pace** | **Add Session** |
+| ![History](docs/screenshots/phone/history.jpg) | ![Subjects](docs/screenshots/phone/subjects.jpg) | ![Priority Tiers](docs/screenshots/phone/categories.jpg) |
+| **History** | **Subjects** | **Priority Tiers** |
+| ![Syllabus Map](docs/screenshots/phone/points.jpg) | ![Focus Timing](docs/screenshots/phone/timer.jpg) | ![Backup and Tools](docs/screenshots/phone/tools.jpg) |
+| **Syllabus Map** | **Focus Timing** | **Backup & Tools** |
+| ![Notes and Recall](docs/screenshots/phone/notes.jpg) | | |
+| **Notes & Recall** | | |
+
+### Laptop
+
+| | |
+|---|---|
+| ![Dashboard on a laptop](docs/screenshots/desktop/dashboard.jpg) | ![Daily Pace on a laptop](docs/screenshots/desktop/operations.jpg) |
+| **Dashboard** | **Daily Pace** |
+| ![Add Session on a laptop](docs/screenshots/desktop/add.jpg) | ![History on a laptop](docs/screenshots/desktop/history.jpg) |
+| **Add Session** | **History** |
+| ![Subjects on a laptop](docs/screenshots/desktop/subjects.jpg) | ![Priority Tiers on a laptop](docs/screenshots/desktop/categories.jpg) |
+| **Subjects** | **Priority Tiers** |
+| ![Syllabus Map on a laptop](docs/screenshots/desktop/points.jpg) | ![Focus Timing on a laptop](docs/screenshots/desktop/timer.jpg) |
+| **Syllabus Map** | **Focus Timing** |
+| ![Backup and Tools on a laptop](docs/screenshots/desktop/tools.jpg) | ![Notes and Recall on a laptop](docs/screenshots/desktop/notes.jpg) |
+| **Backup & Tools** | **Notes & Recall** |
 
 ## The six required features
 
@@ -74,9 +124,10 @@ The scheme and the parameter names are fixed with the Android side, so the app c
 
 ### Getting the app
 
-**Get LockedIn for Android (APK)** sits right under the hand-off button and downloads `assets/app/lockedin-v37.apk` from this repository, so the download works from the live site with nothing outside it. It is **Android only**; there is no iOS build.
+**Get LockedIn for Android (APK)** sits right under the hand-off button in Focus Timing, and it opens the current build on Google Drive: [StudySprint-LockedIn-v46.apk](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing). It is **Android only**; there is no iOS build.
 
-- The APK is signed and installs over older LockedIn builds, keeping the timetable and streak.
+- The APK carries both halves in one install: the StudySprint page and the LockedIn focus lock.
+- It is signed and installs over older builds, keeping your sessions, timetable and streak.
 - LockedIn needs **Usage access** (to see which app is in front) and **Show over other apps** (to draw the lock screen). It asks for both on first run, and neither is a device-admin or accessibility permission.
 - The first tap on the hand-off may show an **"Open with"** prompt. Choose LockedIn and the sprint opens in the app.
 - Android may warn that the APK is from an unknown source. That warning is normal for an app installed outside the Play Store.
@@ -310,12 +361,14 @@ Gemini is optional. Connect Gemini opens a field for your own Gemini API key. Wi
 - **Lucide** - open-source icon set, loaded from unpkg.
 - **GSAP 3.12.5** - animation library, loaded from cdnjs, used for the card entrance, the bar chart animation and the page transitions.
 - **GitHub** - code hosting.
-- **GitHub Pages** - live app hosting.
-- **Google Chrome** - testing the app on laptop and phone-sized windows.
+- **GitHub Pages** - intended live hosting. Not enabled on the repository yet, so the URL above still returns GitHub's 404 page.
+- **Google Chrome** - testing the app on laptop and phone-sized windows, and capturing every screenshot and mockup in `docs/` from the running app.
 
 ## How to run or install it
 
-**Live app.** https://anonymouscoderartist.github.io/studysprint-iaib/ opens in any browser. Nothing to install, no login, no account.
+**Android app.** [Download the APK](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing), open it on the phone, allow install from this source, and it installs as one app: StudySprint plus the focus lock.
+
+**Live app.** https://anonymouscoderartist.github.io/studysprint-iaib/ opens in any browser. Nothing to install, no login, no account. (GitHub Pages has to be enabled on the repository for this URL to serve; if it shows GitHub's 404 page, that setting is still off.)
 
 **On a phone.** Open that link in the phone's browser, then add it to the home screen: on iPhone, Share then Add to Home Screen; on Android Chrome, the three dot menu then Add to Home screen. It then opens from the home screen like a shortcut to the page. The site has no installable manifest, so this is a shortcut rather than an app store install, and the sessions stay in that phone's browser storage.
 
