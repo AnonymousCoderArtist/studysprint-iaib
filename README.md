@@ -17,7 +17,7 @@ Log every study session and see where your week actually went: hours against you
 1. Open the link on your phone and download the APK.
 2. Allow install from this source when Android warns about it.
 3. Open the app and allow Usage access and Show over other apps, which the focus lock needs. Neither is a device-admin or accessibility permission.
-4. That is it. The page and the focus lock are one app, and it installs over older builds with your sessions, timetable and streak kept.
+4. That is it. The APK is the focus lock on its own: the page stays in your browser and hands the sprint to it, so a new build installs over the old one and your sessions stay where they are.
 
 **Web app.** https://anonymouscoderartist.github.io/studysprint-iaib/ opens in any browser, nothing to install and no login. If that URL shows GitHub's 404 page, Pages is still switched off on the repository.
 
