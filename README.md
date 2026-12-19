@@ -64,6 +64,13 @@ One scene per view, at phone width.
 | ![Focus Timing](docs/mockups/views/timer.png) | | |
 | **Focus Timing** | | |
 
+### One app, every screen
+
+| | |
+|---|---|
+| ![Works on every screen](docs/mockups/every-screen.png) | ![Also a real Android app](docs/mockups/android-app.png) |
+| **The same app at desktop and phone width** | **There is a real Android app too** |
+
 ### The web app and the phone pair
 
 ![The web dashboard in a laptop frame](docs/mockups/laptop.png)
