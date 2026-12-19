@@ -6,6 +6,8 @@ Made for the IAIB 2026 hackathon.
 
 Log every study session and see where your week actually went: hours against your own weekly goal, time per subject, your weakest subject, your streak, and alerts that react to your own data. One page, no account, no server. There is also an Android app that locks your phone for a focus sprint and hands the session back when it ends.
 
+**Live app:** https://anonymouscoderartist.github.io/studysprint-iaib/ · **Code:** https://github.com/AnonymousCoderArtist/studysprint-iaib · **Demo video:** https://drive.google.com/file/d/1gia7ldJbdFEzr2oGD_QNiqaYdnGj9JkL/view
+
 ![StudySprint dashboard](docs/mockups/hero.png)
 
 ![Works on every screen, and a real Android app](docs/mockups/every-screen-android.png)
@@ -107,7 +109,7 @@ That is the whole app: ten views, one page, and the same layout from a phone to 
 
 Everything is stored in this browser on this device. There is no account, no login and no server, and nothing you type leaves the browser unless you export it.
 
-**Add a study session.** Open Add Session (the + in the sidebar, the + Add Session button on the dashboard, or the + tab on the phone). Fill in Date, Minutes (1 to 1440), Subject and, if you want, Topic. Then pick a Confidence from 1 to 5: Low, Shaky, Okay, Good, Solid. All four required fields have to be filled or the form names what is missing and saves nothing. Save Session stores it and takes you back to the dashboard, which recalculates straight away: hours in the last 7 days, the goal percentage, the seven day bars, the subject split, the weakest subject, the tiers and the alerts.
+**Add a study session.** Open Add Session (the + in the sidebar, the + Add Session button on the dashboard, or the + tab on the phone). Fill in Date, Minutes (1 to 1440), Subject and, if you want, Topic. Then pick a Confidence from 1 to 5: Low, Shaky, Okay, Good, Solid. All four required fields have to be filled or the form names what is missing and saves nothing. Save Session stores it and the status line confirms the save; every screen recalculates straight away, so the dashboard, the history total, the tiers and the alerts all pick the session up: hours in the last 7 days, the goal percentage, the seven day bars, the subject split and the weakest subject.
 
 What confidence does: it is your own rating of how well you know that topic. Each subject's sessions are averaged, and that average is what the priority tiers, the weakest subject card and the weak subject alert read. Rate a session low and the app tells you to revise that subject.
 
@@ -212,13 +214,14 @@ Subjects are grouped by average confidence: Strong at 4 and above, Moderate betw
 
 ### What the app does
 
-The app is one page with nine views, reached from the sidebar on a laptop or the bottom bar on a phone.
+The app is one page with ten views, reached from the sidebar on a laptop or the bottom bar on a phone.
 
 - **Dashboard.** Study hours in the last 7 days against your goal, with a progress bar and a day-by-day bar chart. Smart alerts and coach. Subject split with a weekly wave chart. Today card with today's minutes against the daily plan, today's own session list, and the revise-today list. Focus timing clock. Study assistant chat.
 - **Daily Pace.** The 7-day chart with a daily target line, a pace banner that says whether you are ahead or slowing down, and a weekly recap table.
 - **Add Session.** The entry form. The same screen becomes Edit Session when you edit an existing entry.
 - **History.** Every saved session, newest first, with search, subject filter and a from/to date range. Each row has Edit and Delete.
 - **Subjects.** Total time logged and average confidence, then one row per subject with its time, session count, last studied date and a Sprint button.
+- **Notes & Recall.** One row per topic you have logged, with a note you can save, a deck of short revision cards, and a recall check whose score sets that topic's confidence.
 - **Priority Tiers.** Subjects grouped by average confidence into Strong, Moderate and Needs Revision, with counts, a detail list per tier and the exam readiness line.
 - **Syllabus Map.** Up to five subject pins placed on a map with their confidence, plus a revision priority list ordered from lowest confidence to highest.
 - **Focus Timing.** Countdown clock, presets, custom minutes, pause and reset, and the list of sessions already logged today.
