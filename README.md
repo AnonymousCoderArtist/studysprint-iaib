@@ -32,11 +32,28 @@ The app is one page with nine views, reached from the sidebar on a laptop or the
 
 ## Mockups
 
-Built from real screens, not mockup artwork: every device frame below contains a screenshot taken from this code, and the mascot is the app's own.
+Generated scenes, not stock artwork: each background is an illustration in the app's own ink-and-gouache style with the mascot in it, the device stands straight on inside the scene, and the screen holds a screenshot taken from this code.
 
-![The phone screens](docs/mockups/phones.png)
+### Every screen
+
+One scene per view.
+
+| | | |
+|---|---|---|
+| ![Dashboard](docs/mockups/views/dashboard.png) | ![Add Session](docs/mockups/views/add.png) | ![History](docs/mockups/views/history.png) |
+| **Dashboard** | **Add Session** | **History** |
+| ![Notes and Recall](docs/mockups/views/notes.png) | ![Syllabus Map](docs/mockups/views/points.png) | ![Subjects](docs/mockups/views/subjects.png) |
+| **Notes & Recall** | **Syllabus Map** | **Subjects** |
+| ![Priority Tiers](docs/mockups/views/categories.png) | ![Daily Pace](docs/mockups/views/operations.png) | ![Backup and Tools](docs/mockups/views/tools.png) |
+| **Priority Tiers** | **Daily Pace** | **Backup & Tools** |
+| ![Focus Timing](docs/mockups/views/timer.png) | | |
+| **Focus Timing** | | |
+
+### The web app and the phone pair
 
 ![The web dashboard in a laptop frame](docs/mockups/laptop.png)
+
+![Two phones side by side](docs/mockups/phones.png)
 
 ![The Android app](docs/mockups/app.png)
 
