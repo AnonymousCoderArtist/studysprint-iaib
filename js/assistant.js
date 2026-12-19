@@ -81,7 +81,11 @@
   // With a key: the question goes to Gemini with the student's own numbers as context,
   // and any failure says what went wrong and then falls back to the offline answer.
   const GEMINI_KEY_STORE = 'studysprint.gemini_key_v1';
-  const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+  // Model ids retire: gemini-2.0-flash was shut down on 1 June 2026, which is what a 404
+  // means here. Flash-Lite is the class with the most generous free tier, and 3.1 is the
+  // older of the two lite models still served, so it is the one to ask for first.
+  const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
+  const geminiUrl = (model) => 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
 
   function geminiKey() {
     try { return localStorage.getItem(GEMINI_KEY_STORE) || ''; } catch (err) { return ''; }
@@ -106,6 +110,7 @@
     if (err && err.name === 'TypeError') return 'Could not reach Gemini. Check your connection.';
     if (!err || !err.status) return 'Gemini sent back something unreadable.';
     if (err.status === 400 || err.status === 403) return 'Gemini rejected this key. Check it and save it again.';
+    if (err.status === 404) return 'Gemini no longer serves this model, so the app needs an update.';
     if (err.status === 429) return 'Gemini is rate-limiting this key. Try again in a minute.';
     if (err.status >= 500) return 'Gemini is having trouble right now.';
     return `Gemini returned ${err.status}.`;
@@ -116,14 +121,19 @@
     const prompt = 'You are StudySprint, a study planner assistant for a school student. '
       + 'Answer in two short sentences at most, using only these saved numbers: ' + geminiContext() + '. '
       + 'If the numbers do not cover the question, say what is missing. Question: ' + question;
-    const res = await fetch(GEMINI_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 220 }
-      })
-    });
+    let res = null;
+    for (let i = 0; i < GEMINI_MODELS.length; i += 1) {
+      res = await fetch(geminiUrl(GEMINI_MODELS[i]), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.3, maxOutputTokens: 220 }
+        })
+      });
+      // Only a missing model falls through to the next one; a bad key or a rate limit is final.
+      if (res.ok || res.status !== 404) break;
+    }
     if (!res.ok) {
       const detail = await res.json().catch(() => null);
       const err = new Error((detail && detail.error && detail.error.message) || 'HTTP ' + res.status);
