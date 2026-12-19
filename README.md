@@ -2,41 +2,13 @@
 
 Log every study session and see where your week actually went: hours against your own weekly goal, time per subject, your weakest subject, your streak, and alerts that react to your own data. One page, no account, no server. There is also an Android app that locks your phone for a focus sprint and hands the session back when it ends.
 
-![StudySprint](docs/mockups/hero.png)
-
-> **Still in development.** StudySprint is being built for IAIB 2026 and is not finished. Features are still changing and bugs may occur. Please report anything that looks wrong rather than working around it.
-
-| | |
-|---|---|
-| **Web app** | Plain HTML, CSS and JavaScript, no build step. Nine views, one page. |
-| **Android app** | StudySprint + LockedIn in one APK: the same page in a WebView, plus the focus lock. |
-| **Download** | [StudySprint-LockedIn-v46.apk](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing) (Android 7 and up) |
-| **Repo** | https://github.com/AnonymousCoderArtist/studysprint-iaib |
-| **Made for** | IAIB 2026 (Ignite AI Buildathon, upGrad), problem statement **StudySprint - Smart Study Planner** |
-
-**Build journey:** [the problems we hit](docs/01-problems-we-hit.md) · [the challenges and how they were solved](docs/02-challenges.md) · [what each part of the build did](docs/03-what-each-part-did.md)
-
-## Screens
-
-The app is one page with nine views, reached from the sidebar on a laptop or the bottom bar on a phone.
-
-- **Dashboard.** Study hours in the last 7 days against your goal, with a progress bar and a day-by-day bar chart. Smart alerts and coach. Subject split with a weekly wave chart. Today card with today's minutes against the daily plan, today's own session list, and the revise-today list. Focus timing clock. Study assistant chat.
-- **Daily Pace.** The 7-day chart with a daily target line, a pace banner that says whether you are ahead or slowing down, and a weekly recap table.
-- **Add Session.** The entry form. The same screen becomes Edit Session when you edit an existing entry.
-- **History.** Every saved session, newest first, with search, subject filter and a from/to date range. Each row has Edit and Delete.
-- **Subjects.** Total time logged and average confidence, then one row per subject with its time, session count, last studied date and a Sprint button.
-- **Priority Tiers.** Subjects grouped by average confidence into Strong, Moderate and Needs Revision, with counts, a detail list per tier and the exam readiness line.
-- **Syllabus Map.** Up to five subject pins placed on a map with their confidence, plus a revision priority list ordered from lowest confidence to highest.
-- **Focus Timing.** Countdown clock, presets, custom minutes, pause and reset, and the list of sessions already logged today.
-- **Backup and Tools.** Export, settings and sample data cards, plus the settings panel with name, weekly goal, exam name and date, export and import, restore sample data and clear all sessions.
-
 ## Mockups
 
-Generated scenes, not stock artwork: each background is an illustration in the app's own ink-and-gouache style with the mascot in it, the device stands straight on inside the scene, and the screen holds a screenshot taken from this code.
+![StudySprint](docs/mockups/hero.png)
+
+![Works on every screen, and a real Android app](docs/mockups/every-screen-android.png)
 
 ### Desktop views
-
-One scene per view, at laptop width.
 
 | | | |
 |---|---|---|
@@ -51,8 +23,6 @@ One scene per view, at laptop width.
 
 ### Phone views
 
-One scene per view, at phone width.
-
 | | | |
 |---|---|---|
 | ![Dashboard](docs/mockups/views/dashboard.png) | ![Add Session](docs/mockups/views/add.png) | ![History](docs/mockups/views/history.png) |
@@ -64,13 +34,6 @@ One scene per view, at phone width.
 | ![Focus Timing](docs/mockups/views/timer.png) | | |
 | **Focus Timing** | | |
 
-### One app, every screen
-
-| | |
-|---|---|
-| ![Works on every screen](docs/mockups/every-screen.png) | ![Also a real Android app](docs/mockups/android-app.png) |
-| **The same app at desktop and phone width** | **There is a real Android app too** |
-
 ### The web app and the phone pair
 
 ![The web dashboard in a laptop frame](docs/mockups/laptop.png)
@@ -79,39 +42,64 @@ One scene per view, at phone width.
 
 ![The Android app](docs/mockups/app.png)
 
-## Screenshots
+## Documentation
 
-Every view, captured from this code at both widths: 390x844 for the phone and 1280x800 for the laptop.
+### How to download and use it
 
-### Phone
+**Android app.** [Download the APK](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing) (Android 7 and up), open it on the phone, allow install from this source, and it installs as one app: StudySprint plus the LockedIn focus lock.
 
-| | | |
-|---|---|---|
-| ![Dashboard](docs/screenshots/phone/dashboard.jpg) | ![Daily Pace](docs/screenshots/phone/operations.jpg) | ![Add Session](docs/screenshots/phone/add.jpg) |
-| **Dashboard** | **Daily Pace** | **Add Session** |
-| ![History](docs/screenshots/phone/history.jpg) | ![Subjects](docs/screenshots/phone/subjects.jpg) | ![Priority Tiers](docs/screenshots/phone/categories.jpg) |
-| **History** | **Subjects** | **Priority Tiers** |
-| ![Syllabus Map](docs/screenshots/phone/points.jpg) | ![Focus Timing](docs/screenshots/phone/timer.jpg) | ![Backup and Tools](docs/screenshots/phone/tools.jpg) |
-| **Syllabus Map** | **Focus Timing** | **Backup & Tools** |
-| ![Notes and Recall](docs/screenshots/phone/notes.jpg) | | |
-| **Notes & Recall** | | |
+**Get LockedIn for Android (APK)** sits right under the hand-off button in Focus Timing, and it opens the current build on Google Drive: [StudySprint-LockedIn-v46.apk](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing). It is **Android only**; there is no iOS build.
 
-### Laptop
+- The APK carries both halves in one install: the StudySprint page and the LockedIn focus lock.
+- It is signed and installs over older builds, keeping your sessions, timetable and streak.
+- LockedIn needs **Usage access** (to see which app is in front) and **Show over other apps** (to draw the lock screen). It asks for both on first run, and neither is a device-admin or accessibility permission.
+- The first tap on the hand-off may show an **"Open with"** prompt. Choose LockedIn and the sprint opens in the app.
+- Android may warn that the APK is from an unknown source. That warning is normal for an app installed outside the Play Store.
+
+**Live web app.** https://anonymouscoderartist.github.io/studysprint-iaib/ opens in any browser. Nothing to install, no login, no account. (GitHub Pages has to be enabled on the repository for this URL to serve; if it shows GitHub's 404 page, that setting is still off.)
+
+**On a phone.** Open that link in the phone's browser, then add it to the home screen: on iPhone, Share then Add to Home Screen; on Android Chrome, the three dot menu then Add to Home screen. It then opens from the home screen like a shortcut to the page. The site has no installable manifest, so this is a shortcut rather than an app store install, and the sessions stay in that phone's browser storage.
+
+**Locally from the repo.**
+
+```bash
+git clone https://github.com/AnonymousCoderArtist/studysprint-iaib.git
+cd studysprint-iaib
+```
+
+Then either open `index.html` in a browser, or serve the folder:
+
+```bash
+python3 -m http.server 8000
+```
+
+and visit http://localhost:8000. Both ways work: the scripts are plain files, not modules, so opening the page straight from disk is fine. Keep the folder structure as it is, since `index.html` loads the thirteen stylesheets from `css/` and the sixteen scripts from `js/`.
+
+Fonts, icons and the animation library come from CDNs, so the page wants an internet connection for those. Without it the app still works and saves sessions, with fallback fonts and no icon glyphs.
 
 | | |
 |---|---|
-| ![Dashboard on a laptop](docs/screenshots/desktop/dashboard.jpg) | ![Daily Pace on a laptop](docs/screenshots/desktop/operations.jpg) |
-| **Dashboard** | **Daily Pace** |
-| ![Add Session on a laptop](docs/screenshots/desktop/add.jpg) | ![History on a laptop](docs/screenshots/desktop/history.jpg) |
-| **Add Session** | **History** |
-| ![Subjects on a laptop](docs/screenshots/desktop/subjects.jpg) | ![Priority Tiers on a laptop](docs/screenshots/desktop/categories.jpg) |
-| **Subjects** | **Priority Tiers** |
-| ![Syllabus Map on a laptop](docs/screenshots/desktop/points.jpg) | ![Focus Timing on a laptop](docs/screenshots/desktop/timer.jpg) |
-| **Syllabus Map** | **Focus Timing** |
-| ![Backup and Tools on a laptop](docs/screenshots/desktop/tools.jpg) | ![Notes and Recall on a laptop](docs/screenshots/desktop/notes.jpg) |
-| **Backup & Tools** | **Notes & Recall** |
+| **Web app** | Plain HTML, CSS and JavaScript, no build step. Nine views, one page. |
+| **Android app** | StudySprint + LockedIn in one APK: the same page in a WebView, plus the focus lock. |
+| **Download** | [StudySprint-LockedIn-v46.apk](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing) (Android 7 and up) |
+| **Repo** | https://github.com/AnonymousCoderArtist/studysprint-iaib |
+| **Made for** | IAIB 2026 (Ignite AI Buildathon, upGrad), problem statement **StudySprint - Smart Study Planner** |
 
-## The six required features
+### What the app does
+
+The app is one page with nine views, reached from the sidebar on a laptop or the bottom bar on a phone.
+
+- **Dashboard.** Study hours in the last 7 days against your goal, with a progress bar and a day-by-day bar chart. Smart alerts and coach. Subject split with a weekly wave chart. Today card with today's minutes against the daily plan, today's own session list, and the revise-today list. Focus timing clock. Study assistant chat.
+- **Daily Pace.** The 7-day chart with a daily target line, a pace banner that says whether you are ahead or slowing down, and a weekly recap table.
+- **Add Session.** The entry form. The same screen becomes Edit Session when you edit an existing entry.
+- **History.** Every saved session, newest first, with search, subject filter and a from/to date range. Each row has Edit and Delete.
+- **Subjects.** Total time logged and average confidence, then one row per subject with its time, session count, last studied date and a Sprint button.
+- **Priority Tiers.** Subjects grouped by average confidence into Strong, Moderate and Needs Revision, with counts, a detail list per tier and the exam readiness line.
+- **Syllabus Map.** Up to five subject pins placed on a map with their confidence, plus a revision priority list ordered from lowest confidence to highest.
+- **Focus Timing.** Countdown clock, presets, custom minutes, pause and reset, and the list of sessions already logged today.
+- **Backup and Tools.** Export, settings and sample data cards, plus the settings panel with name, weekly goal, exam name and date, export and import, restore sample data and clear all sessions.
+
+### The six required features
 
 | # | Feature | Where it lives |
 |---|---|---|
@@ -143,15 +131,15 @@ Every view, captured from this code at both widths: 390x844 for the phone and 12
 
 The coach card also sends you to the timer or the add form depending on what is missing.
 
-## Study assistant
+### Study assistant
 
 A chat card on the dashboard answers questions about your own saved sessions: weekly hours against the goal, weakest subject, any subject by name, today's total, the streak, the exam countdown, and what to revise next. It is rule-based keyword matching over the local data in `answerQuestion()`. There is no AI API call and nothing leaves the browser.
 
-## Focus timer
+### Focus timer
 
 15, 25, 45 or 60 minute presets, or a custom length from 1 to 180 minutes. Start, pause, resume, reset, and Finish and Log. When a sprint ends or you finish early, the add form opens with the subject, topic and minutes already filled in, and you only pick a confidence and save.
 
-## LockedIn hand-off
+### LockedIn hand-off
 
 The Focus timer can hand a sprint to LockedIn, the Android app that actually locks the phone. Choose the minutes in Focus (a preset or a custom length), fill in Subject and Topic if you want them logged, then press **Lock my phone (LockedIn app)**. The page opens:
 
@@ -161,28 +149,20 @@ lockedin://focus?minutes=<minutes>&subject=<urlencoded>&task=<urlencoded>
 
 The scheme and the parameter names are fixed with the Android side, so the app can read them directly. Minutes are the sprint length, and Subject and Topic travel as URL-encoded text; both may be empty. The sprint also starts here, which means nothing breaks for anyone without the app: if LockedIn is not installed the link simply does nothing, and after 1.4 seconds the panel says so in plain words while the sprint keeps running in the browser. That message only disappears when the app really takes over (the tab goes hidden), not when the window merely loses focus.
 
-### Getting the app
+The install and setup steps are in [How to download and use it](#how-to-download-and-use-it).
 
-**Get LockedIn for Android (APK)** sits right under the hand-off button in Focus Timing, and it opens the current build on Google Drive: [StudySprint-LockedIn-v46.apk](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing). It is **Android only**; there is no iOS build.
-
-- The APK carries both halves in one install: the StudySprint page and the LockedIn focus lock.
-- It is signed and installs over older builds, keeping your sessions, timetable and streak.
-- LockedIn needs **Usage access** (to see which app is in front) and **Show over other apps** (to draw the lock screen). It asks for both on first run, and neither is a device-admin or accessibility permission.
-- The first tap on the hand-off may show an **"Open with"** prompt. Choose LockedIn and the sprint opens in the app.
-- Android may warn that the APK is from an unknown source. That warning is normal for an app installed outside the Play Store.
-
-## Tiers, sprints and the map
+### Tiers, sprints and the map
 
 Subjects are grouped by average confidence: Strong at 4 and above, Moderate between 2.5 and 4, Needs Revision at 2.5 and below. Every subject row in Tiers and in Subjects has a Sprint button that pre-fills the timer with that subject.
 
-## Data and backup
+### Data and backup
 
 - **Export** downloads a JSON file with your sessions and settings.
 - **Import** reads that file back. Every row is re-validated, bad rows are skipped, and the screen reports how many were imported and why any were skipped. A file that is not a StudySprint backup is refused.
 - **Restore Sample Data** and **Clear All Sessions** let you try the demo or the empty state.
 - The very first load seeds eight sample sessions and default settings (student Riya, 10 hour goal, Board Exams in 42 days) so the dashboard is not blank.
 
-## How the numbers work
+### How the numbers work
 
 Every figure on the dashboard comes from two things: the saved sessions list and the settings object. Both live in `localStorage`. Nothing is cached separately, nothing is estimated, and no number comes from a server. `computeAnalytics()` in `js/analytics.js` is the only place these are calculated; every screen reads its output.
 
@@ -191,7 +171,7 @@ Two conventions before the formulas:
 - **"Week" means the last seven days**: today and the six days before it (`weekStart = today - 6`). It is a rolling window, not Monday to Sunday. A session stays in it until it is seven days old.
 - **A session has one subject and one duration.** All of its minutes go to that subject. Nothing is split or shared between subjects.
 
-### Weekly total and the percentage of the goal
+#### Weekly total and the percentage of the goal
 
 ```
 weekMinutes = Σ s.minutes        for sessions with (today - 6) ≤ s.date ≤ today
@@ -203,7 +183,7 @@ Plain language: add up the minutes of every session inside the last seven days, 
 
 The badge is capped at 100%: logging double your goal still shows `100%`. The real total is never hidden, because the celebrate alert and the "Weekly: X" pill print the actual minutes.
 
-### The daily plan, and today against it
+#### The daily plan, and today against it
 
 ```
 dailyGoalMins = goalMinutes / 7
@@ -214,7 +194,7 @@ The per-day target is simply the weekly goal spread evenly across seven days, so
 
 The bar chart is a different scale on purpose: bar height is relative to your best day of the week (`80 × day.minutes / max(day.minutes)`, with a 10% floor so a small day is still visible), because it is there to show shape. The dotted "Daily goal" line across the chart is the real `dailyGoalMins`.
 
-### The pace banner
+#### The pace banner
 
 ```
 avgDailyMins  = weekMinutes / 7
@@ -231,7 +211,7 @@ neededToday   = max(15, round(dailyGoalMins - todayMinutes))
 
 The `0.85` and the 15 minute floor are judgement calls, not derived from anything. They exist so the banner does not nag on a small shortfall and never asks for a token 3 minutes.
 
-### Subject split percentages
+#### Subject split percentages
 
 ```
 share(subject) = round(100 × weekMinutes(subject) / weekMinutes)
@@ -239,7 +219,7 @@ share(subject) = round(100 × weekMinutes(subject) / weekMinutes)
 
 Only subjects with minutes inside the seven-day window appear, largest first. Each share is rounded on its own, so the pills can add up to 99 or 101. That is rounding, not lost data.
 
-### Confidence, and the weakest subject
+#### Confidence, and the weakest subject
 
 A session's confidence is the 1 to 5 rating you gave it, unless that topic has since been rated in Recall. A Recall rating is stored per topic and takes priority, because it is the newer evidence about the same material:
 
@@ -254,11 +234,11 @@ weakest        = subject with the lowest avgConfidence
 
 There is no absolute cut-off for "weak". The weakest subject is the lowest of your own subjects, even if every one of them sits at 4.5 out of 5. The Needs Revision list does use cut-offs: a subject qualifies if `avgConfidence ≤ 3.5`, or it has not been studied for `3` days or more, or it is the weakest. Tiers use the same confidence figure with their own bands (Strong at 4 and above, Moderate between 2.5 and 4, Needs Revision at 2.5 and below).
 
-### Top subject for the week
+#### Top subject for the week
 
 The subject with the most minutes inside the seven-day window. Ties keep the order the subjects were first seen in the session list. If nothing was studied in the window, the card shows a dash rather than a name.
 
-### The streak
+#### The streak
 
 ```
 streak = number of consecutive days, ending today, that each have at least one session
@@ -266,7 +246,7 @@ streak = number of consecutive days, ending today, that each have at least one s
 
 Walk backwards from today while the day has a session; stop at the first empty day. A missed today means a streak of `0`, even if you studied every day before it. That is a deliberate, strict reading of "streak" rather than a bug: the number claims consecutive days up to and including today. The Focus tab has a second, separate streak over focus sprints that does allow today to be empty before it starts counting.
 
-### Smart alerts
+#### Smart alerts
 
 Five rules, evaluated in this order. The dashboard shows the first three.
 
@@ -280,7 +260,7 @@ Five rules, evaluated in this order. The dashboard shows the first three.
 
 The three day mark, and showing the single longest-untouched subject instead of a list, are judgement calls. Every one of these reads only your own saved sessions and settings; none of them needs a network call.
 
-### The focus timer hand-off, and how those minutes reach the totals
+#### The focus timer hand-off, and how those minutes reach the totals
 
 ```
 on natural completion:  minutes = round(timerTotalMs / 60000)                    (the planned length)
@@ -291,7 +271,7 @@ The timer does not write a session by itself. When it ends, or when you press Fi
 
 Timer lengths are clamped to 1 to 180 minutes, and a saved session's minutes to 1 to 1440.
 
-### The exam countdown
+#### The exam countdown
 
 ```
 examDaysLeft = diffDays(today, settings.examDate)
@@ -299,22 +279,22 @@ examDaysLeft = diffDays(today, settings.examDate)
 
 Both dates are turned into whole days since the epoch in UTC before subtracting, so daylight saving and time zones cannot shift the answer by a day. A fresh install sets `examDate` to today plus 42 days as demo data. No date means the card reads "exam: not set"; a date in the past reads "exam passed".
 
-### How durations are printed
+#### How durations are printed
 
 `formatDuration()` rounds to whole minutes and prints `45m` below an hour, `2h 45m` above it, and `0m` for zero. Every duration on screen goes through it, so the same session reads the same everywhere.
 
-## Validation everywhere input is accepted
+### Validation everywhere input is accepted
 
 - Add and edit form: date, subject, topic, minutes and confidence as described above, with one inline message per field.
 - Settings: weekly goal from 1 to 168 hours, exam date checked as a real calendar date, name up to 40 characters, exam name up to 50.
 - Timer custom minutes: clamped to 1 to 180.
 - Imported backup: every row re-validated, invalid rows skipped and counted.
 
-## Phone and desktop
+### Phone and desktop
 
 One layout, no separate app. The stylesheet switches at 1100px and again at 760px. On a wide screen you get the slim sidebar and the desktop top bar. Under 760px the sidebar and top bar are replaced by a mobile header and a floating bottom navigation bar, and every view stacks into a single column.
 
-## How to use it
+### How to use it
 
 Everything is stored in this browser on this device. There is no account, no login and no server, and nothing you type leaves the browser unless you export it.
 
@@ -349,7 +329,47 @@ Gemini is optional. Connect Gemini opens a field for your own Gemini API key. Wi
 
 **On a phone.** Under 760px the sidebar becomes a bottom bar: Dashboard, Daily Pace, Add, Focus Timer, Notes, History. The other three screens, Subjects, Priority Tiers and Backup & Tools, are behind the grid button in the header, under More screens.
 
-## Files
+### The build journey
+
+[The problems we hit](docs/01-problems-we-hit.md) · [The challenges and how they were solved](docs/02-challenges.md) · [What each part of the build did](docs/03-what-each-part-did.md)
+
+### Still in development
+
+> **Still in development.** StudySprint is being built for IAIB 2026 and is not finished. Features are still changing and bugs may occur. Please report anything that looks wrong rather than working around it.
+
+### Screenshots
+
+Every view, captured from this code at both widths: 390x844 for the phone and 1280x800 for the laptop.
+
+#### Phone
+
+| | | |
+|---|---|---|
+| ![Dashboard](docs/screenshots/phone/dashboard.jpg) | ![Daily Pace](docs/screenshots/phone/operations.jpg) | ![Add Session](docs/screenshots/phone/add.jpg) |
+| **Dashboard** | **Daily Pace** | **Add Session** |
+| ![History](docs/screenshots/phone/history.jpg) | ![Subjects](docs/screenshots/phone/subjects.jpg) | ![Priority Tiers](docs/screenshots/phone/categories.jpg) |
+| **History** | **Subjects** | **Priority Tiers** |
+| ![Syllabus Map](docs/screenshots/phone/points.jpg) | ![Focus Timing](docs/screenshots/phone/timer.jpg) | ![Backup and Tools](docs/screenshots/phone/tools.jpg) |
+| **Syllabus Map** | **Focus Timing** | **Backup & Tools** |
+| ![Notes and Recall](docs/screenshots/phone/notes.jpg) | | |
+| **Notes & Recall** | | |
+
+#### Laptop
+
+| | |
+|---|---|
+| ![Dashboard on a laptop](docs/screenshots/desktop/dashboard.jpg) | ![Daily Pace on a laptop](docs/screenshots/desktop/operations.jpg) |
+| **Dashboard** | **Daily Pace** |
+| ![Add Session on a laptop](docs/screenshots/desktop/add.jpg) | ![History on a laptop](docs/screenshots/desktop/history.jpg) |
+| **Add Session** | **History** |
+| ![Subjects on a laptop](docs/screenshots/desktop/subjects.jpg) | ![Priority Tiers on a laptop](docs/screenshots/desktop/categories.jpg) |
+| **Subjects** | **Priority Tiers** |
+| ![Syllabus Map on a laptop](docs/screenshots/desktop/points.jpg) | ![Focus Timing on a laptop](docs/screenshots/desktop/timer.jpg) |
+| **Syllabus Map** | **Focus Timing** |
+| ![Backup and Tools on a laptop](docs/screenshots/desktop/tools.jpg) | ![Notes and Recall on a laptop](docs/screenshots/desktop/notes.jpg) |
+| **Backup & Tools** | **Notes & Recall** |
+
+### Files
 
 - `index.html` holds the markup for all ten views, the settings panel and the SVG charts.
 - `css/` holds the stylesheet, sliced in source order and loaded in this order. The cascade depends on the order, so the files are not interchangeable:
@@ -386,13 +406,13 @@ Gemini is optional. Connect Gemini opens a field for your own Gemini API key. Wi
 - `assets/app/lockedin-v37.apk` is the Android app the Focus hand-off opens, served straight from the site.
 - `assets/illustrations/` and `assets/tiers/` hold the drawn panel art and the tier thumbnails.
 
-## Tech
+### Tech
 
 - Plain HTML, CSS and JavaScript. No framework, no build step.
 - Data in `localStorage`. No backend, no database, no API keys, no secrets, no analytics, and no network calls in the app code.
 - Three libraries and asset sets load from CDNs in `index.html`: Google Fonts, Lucide icons and GSAP. Everything else is local, but the page needs an internet connection to fetch those three.
 
-## Tools used
+### Tools used
 
 - **Instinct image generation** - the six hand-drawn panel illustrations in `assets/illustrations/` were generated with an AI image model, then cut out and tinted locally.
 - **Instinct** (AI assistant) - helped write, review and test the code and the design, and wrote this README.
@@ -403,32 +423,7 @@ Gemini is optional. Connect Gemini opens a field for your own Gemini API key. Wi
 - **GitHub Pages** - intended live hosting. Not enabled on the repository yet, so the URL above still returns GitHub's 404 page.
 - **Google Chrome** - testing the app on laptop and phone-sized windows, and capturing every screenshot and mockup in `docs/` from the running app.
 
-## How to run or install it
-
-**Android app.** [Download the APK](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing), open it on the phone, allow install from this source, and it installs as one app: StudySprint plus the focus lock.
-
-**Live app.** https://anonymouscoderartist.github.io/studysprint-iaib/ opens in any browser. Nothing to install, no login, no account. (GitHub Pages has to be enabled on the repository for this URL to serve; if it shows GitHub's 404 page, that setting is still off.)
-
-**On a phone.** Open that link in the phone's browser, then add it to the home screen: on iPhone, Share then Add to Home Screen; on Android Chrome, the three dot menu then Add to Home screen. It then opens from the home screen like a shortcut to the page. The site has no installable manifest, so this is a shortcut rather than an app store install, and the sessions stay in that phone's browser storage.
-
-**Locally from the repo.**
-
-```bash
-git clone https://github.com/AnonymousCoderArtist/studysprint-iaib.git
-cd studysprint-iaib
-```
-
-Then either open `index.html` in a browser, or serve the folder:
-
-```bash
-python3 -m http.server 8000
-```
-
-and visit http://localhost:8000. Both ways work: the scripts are plain files, not modules, so opening the page straight from disk is fine. Keep the folder structure as it is, since `index.html` loads the thirteen stylesheets from `css/` and the sixteen scripts from `js/`.
-
-Fonts, icons and the animation library come from CDNs, so the page wants an internet connection for those. Without it the app still works and saves sessions, with fallback fonts and no icon glyphs.
-
-## Notes
+### Notes
 
 - Sample data is fictional: the subjects, the sessions and the exam are made up. The name in Settings starts as the app owner's own name and can be changed to anything there.
 - "This week" means the last 7 days, including today.
