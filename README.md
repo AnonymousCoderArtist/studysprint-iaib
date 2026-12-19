@@ -417,13 +417,14 @@ Both dates are turned into whole days since the epoch in UTC before subtracting,
 
 ### Tools used
 
-- **Instinct image generation** - the six hand-drawn panel illustrations in `assets/illustrations/` were generated with an AI image model, then cut out and tinted locally.
+- **Instinct image generation and Gemini** - the six hand-drawn panel illustrations in `assets/illustrations/` and every scene in the mockups were generated with AI image models, then cut out, tinted and composited locally.
+- **Gemini API** - the optional key behind the in-app study assistant.
 - **Instinct** (AI assistant) - helped write, review and test the code and the design, and wrote this README.
 - **Google Fonts** - Plus Jakarta Sans, Barlow Condensed and JetBrains Mono, free fonts served from fonts.googleapis.com.
 - **Lucide** - open-source icon set, loaded from unpkg.
 - **GSAP 3.12.5** - animation library, loaded from cdnjs, used for the card entrance, the bar chart animation and the page transitions.
 - **GitHub** - code hosting.
-- **GitHub Pages** - intended live hosting. Not enabled on the repository yet, so the URL above still returns GitHub's 404 page.
+- **GitHub Pages** - live hosting for the web app, served from the `main` branch at the repository root.
 - **Google Chrome** - testing the app on laptop and phone-sized windows, and capturing every screenshot and mockup in `docs/` from the running app.
 
 ### Notes
@@ -432,3 +433,11 @@ Both dates are turned into whole days since the epoch in UTC before subtracting,
 - "This week" means the last 7 days, including today.
 - Clearing all sessions leaves the empty state; Restore Sample Data brings the demo back.
 - No passwords, API keys or secrets anywhere in this repo.
+
+### Credits
+
+Built by Lokesh Majhi with **Instinct**, the AI agent that wrote, reviewed and tested the code with him and wrote this README.
+
+The study assistant in the app uses the **Gemini API** when a Gemini key is saved, and answers from the saved logs when it is not.
+
+The illustrations in `assets/illustrations/` and every scene in the mockups were generated with **Instinct image generation and Gemini**, then combined with the real screenshots taken from the running app.
