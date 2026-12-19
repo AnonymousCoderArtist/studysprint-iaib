@@ -34,9 +34,24 @@ The app is one page with nine views, reached from the sidebar on a laptop or the
 
 Generated scenes, not stock artwork: each background is an illustration in the app's own ink-and-gouache style with the mascot in it, the device stands straight on inside the scene, and the screen holds a screenshot taken from this code.
 
-### Every screen
+### Desktop views
 
-One scene per view.
+One scene per view, at laptop width.
+
+| | | |
+|---|---|---|
+| ![Dashboard](docs/mockups/views-desktop/dashboard.png) | ![Add Session](docs/mockups/views-desktop/add.png) | ![History](docs/mockups/views-desktop/history.png) |
+| **Dashboard** | **Add Session** | **History** |
+| ![Notes and Recall](docs/mockups/views-desktop/notes.png) | ![Syllabus Map](docs/mockups/views-desktop/points.png) | ![Subjects](docs/mockups/views-desktop/subjects.png) |
+| **Notes & Recall** | **Syllabus Map** | **Subjects** |
+| ![Priority Tiers](docs/mockups/views-desktop/categories.png) | ![Daily Pace](docs/mockups/views-desktop/operations.png) | ![Backup and Tools](docs/mockups/views-desktop/tools.png) |
+| **Priority Tiers** | **Daily Pace** | **Backup & Tools** |
+| ![Focus Timing](docs/mockups/views-desktop/timer.png) | | |
+| **Focus Timing** | | |
+
+### Phone views
+
+One scene per view, at phone width.
 
 | | | |
 |---|---|---|
