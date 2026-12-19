@@ -10,7 +10,98 @@ Log every study session and see where your week actually went: hours against you
 
 ![Works on every screen, and a real Android app](docs/mockups/every-screen-android.png)
 
-Both scenes are drawn in the app's own ink-and-gouache style, with the real screens inside the devices: the same app on a laptop and on a phone, and a real Android app you can install from the link further down.
+## How to download and use it
+
+**Android app (APK).** [StudySprint-LockedIn-v46.apk](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing), Android 7 and up.
+
+1. Open the link on your phone and download the APK.
+2. Allow install from this source when Android warns about it.
+3. Open the app and allow Usage access and Show over other apps, which the focus lock needs. Neither is a device-admin or accessibility permission.
+4. That is it. The page and the focus lock are one app, and it installs over older builds with your sessions, timetable and streak kept.
+
+**Web app.** https://anonymouscoderartist.github.io/studysprint-iaib/ opens in any browser, nothing to install and no login. If that URL shows GitHub's 404 page, Pages is still switched off on the repository.
+
+## Every screen
+
+Every view, twice: first as a scene drawn in the app's style with the real screen inside the device, then as a plain screenshot taken from this code at both widths. The scenes are generated artwork; the screens inside them and the screenshots are the running app.
+
+Three wide shots to start: the web app in a laptop frame, two phones side by side, and the Android app.
+
+![The web app in a laptop frame](docs/mockups/laptop.png)
+
+![Two phones side by side](docs/mockups/phones.png)
+
+![The Android app](docs/mockups/app.png)
+
+### Desktop views
+
+The ten views at laptop width, each in its own illustrated scene.
+
+| | |
+|---|---|
+| ![Dashboard](docs/mockups/views-desktop/dashboard.png) | ![Add Session](docs/mockups/views-desktop/add.png) |
+| **Dashboard** | **Add Session** |
+| ![History](docs/mockups/views-desktop/history.png) | ![Notes & Recall](docs/mockups/views-desktop/notes.png) |
+| **History** | **Notes & Recall** |
+| ![Syllabus Map](docs/mockups/views-desktop/points.png) | ![Subjects](docs/mockups/views-desktop/subjects.png) |
+| **Syllabus Map** | **Subjects** |
+| ![Priority Tiers](docs/mockups/views-desktop/categories.png) | ![Daily Pace](docs/mockups/views-desktop/operations.png) |
+| **Priority Tiers** | **Daily Pace** |
+| ![Backup & Tools](docs/mockups/views-desktop/tools.png) | ![Focus Timing](docs/mockups/views-desktop/timer.png) |
+| **Backup & Tools** | **Focus Timing** |
+
+### Phone views
+
+The same ten views at phone width. Two to a row so each screen stays big enough to read.
+
+| | |
+|---|---|
+| ![Dashboard](docs/mockups/views/dashboard.png) | ![Add Session](docs/mockups/views/add.png) |
+| **Dashboard** | **Add Session** |
+| ![History](docs/mockups/views/history.png) | ![Notes & Recall](docs/mockups/views/notes.png) |
+| **History** | **Notes & Recall** |
+| ![Syllabus Map](docs/mockups/views/points.png) | ![Subjects](docs/mockups/views/subjects.png) |
+| **Syllabus Map** | **Subjects** |
+| ![Priority Tiers](docs/mockups/views/categories.png) | ![Daily Pace](docs/mockups/views/operations.png) |
+| **Priority Tiers** | **Daily Pace** |
+| ![Backup & Tools](docs/mockups/views/tools.png) | ![Focus Timing](docs/mockups/views/timer.png) |
+| **Backup & Tools** | **Focus Timing** |
+
+### Screenshots
+
+Straight captures from this code, no scene around them: 390x844 for the phone and 1280x800 for the laptop.
+
+#### Phone
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/phone/dashboard.jpg) | ![Add Session](docs/screenshots/phone/add.jpg) |
+| **Dashboard** | **Add Session** |
+| ![History](docs/screenshots/phone/history.jpg) | ![Notes & Recall](docs/screenshots/phone/notes.jpg) |
+| **History** | **Notes & Recall** |
+| ![Syllabus Map](docs/screenshots/phone/points.jpg) | ![Subjects](docs/screenshots/phone/subjects.jpg) |
+| **Syllabus Map** | **Subjects** |
+| ![Priority Tiers](docs/screenshots/phone/categories.jpg) | ![Daily Pace](docs/screenshots/phone/operations.jpg) |
+| **Priority Tiers** | **Daily Pace** |
+| ![Backup & Tools](docs/screenshots/phone/tools.jpg) | ![Focus Timing](docs/screenshots/phone/timer.jpg) |
+| **Backup & Tools** | **Focus Timing** |
+
+#### Laptop
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/desktop/dashboard.jpg) | ![Add Session](docs/screenshots/desktop/add.jpg) |
+| **Dashboard** | **Add Session** |
+| ![History](docs/screenshots/desktop/history.jpg) | ![Notes & Recall](docs/screenshots/desktop/notes.jpg) |
+| **History** | **Notes & Recall** |
+| ![Syllabus Map](docs/screenshots/desktop/points.jpg) | ![Subjects](docs/screenshots/desktop/subjects.jpg) |
+| **Syllabus Map** | **Subjects** |
+| ![Priority Tiers](docs/screenshots/desktop/categories.jpg) | ![Daily Pace](docs/screenshots/desktop/operations.jpg) |
+| **Priority Tiers** | **Daily Pace** |
+| ![Backup & Tools](docs/screenshots/desktop/tools.jpg) | ![Focus Timing](docs/screenshots/desktop/timer.jpg) |
+| **Backup & Tools** | **Focus Timing** |
+
+That is the whole app: ten views, one page, and the same layout from a phone to a laptop.
 
 ## How to use it
 
@@ -53,47 +144,6 @@ A look at the app first: the dashboard on a phone and on a laptop, captured from
 |---|---|
 | ![Dashboard on a phone](docs/screenshots/phone/dashboard.jpg) | ![Dashboard on a laptop](docs/screenshots/desktop/dashboard.jpg) |
 | **On a phone** | **On a laptop** |
-
-## How to download and use it
-
-**Android app.** [Download the APK](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing) (Android 7 and up), open it on the phone, allow install from this source, and it installs as one app: StudySprint plus the LockedIn focus lock.
-
-**Get LockedIn for Android (APK)** sits right under the hand-off button in Focus Timing, and it opens the current build on Google Drive: [StudySprint-LockedIn-v46.apk](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing). It is **Android only**; there is no iOS build.
-
-- The APK carries both halves in one install: the StudySprint page and the LockedIn focus lock.
-- It is signed and installs over older builds, keeping your sessions, timetable and streak.
-- LockedIn needs **Usage access** (to see which app is in front) and **Show over other apps** (to draw the lock screen). It asks for both on first run, and neither is a device-admin or accessibility permission.
-- The first tap on the hand-off may show an **"Open with"** prompt. Choose LockedIn and the sprint opens in the app.
-- Android may warn that the APK is from an unknown source. That warning is normal for an app installed outside the Play Store.
-
-**Live web app.** https://anonymouscoderartist.github.io/studysprint-iaib/ opens in any browser. Nothing to install, no login, no account. (GitHub Pages has to be enabled on the repository for this URL to serve; if it shows GitHub's 404 page, that setting is still off.)
-
-**On a phone.** Open that link in the phone's browser, then add it to the home screen: on iPhone, Share then Add to Home Screen; on Android Chrome, the three dot menu then Add to Home screen. It then opens from the home screen like a shortcut to the page. The site has no installable manifest, so this is a shortcut rather than an app store install, and the sessions stay in that phone's browser storage.
-
-**Locally from the repo.**
-
-```bash
-git clone https://github.com/AnonymousCoderArtist/studysprint-iaib.git
-cd studysprint-iaib
-```
-
-Then either open `index.html` in a browser, or serve the folder:
-
-```bash
-python3 -m http.server 8000
-```
-
-and visit http://localhost:8000. Both ways work: the scripts are plain files, not modules, so opening the page straight from disk is fine. Keep the folder structure as it is, since `index.html` loads the thirteen stylesheets from `css/` and the sixteen scripts from `js/`.
-
-Fonts, icons and the animation library come from CDNs, so the page wants an internet connection for those. Without it the app still works and saves sessions, with fallback fonts and no icon glyphs.
-
-| | |
-|---|---|
-| **Web app** | Plain HTML, CSS and JavaScript, no build step. Nine views, one page. |
-| **Android app** | StudySprint + LockedIn in one APK: the same page in a WebView, plus the focus lock. |
-| **Download** | [StudySprint-LockedIn-v46.apk](https://drive.google.com/file/d/1_JLn2uTftrSXaZIq2L-oYX4s0BW1Jz7z/view?usp=sharing) (Android 7 and up) |
-| **Repo** | https://github.com/AnonymousCoderArtist/studysprint-iaib |
-| **Made for** | IAIB 2026 (Ignite AI Buildathon, upGrad), problem statement **StudySprint - Smart Study Planner** |
 
 ## Documentation
 
@@ -173,6 +223,25 @@ The app is one page with nine views, reached from the sidebar on a laptop or the
 - **Syllabus Map.** Up to five subject pins placed on a map with their confidence, plus a revision priority list ordered from lowest confidence to highest.
 - **Focus Timing.** Countdown clock, presets, custom minutes, pause and reset, and the list of sessions already logged today.
 - **Backup and Tools.** Export, settings and sample data cards, plus the settings panel with name, weekly goal, exam name and date, export and import, restore sample data and clear all sessions.
+
+### Validation everywhere input is accepted
+
+- Add and edit form: date, subject, topic, minutes and confidence as described above, with one inline message per field.
+- Settings: weekly goal from 1 to 168 hours, exam date checked as a real calendar date, name up to 40 characters, exam name up to 50.
+- Timer custom minutes: clamped to 1 to 180.
+- Imported backup: every row re-validated, invalid rows skipped and counted.
+
+### Phone and desktop
+
+One layout, no separate app. The stylesheet switches at 1100px and again at 760px. On a wide screen you get the slim sidebar and the desktop top bar. Under 760px the sidebar and top bar are replaced by a mobile header and a floating bottom navigation bar, and every view stacks into a single column.
+
+### What makes it different
+
+- One page, no account, no server. Every session and setting stays in the browser on that device until you export it.
+- Your confidence ratings do the sorting: they set the priority tiers, the weakest subject card and the smart alerts, so the app points at what to revise instead of just totalling hours.
+- The Android app is part of the loop, not a wrapper: it locks the phone for the length of the sprint and hands the session back when it ends.
+- The study assistant answers from your own logs with no key and no network call. Gemini is optional, with your own key, and the app still answers from the logs if that call fails.
+- One stylesheet, from a 390px phone to a wide laptop: the sidebar and top bar become a bottom bar and a mobile header, and nothing is a separate mobile build.
 
 ### How the numbers work
 
@@ -295,25 +364,6 @@ Both dates are turned into whole days since the epoch in UTC before subtracting,
 
 `formatDuration()` rounds to whole minutes and prints `45m` below an hour, `2h 45m` above it, and `0m` for zero. Every duration on screen goes through it, so the same session reads the same everywhere.
 
-### Validation everywhere input is accepted
-
-- Add and edit form: date, subject, topic, minutes and confidence as described above, with one inline message per field.
-- Settings: weekly goal from 1 to 168 hours, exam date checked as a real calendar date, name up to 40 characters, exam name up to 50.
-- Timer custom minutes: clamped to 1 to 180.
-- Imported backup: every row re-validated, invalid rows skipped and counted.
-
-### Phone and desktop
-
-One layout, no separate app. The stylesheet switches at 1100px and again at 760px. On a wide screen you get the slim sidebar and the desktop top bar. Under 760px the sidebar and top bar are replaced by a mobile header and a floating bottom navigation bar, and every view stacks into a single column.
-
-### What makes it different
-
-- One page, no account, no server. Every session and setting stays in the browser on that device until you export it.
-- Your confidence ratings do the sorting: they set the priority tiers, the weakest subject card and the smart alerts, so the app points at what to revise instead of just totalling hours.
-- The Android app is part of the loop, not a wrapper: it locks the phone for the length of the sprint and hands the session back when it ends.
-- The study assistant answers from your own logs with no key and no network call. Gemini is optional, with your own key, and the app still answers from the logs if that call fails.
-- One stylesheet, from a 390px phone to a wide laptop: the sidebar and top bar become a bottom bar and a mobile header, and nothing is a separate mobile build.
-
 ### The build journey
 
 [The problems we hit](docs/01-problems-we-hit.md) · [The challenges and how they were solved](docs/02-challenges.md) · [What each part of the build did](docs/03-what-each-part-did.md)
@@ -382,85 +432,3 @@ One layout, no separate app. The stylesheet switches at 1100px and again at 760p
 - "This week" means the last 7 days, including today.
 - Clearing all sessions leaves the empty state; Restore Sample Data brings the demo back.
 - No passwords, API keys or secrets anywhere in this repo.
-
-## Every screen
-
-Every view, twice: first as a scene drawn in the app's style with the real screen inside the device, then as a plain screenshot taken from this code at both widths. The scenes are generated artwork; the screens inside them and the screenshots are the running app.
-
-Three wide shots to start: the web app in a laptop frame, two phones side by side, and the Android app.
-
-![The web app in a laptop frame](docs/mockups/laptop.png)
-
-![Two phones side by side](docs/mockups/phones.png)
-
-![The Android app](docs/mockups/app.png)
-
-### Desktop views
-
-The ten views at laptop width, each in its own illustrated scene.
-
-| | |
-|---|---|
-| ![Dashboard](docs/mockups/views-desktop/dashboard.png) | ![Add Session](docs/mockups/views-desktop/add.png) |
-| **Dashboard** | **Add Session** |
-| ![History](docs/mockups/views-desktop/history.png) | ![Notes & Recall](docs/mockups/views-desktop/notes.png) |
-| **History** | **Notes & Recall** |
-| ![Syllabus Map](docs/mockups/views-desktop/points.png) | ![Subjects](docs/mockups/views-desktop/subjects.png) |
-| **Syllabus Map** | **Subjects** |
-| ![Priority Tiers](docs/mockups/views-desktop/categories.png) | ![Daily Pace](docs/mockups/views-desktop/operations.png) |
-| **Priority Tiers** | **Daily Pace** |
-| ![Backup & Tools](docs/mockups/views-desktop/tools.png) | ![Focus Timing](docs/mockups/views-desktop/timer.png) |
-| **Backup & Tools** | **Focus Timing** |
-
-### Phone views
-
-The same ten views at phone width. Two to a row so each screen stays big enough to read.
-
-| | |
-|---|---|
-| ![Dashboard](docs/mockups/views/dashboard.png) | ![Add Session](docs/mockups/views/add.png) |
-| **Dashboard** | **Add Session** |
-| ![History](docs/mockups/views/history.png) | ![Notes & Recall](docs/mockups/views/notes.png) |
-| **History** | **Notes & Recall** |
-| ![Syllabus Map](docs/mockups/views/points.png) | ![Subjects](docs/mockups/views/subjects.png) |
-| **Syllabus Map** | **Subjects** |
-| ![Priority Tiers](docs/mockups/views/categories.png) | ![Daily Pace](docs/mockups/views/operations.png) |
-| **Priority Tiers** | **Daily Pace** |
-| ![Backup & Tools](docs/mockups/views/tools.png) | ![Focus Timing](docs/mockups/views/timer.png) |
-| **Backup & Tools** | **Focus Timing** |
-
-### Screenshots
-
-Straight captures from this code, no scene around them: 390x844 for the phone and 1280x800 for the laptop.
-
-#### Phone
-
-| | |
-|---|---|
-| ![Dashboard](docs/screenshots/phone/dashboard.jpg) | ![Add Session](docs/screenshots/phone/add.jpg) |
-| **Dashboard** | **Add Session** |
-| ![History](docs/screenshots/phone/history.jpg) | ![Notes & Recall](docs/screenshots/phone/notes.jpg) |
-| **History** | **Notes & Recall** |
-| ![Syllabus Map](docs/screenshots/phone/points.jpg) | ![Subjects](docs/screenshots/phone/subjects.jpg) |
-| **Syllabus Map** | **Subjects** |
-| ![Priority Tiers](docs/screenshots/phone/categories.jpg) | ![Daily Pace](docs/screenshots/phone/operations.jpg) |
-| **Priority Tiers** | **Daily Pace** |
-| ![Backup & Tools](docs/screenshots/phone/tools.jpg) | ![Focus Timing](docs/screenshots/phone/timer.jpg) |
-| **Backup & Tools** | **Focus Timing** |
-
-#### Laptop
-
-| | |
-|---|---|
-| ![Dashboard](docs/screenshots/desktop/dashboard.jpg) | ![Add Session](docs/screenshots/desktop/add.jpg) |
-| **Dashboard** | **Add Session** |
-| ![History](docs/screenshots/desktop/history.jpg) | ![Notes & Recall](docs/screenshots/desktop/notes.jpg) |
-| **History** | **Notes & Recall** |
-| ![Syllabus Map](docs/screenshots/desktop/points.jpg) | ![Subjects](docs/screenshots/desktop/subjects.jpg) |
-| **Syllabus Map** | **Subjects** |
-| ![Priority Tiers](docs/screenshots/desktop/categories.jpg) | ![Daily Pace](docs/screenshots/desktop/operations.jpg) |
-| **Priority Tiers** | **Daily Pace** |
-| ![Backup & Tools](docs/screenshots/desktop/tools.jpg) | ![Focus Timing](docs/screenshots/desktop/timer.jpg) |
-| **Backup & Tools** | **Focus Timing** |
-
-That is the whole app: ten views, one page, and the same layout from a phone to a laptop.
